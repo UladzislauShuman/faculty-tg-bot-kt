@@ -32,7 +32,7 @@ class ClassifierEvalTest {
 
     @Test
     fun `старый и новый промпт классификатора на одних запросах`() = runBlocking {
-        val positivesPath = Path.of(System.getProperty("eval.positives", "../qa_run_2026-10-20_rerank_no_context/e2e_answers.jsonl"))
+        val positivesPath = Path.of(System.getProperty("eval.positives", "../out/qa_run_2026-10-23_prompts_v2/base/e2e_answers.jsonl"))
         val mapper = JsonMapper()
         val positives = Files.readAllLines(positivesPath).filter { it.isNotBlank() }.map { mapper.readTree(it) }.map { row ->
             val query = row["query"]?.takeUnless { it.isNull }?.asString() ?: row["question"].asString()

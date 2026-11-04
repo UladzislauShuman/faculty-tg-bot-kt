@@ -24,4 +24,6 @@ data class AnswerTrace(
     /** Токены всего вопроса: переформулировка, классификатор и ответ вместе. */
     val tokensIn: Int,
     val tokensOut: Int,
+    /** Все вызовы моделей вопроса: итоговые промпты и ответы по ролям. */
+    val calls: List<TraceLlmCall> = emptyList(),
 )

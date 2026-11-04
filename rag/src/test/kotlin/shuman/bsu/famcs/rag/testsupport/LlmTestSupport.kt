@@ -109,6 +109,7 @@ object TestLlm {
         listeners: List<LlmUsageListener> = emptyList(),
         retry: LlmProperties.RetryProperties = this.retry,
         alerts: Alerts = Alerts(RecordingNotifier(), MutableClock(), Duration.ofHours(1)),
+        fallbackEnabled: Boolean = true,
     ): ResilientLlmClient {
         val chain = roleSettings.chain.map { link ->
             ResilientLlmClient.ChainStep(provider = providers.first { it.name == link.provider }, model = link.model)
@@ -117,6 +118,7 @@ object TestLlm {
             roles = mapOf(LlmRole.GENERATOR to ResilientLlmClient.RoleRuntime(roleSettings, chain)),
             retry = retry,
             quotaPause = Duration.ofHours(1),
+            fallbackEnabled = fallbackEnabled,
             tokenEstimator = TokenEstimator(charsPerToken = 3.0),
             usageListeners = listeners,
             meters = SimpleMeterRegistry(),

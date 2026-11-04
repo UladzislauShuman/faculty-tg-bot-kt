@@ -75,6 +75,14 @@ class Bm25SparseEncoderParityTest {
     }
 
     @Test
+    fun `русский анализатор сводит падежи фамилий и не различает ё и е`() {
+        val russian = RussianTextAnalyzer(maxTokenLength = 40)
+
+        assertEquals(russian.analyze("Орлович"), russian.analyze("Орловича"))
+        assertEquals(russian.analyze("Ковалёв"), russian.analyze("Ковалев"))
+    }
+
+    @Test
     fun `пустой текст даёт пустой вектор`() {
         assertEquals(0, encoder.encodeDocument("   ").indices.size)
         assertEquals(

@@ -117,6 +117,17 @@ class ChatModelProviderTest {
     }
 
     @Test
+    fun `кончившаяся квота узнаётся по телу ответа, даже если библиотека считает это ошибкой ключа`() = runTest {
+        suspend fun translated(error: Exception) = assertFailsWith<LlmException> { providerThatThrows(error).chat(call) }
+        val alibaba = """{"error": {"message": "Free quota exhausted.", "type": "insufficient_quota", "code": "insufficient_quota"}}"""
+
+        assertIs<LlmQuotaExhaustedException>(translated(AuthenticationException(alibaba)))
+        assertIs<LlmQuotaExhaustedException>(translated(HttpException(403, alibaba)))
+        assertIs<LlmQuotaExhaustedException>(translated(HttpException(403, "AccessDenied.Unpurchased")))
+        assertIs<LlmAuthenticationException>(translated(HttpException(403, "Invalid API-key provided")))
+    }
+
+    @Test
     fun `таймаут в цепочке причин определяется как таймаут`() = runTest {
         val error = RuntimeException("обёртка", java.net.http.HttpTimeoutException("request timed out"))
         assertIs<LlmTimeoutException>(assertFailsWith<LlmException> { providerThatThrows(error).chat(call) })

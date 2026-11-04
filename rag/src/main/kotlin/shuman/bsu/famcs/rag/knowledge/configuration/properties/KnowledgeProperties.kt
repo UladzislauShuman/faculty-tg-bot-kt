@@ -33,7 +33,17 @@ data class KnowledgeProperties(
     @field:Valid val qdrant: Qdrant,
     @field:Valid val crawler: Crawler,
     @field:Valid val indexing: Indexing,
+    @field:Valid val glossary: Glossary = Glossary(enabled = false, location = "", sparseWeight = 0.0f),
 ) {
+    /** Словарь сокращений для раскрытия в запросе. */
+    data class Glossary(
+        val enabled: Boolean,
+        /** Файл словаря: `classpath:glossary.yaml` или путь на диске. */
+        val location: String,
+        /** Вес слов полной формы в поиске по словам; исходные слова весят 1. 0 — только второй поиск по смыслу. */
+        @field:DecimalMin("0.0") @field:DecimalMax("1.0") val sparseWeight: Float,
+    )
+
     data class Chunking(
         /** Размер дочернего фрагмента для поиска, символы. */
         @field:Positive val childSize: Int,
@@ -133,6 +143,10 @@ data class KnowledgeProperties(
         @field:DecimalMin("0.0") val sparseWeight: Float,
         /** Ширина поиска в графе HNSW. Больше — точнее и медленнее. */
         @field:Positive val hnswEf: Int,
+        /** Сколько запросов хранит кэш результатов поиска; 0 — кэш выключен. */
+        @field:Min(0) val cacheEntries: Int = 0,
+        /** Сколько живёт запись кэша поиска. Кэш сбрасывается и после каждой успешной индексации. */
+        val cacheTtl: Duration = Duration.ofHours(1),
     )
 
     data class Reranker(
@@ -162,6 +176,16 @@ data class KnowledgeProperties(
          * часть может быть устаревшей, поэтому они немного уступают связанным страницам. 1 — без понижения.
          */
         @field:DecimalMin("0.0") val orphanWeight: Double = 1.0,
+        /** Учитывать ли время вопроса («сейчас», «в 2024», «история»): поправки порядка по режиму и третий поиск. */
+        val temporalEnabled: Boolean = false,
+        /** Множитель хроники года в вопросах «сейчас». */
+        @field:DecimalMin("0.0") val currentHistoryWeight: Double = 1.0,
+        /** За сколько дней вес новости и мероприятия в вопросах «сейчас» падает вдвое; 0 — возраст не учитывается. */
+        @field:Min(0) val recencyHalfLifeDays: Int = 0,
+        /** Ниже какого множителя возраст не опускает новость. */
+        @field:DecimalMin("0.0") @field:DecimalMax("1.0") val recencyFloor: Double = 1.0,
+        /** Типы страниц, без которых идёт третий поиск по смыслу в вопросах «сейчас»; пусто — третьего поиска нет. */
+        val currentExcludedTypes: Set<PageType> = emptySet(),
     )
 
     data class Qdrant(

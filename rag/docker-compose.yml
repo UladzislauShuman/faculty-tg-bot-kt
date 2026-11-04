@@ -58,8 +58,10 @@ services:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       QWEN_API_KEY: ${QWEN_API_KEY:-}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope-intl.aliyuncs.com/compatible-mode/v1}
-      QWEN_MODEL: ${QWEN_MODEL:-qwen-plus}
-      QWEN_JUDGE_MODEL: ${QWEN_JUDGE_MODEL:-${QWEN_MODEL:-qwen-plus}}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen3.8-flash}
+      QWEN_FAST_MODEL: ${QWEN_FAST_MODEL:-qwen3.7-flash}
+      QWEN_JUDGE_MODEL: ${QWEN_JUDGE_MODEL:-qwen3.8-max-0902}
+      BOT_LLM_RESILIENCE_FALLBACK_ENABLED: ${BOT_LLM_RESILIENCE_FALLBACK_ENABLED:-true}
       BOT_HTTP_API_KEY: ${BOT_HTTP_API_KEY:-}
       # Telegram и HTTP-вход включаются отдельными флагами: без токена бот запускается и отвечает только на пробах здоровья.
       BOT_TELEGRAM_ENABLED: ${BOT_TELEGRAM_ENABLED:-false}

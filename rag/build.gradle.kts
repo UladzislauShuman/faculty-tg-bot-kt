@@ -174,7 +174,9 @@ tasks.register<Test>("evalTest") {
         showStandardStreams = true
     }
     // Параметры проверок передаются в тест из командной строки: -Peval.labels=provisional, -Peval.qaSet=путь.
-    listOf("eval.labels", "eval.qaSet", "eval.botUrl", "eval.profile", "eval.positives", "eval.answers", "eval.judgeDir").forEach { key ->
+    val evalKeys = "eval.labels eval.qaSet eval.botUrl eval.profile eval.positives eval.answers eval.judgeDir " +
+        "eval.parallelism eval.maxFailuresInRow eval.runDir eval.events"
+    evalKeys.split(" ").forEach { key ->
         project.findProperty(key)?.let { systemProperty(key, it) }
     }
     // Печать сводки в консоль сборки.

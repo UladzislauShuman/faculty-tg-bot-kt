@@ -33,7 +33,15 @@ class IntentConfiguration {
         llm: LlmClient,
         prompts: PromptLibrary,
         properties: RagHandlerProperties,
-    ): AnswerGenerator = LlmAnswerGenerator(llm, prompts, properties.noInfoMarker, properties.passageHeader, properties.extraNoInfoMarkers)
+        clock: Clock,
+    ): AnswerGenerator = LlmAnswerGenerator(
+        llm = llm,
+        prompts = prompts,
+        noInfoMarker = properties.noInfoMarker,
+        passageHeader = properties.passageHeader,
+        extraNoInfoMarkers = properties.extraNoInfoMarkers,
+        timeHints = clock.takeIf { properties.timeHints },
+    )
 
     /** Ветка RAG: поиск в базе знаний и ответ по найденным разделам. */
     @Bean

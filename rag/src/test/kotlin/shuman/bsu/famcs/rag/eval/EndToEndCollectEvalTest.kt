@@ -3,6 +3,7 @@ package shuman.bsu.famcs.rag.eval
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import shuman.bsu.famcs.rag.eval.model.E2eRow
+import shuman.bsu.famcs.rag.eval.model.EvalCase
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 import java.net.URI
@@ -20,6 +21,11 @@ import kotlin.test.assertTrue
  * Результат пишется в `build/reports/eval/e2e_answers.jsonl` и разбирается вторым шагом ([EndToEndJudgeEvalTest]).
  * Шаги разделены намеренно: бот с моделями и судья на локальной модели вместе не помещаются в память.
  * Одиночные вопросы идут от разных тестовых пользователей, шаги сценария — от одного (у него общая история).
+ * Вопросы идут параллельно по дорожкам ([LaneRunner]): сценарий целиком — одна дорожка с шагами по порядку, остальное параллельно.
+ * `-Peval.parallelism` — сколько дорожек сразу (по умолчанию 4, как `bot.limits.queue.max-concurrent`; 1 — по одному вопросу).
+ * `-Peval.maxFailuresInRow` — после стольких отказов бота подряд (`OVERLOADED`, `ERROR`, сбой связи) прогон останавливается
+ * (по умолчанию 10; 0 — не останавливаться): обычно это кончившаяся квота модели, и дальше копились бы одни отказы.
+ * `-Peval.runDir` — папка прогона студии: ответы пишутся в `heavy/answers.jsonl` этой папки.
  * Нужны: бот с `BOT_HTTP_ENABLED=true`, адрес в `-Peval.botUrl` (по умолчанию http://localhost:8080), ключ в переменной среды `EVAL_API_KEY`.
  */
 @Tag("eval")
@@ -40,23 +46,45 @@ class EndToEndCollectEvalTest {
             .withIndex()
             .associate { (i, name) -> name to base + i }
 
-        val out = Path.of("build/reports/eval/e2e_answers.jsonl")
+        val parallelism = System.getProperty("eval.parallelism", DEFAULT_PARALLELISM).toInt()
+        val maxFailuresInRow = System.getProperty("eval.maxFailuresInRow", DEFAULT_MAX_FAILURES_IN_ROW).toInt()
+        val progress = EvalProgress("Сбор ответов", cases.size)
+        println("Сбор ответов: дорожек сразу $parallelism, остановка после $maxFailuresInRow отказов подряд")
+        val statuses = mutableMapOf<String, Int>()
+        val tokens = LongArray(2)
+        val runner = LaneRunner<EvalCase, E2eRow>(parallelism, maxFailuresInRow) { it.status in FAILURE_STATUSES }
+        val outcome = runner.run(
+            lanes = LaneRunner.lanesOf(cases, { it.scenario }, { it.step }),
+            onResult = { _, row ->
+                statuses.merge(row.status, 1, Int::plus)
+                tokens[0] += row.tokensIn.toLong()
+                tokens[1] += row.tokensOut.toLong()
+                progress.step {
+                    "статусы ${statuses.entries.joinToString { "${it.key} ${it.value}" }}, токены ${tokens[0]}/${tokens[1]}, " +
+                        "последний ответ ${row.elapsedMs / 1000} с"
+                }
+            },
+        ) { case ->
+            val userId = case.scenario?.let { scenarioUsers.getValue(it) } ?: (base + 500 + case.id)
+            askWithRateLimitRetry(baseUrl, apiKey, userId, case)
+        }
+
+        // Строки в порядке набора, как в прежних прогонах: сравнения прогонов идут по номерам вопросов.
+        // Прогон из студии (-Peval.runDir) пишет ответы в свою папку, иначе — в build/reports/eval.
+        val out =
+            System.getProperty("eval.runDir")?.let { Path.of(it, "heavy", "answers.jsonl") }
+                ?: Path.of("build/reports/eval/e2e_answers.jsonl")
         Files.createDirectories(out.parent)
         Files.newBufferedWriter(out).use { writer ->
-            val progress = EvalProgress("Сбор ответов", cases.size)
-            val statuses = mutableMapOf<String, Int>()
-            for (case in cases) {
-                val userId = case.scenario?.let { scenarioUsers.getValue(it) } ?: (base + 500 + case.id)
-                val row = askWithRateLimitRetry(baseUrl, apiKey, userId, case)
+            cases.mapNotNull { outcome.results[it] }.forEach { row ->
                 writer.write(mapper.writeValueAsString(row))
                 writer.newLine()
-                writer.flush()
-                statuses.merge(row.status, 1, Int::plus)
-                progress.step {
-                    "статусы ${statuses.entries.joinToString { "${it.key} ${it.value}" }}, последний ответ ${row.elapsedMs / 1000} с"
-                }
             }
-            progress.finish("статусы $statuses")
+        }
+        progress.finish("статусы $statuses, токены на вход ${tokens[0]}, на выход ${tokens[1]}")
+        check(!outcome.stopped) {
+            "Прогон остановлен: $maxFailuresInRow отказов бота подряд (обычно кончилась квота модели). " +
+                "Записано ${outcome.results.size} из ${cases.size} ответов в $out; статусы $statuses"
         }
         assertTrue(Files.size(out) > 0)
     }
@@ -69,7 +97,7 @@ class EndToEndCollectEvalTest {
         baseUrl: String,
         apiKey: String,
         userId: Long,
-        case: shuman.bsu.famcs.rag.eval.model.EvalCase,
+        case: EvalCase,
     ): E2eRow {
         var row = ask(baseUrl, apiKey, userId, case)
         var attempt = 0
@@ -92,7 +120,7 @@ class EndToEndCollectEvalTest {
         baseUrl: String,
         apiKey: String,
         userId: Long,
-        case: shuman.bsu.famcs.rag.eval.model.EvalCase,
+        case: EvalCase,
     ): E2eRow = try {
         val body = mapper.writeValueAsString(mapOf("userId" to userId, "text" to case.question))
         val request = HttpRequest
@@ -130,6 +158,13 @@ class EndToEndCollectEvalTest {
             searchMs = trace?.get("searchMs")?.asLong() ?: 0,
             rerankMs = trace?.get("rerankMs")?.asLong() ?: 0,
             generationMs = trace?.get("generationMs")?.asLong() ?: 0,
+            tokensIn = trace?.get("tokensIn")?.asInt() ?: 0,
+            tokensOut = trace?.get("tokensOut")?.asInt() ?: 0,
+            calls = trace
+                ?.get("calls")
+                ?.toList()
+                .orEmpty()
+                .map { mapper.convertValue(it, CALL_TYPE) },
         )
     } catch (e: Exception) {
         E2eRow(
@@ -153,5 +188,13 @@ class EndToEndCollectEvalTest {
     private companion object {
         const val MAX_RATE_LIMIT_RETRIES = 3
         const val DEFAULT_WAIT_SECONDS = 30L
+        const val DEFAULT_PARALLELISM = "4"
+        const val DEFAULT_MAX_FAILURES_IN_ROW = "10"
+
+        /** Тип строки вызова модели в JSON. */
+        val CALL_TYPE = object : tools.jackson.core.type.TypeReference<Map<String, Any?>>() {}
+
+        /** Отказы бота, а не ответы: по ним прогон останавливается, если они идут подряд. */
+        val FAILURE_STATUSES = setOf("OVERLOADED", "ERROR", "CLIENT_ERROR")
     }
 }

@@ -1,8 +1,10 @@
 package shuman.bsu.famcs.rag.knowledge.store.implementation
 
+import io.qdrant.client.ConditionFactory
 import io.qdrant.client.QdrantClient
 import io.qdrant.client.QueryFactory
 import io.qdrant.client.WithPayloadSelectorFactory
+import io.qdrant.client.grpc.Common.Filter
 import io.qdrant.client.grpc.Points.Fusion
 import io.qdrant.client.grpc.Points.PrefetchQuery
 import io.qdrant.client.grpc.Points.QueryPoints
@@ -12,6 +14,7 @@ import kotlinx.coroutines.guava.await
 import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperties
 import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperties.FusionMode
 import shuman.bsu.famcs.rag.knowledge.model.HybridSearchRequest
+import shuman.bsu.famcs.rag.knowledge.model.PageType
 import shuman.bsu.famcs.rag.knowledge.model.SearchHit
 import shuman.bsu.famcs.rag.knowledge.store.KnowledgeBaseReader
 
@@ -53,8 +56,35 @@ class QdrantKnowledgeReader(
                     .setParams(searchParams)
                     .setLimit(search.candidatesPerLeg.toLong())
                     .build(),
-            ).setQuery(fusionQuery())
-            .setLimit(search.resultLimit.toLong())
+            ).apply {
+                // Третий поиск по смыслу среди страниц других типов: в вопросах «сейчас» основная страница не должна
+                // проигрывать место в кандидатах хроникам и перечням (docs/Исследования/2026-10-26 Время и актуальность данных в RAG.md, §3.3).
+                request.expandedDense?.let { expanded ->
+                    addPrefetch(
+                        PrefetchQuery
+                            .newBuilder()
+                            .setQuery(QueryFactory.nearest(expanded.toList()))
+                            .setUsing(qdrant.denseVectorName)
+                            .setParams(searchParams)
+                            .setLimit(search.candidatesPerLeg.toLong())
+                            .build(),
+                    )
+                }
+                if (request.excludedTypes.isNotEmpty()) {
+                    addPrefetch(
+                        PrefetchQuery
+                            .newBuilder()
+                            .setQuery(QueryFactory.nearest(request.dense.toList()))
+                            .setUsing(qdrant.denseVectorName)
+                            .setParams(searchParams)
+                            .setFilter(excludingTypes(request.excludedTypes))
+                            .setLimit(search.candidatesPerLeg.toLong())
+                            .build(),
+                    )
+                }
+            }.setQuery(
+                fusionQuery(extraDenseLegs = listOfNotNull(request.expandedDense, request.excludedTypes.takeIf { it.isNotEmpty() }).size),
+            ).setLimit(search.resultLimit.toLong())
             .setWithPayload(WithPayloadSelectorFactory.enable(true))
             .build()
 
@@ -69,18 +99,30 @@ class QdrantKnowledgeReader(
         return if (aliasExists) client.countAsync(qdrant.collectionAlias, null, true, qdrant.requestTimeout).await() else 0L
     }
 
-    /** RRF без весов повторяет baseline; взвешенный вариант включается настройкой как эксперимент. */
-    private fun fusionQuery() = when (search.fusion) {
+    /**
+     * RRF без весов повторяет baseline; взвешенный вариант включается настройкой как эксперимент.
+     *
+     * @param extraDenseLegs сколько дополнительных поисков по смыслу (раскрытый запрос, без исключённых типов); вес каждого —
+     * как у основного поиска по смыслу.
+     */
+    private fun fusionQuery(extraDenseLegs: Int) = when (search.fusion) {
         FusionMode.RRF -> QueryFactory.fusion(Fusion.RRF)
 
         FusionMode.WEIGHTED_RRF -> QueryFactory.rrf(
             Rrf
                 .newBuilder()
                 .setK(search.rrfK)
-                // Порядок весов совпадает с порядком запросов в prefetch: сначала sparse, затем dense.
+                // Порядок весов совпадает с порядком запросов в prefetch: сначала sparse, затем dense, затем дополнительные dense.
                 .addWeights(search.sparseWeight)
                 .addWeights(search.denseWeight)
+                .apply { repeat(extraDenseLegs) { addWeights(search.denseWeight) } }
                 .build(),
         )
     }
+
+    /** Фильтр «тип страницы не из списка». */
+    private fun excludingTypes(types: Set<PageType>): Filter = Filter
+        .newBuilder()
+        .apply { types.forEach { addMustNot(ConditionFactory.matchKeyword(QdrantPayload.PAGE_TYPE, it.name)) } }
+        .build()
 }

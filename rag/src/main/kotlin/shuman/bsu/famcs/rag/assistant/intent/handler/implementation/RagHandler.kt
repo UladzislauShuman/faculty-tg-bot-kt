@@ -35,14 +35,15 @@ class RagHandler(
     override val intent = Intent.RAG
 
     override suspend fun handle(input: HandlerInput): HandlerOutput {
-        val retrieval = retriever.retrieve(input.query)
+        val history = (listOfNotNull(input.context.summary) + input.context.history.map { it.text }).joinToString("\n")
+        val retrieval = retriever.retrieve(input.query, input.question, history)
         log.debug { "Поиск: разделов ${retrieval.passages.size} из ${retrieval.candidates}, лучшая оценка ${retrieval.bestRelevance}" }
         if (retrieval.passages.isEmpty()) {
             return HandlerOutput(text = noInfoText, noInfo = true, candidates = retrieval.pool, searchMillis = retrieval.searchMillis)
         }
 
         val generationStart = TimeSource.Monotonic.markNow()
-        val answer = generator.generate(input.question, input.context, retrieval.passages)
+        val answer = generator.generate(input.question, input.context, retrieval.passages, retrieval.intent)
         val suggestions = if (answer.noInfo) suggestionsOf(retrieval.pool) else emptyList()
         return HandlerOutput(
             text = answer.text,

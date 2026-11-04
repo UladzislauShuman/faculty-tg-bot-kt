@@ -70,7 +70,7 @@ class RagHandlerSuggestionsTest {
             meters = SimpleMeterRegistry(),
             ranking = RankingPolicy(mapOf(PageType.LIST to 0.25)),
         )
-        val generator = AnswerGenerator { _, _, _ -> GeneratedAnswer("ответ", noInfo, "p", "m") }
+        val generator = AnswerGenerator { _, _, _, _ -> GeneratedAnswer("ответ", noInfo, "p", "m") }
         return RagHandler(retriever, generator, properties, "нет", ZoneOffset.UTC)
     }
 

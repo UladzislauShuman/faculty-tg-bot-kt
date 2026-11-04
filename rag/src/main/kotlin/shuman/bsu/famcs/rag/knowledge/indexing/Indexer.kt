@@ -63,6 +63,8 @@ class Indexer(
     private val meters: MeterRegistry,
     /** Приписывать название страницы и раздела к тексту фрагмента перед расчётом векторов (контекст фрагмента). */
     private val contextInSearchText: Boolean = false,
+    /** Вызывается после успешной индексации: сброс кэшей, которые зависят от содержимого индекса. */
+    private val afterSuccess: () -> Unit = {},
 ) : IndexRunner {
     private enum class PageOutcome { CHANGED, UNCHANGED, SKIPPED, FAILED }
 
@@ -163,7 +165,10 @@ class Indexer(
                     documents.delete(url)
                 }
             }
-            return finish(runId, mode, IndexRunStatus.SUCCEEDED, IndexCounters(found.size, changed, failed, gone.confirmed.size), null)
+            val report =
+                finish(runId, mode, IndexRunStatus.SUCCEEDED, IndexCounters(found.size, changed, failed, gone.confirmed.size), null)
+            afterSuccess()
+            return report
         } finally {
             // Прерванная пересборка не должна оставлять недостроенную коллекцию: она заняла бы слот отката в dropOld.
             if (mode == IndexMode.FULL && !activated) {

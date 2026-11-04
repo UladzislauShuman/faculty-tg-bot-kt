@@ -11,6 +11,7 @@ import org.junit.jupiter.api.TestInstance
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.qdrant.QdrantContainer
+import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperties
 import shuman.bsu.famcs.rag.knowledge.model.HybridSearchRequest
 import shuman.bsu.famcs.rag.knowledge.model.PageType
 import shuman.bsu.famcs.rag.knowledge.model.SparseVector
@@ -51,13 +52,16 @@ class QdrantKnowledgeStoreIntegrationTest {
         client.close()
     }
 
-    private fun newStore(alias: String): Triple<QdrantCollections, QdrantKnowledgeWriter, QdrantKnowledgeReader> {
+    private fun newStore(
+        alias: String,
+        search: KnowledgeProperties.Search = TestKnowledge.search,
+    ): Triple<QdrantCollections, QdrantKnowledgeWriter, QdrantKnowledgeReader> {
         val qdrant = TestKnowledge.qdrant(qdrantContainer.host, qdrantContainer.getMappedPort(6334), alias)
         val collections = QdrantCollections(client, qdrant, TestKnowledge.sparse, TestKnowledge.DIMENSION, clock)
         return Triple(
             collections,
             QdrantKnowledgeWriter(client, qdrant, collections),
-            QdrantKnowledgeReader(client, qdrant, TestKnowledge.search),
+            QdrantKnowledgeReader(client, qdrant, search),
         )
     }
 
@@ -116,6 +120,44 @@ class QdrantKnowledgeStoreIntegrationTest {
         val dean = hits.first { it.url.endsWith("dean") }
         assertEquals(PageType.SECTION, dean.pageType, "тип по умолчанию — основной раздел")
         assertEquals(null, dean.year)
+    }
+
+    @Test
+    fun `дополнительные поиски по смыслу находят страницу, которой не хватило места в основном`() = runBlocking<Unit> {
+        // По одному кандидату на поиск: основной поиск по смыслу берёт хронику, основная страница туда не помещается.
+        val (collections, writer, reader) = newStore("kb_legs", TestKnowledge.search.copy(candidatesPerLeg = 1, resultLimit = 5))
+        collections.activate(collections.create())
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document(
+                "https://site/history-2014",
+                1,
+                TestKnowledge.chunk("https://site/history-2014", "назначен деканом", towardsX, intArrayOf(10)),
+                pageType = PageType.HISTORY,
+                year = 2014,
+            ),
+        )
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document(
+                "https://site/about",
+                1,
+                TestKnowledge.chunk("https://site/about", "декан", floatArrayOf(0.9f, 0.1f, 0f, 0f), intArrayOf(20)),
+            ),
+        )
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document("https://site/nirs", 1, TestKnowledge.chunk("https://site/nirs", "НИРС", towardsZ, intArrayOf(30))),
+        )
+        val noWords = SparseVector(intArrayOf(999), floatArrayOf(1f))
+
+        val plain = reader.search(HybridSearchRequest(dense = towardsX, sparse = noWords)).map { it.url }
+        val current = reader.search(HybridSearchRequest(towardsX, noWords, excludedTypes = setOf(PageType.HISTORY))).map { it.url }
+        val expanded = reader.search(HybridSearchRequest(towardsX, noWords, expandedDense = towardsZ)).map { it.url }
+
+        assertEquals(listOf("https://site/history-2014"), plain)
+        assertTrue("https://site/about" in current, "поиск без хроник нашёл основную страницу: $current")
+        assertTrue("https://site/nirs" in expanded, "раскрытый запрос нашёл свою страницу: $expanded")
     }
 
     @Test

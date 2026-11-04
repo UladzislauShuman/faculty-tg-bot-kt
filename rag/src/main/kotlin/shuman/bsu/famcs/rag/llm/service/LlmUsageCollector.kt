@@ -1,7 +1,9 @@
 package shuman.bsu.famcs.rag.llm.service
 
+import shuman.bsu.famcs.rag.llm.model.LlmCallRecord
 import shuman.bsu.famcs.rag.llm.model.TokenUsage
 import shuman.bsu.famcs.rag.llm.service.implementation.ResilientLlmClient
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -11,13 +13,27 @@ import kotlin.coroutines.CoroutineContext
  *
  * Кладётся в контекст корутины обработки (`withContext(LlmUsageCollector())`); [ResilientLlmClient] добавляет в него расход
  * каждого вызова. Так итог по сообщению (для журнала и суточных лимитов) считается без передачи счётчика через сигнатуры шагов.
+ * Ещё хранит сами вызовы (промпт и ответ) для трассы проверок качества: в журнал они не попадают.
  * Потокобезопасен: шаги одного сообщения могут идти параллельно.
  */
 class LlmUsageCollector : AbstractCoroutineContextElement(Key) {
     private val input = AtomicInteger()
     private val output = AtomicInteger()
+    private val records = ConcurrentLinkedQueue<LlmCallRecord>()
 
     val total: TokenUsage get() = TokenUsage(input.get(), output.get())
+
+    /** Вызовы моделей этого сообщения в порядке завершения. */
+    val calls: List<LlmCallRecord> get() = records.toList()
+
+    /**
+     * Запоминает успешный вызов модели для трассы.
+     *
+     * @param call вызов: роль, модель, промпт, ответ, токены.
+     */
+    fun record(call: LlmCallRecord) {
+        records += call
+    }
 
     /**
      * Добавляет расход токенов одного вызова модели.

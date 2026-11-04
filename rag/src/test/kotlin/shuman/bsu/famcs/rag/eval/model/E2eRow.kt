@@ -21,6 +21,9 @@ package shuman.bsu.famcs.rag.eval.model
  * @property searchMs время поиска, мс.
  * @property rerankMs время реранкера, мс.
  * @property generationMs время генерации, мс.
+ * @property tokensIn токены на вход за весь вопрос (переформулировка, классификатор, ответ); 0 в старых прогонах.
+ * @property tokensOut токены на выход за весь вопрос.
+ * @property calls вызовы моделей: `role`, `model`, `messages` (автор и текст), `reply`, токены — итоговые промпты для разбора.
  */
 data class E2eRow(
     val id: Int,
@@ -41,4 +44,7 @@ data class E2eRow(
     val searchMs: Long = 0,
     val rerankMs: Long = 0,
     val generationMs: Long = 0,
+    val tokensIn: Int = 0,
+    val tokensOut: Int = 0,
+    val calls: List<Map<String, Any?>> = emptyList(),
 )

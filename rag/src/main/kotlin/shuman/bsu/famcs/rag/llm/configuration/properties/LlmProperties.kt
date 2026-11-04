@@ -101,8 +101,10 @@ data class LlmProperties(
     data class ResilienceProperties(
         @field:Valid val breaker: BreakerProperties,
         @field:Valid val retry: RetryProperties,
-        /** На сколько откладывать провайдера, у которого кончилась квота или деньги. */
+        /** На сколько откладывать модель, у которой кончилась квота или деньги. */
         val quotaPause: Duration,
+        /** Идти ли к следующим шагам цепочки при отказе первого. `false` — только первый шаг (проверки качества на одной модели). */
+        val fallbackEnabled: Boolean,
     )
 
     /** Ограничитель частоты ошибок: при высокой доле сбоев провайдера звать его перестают на время паузы. */

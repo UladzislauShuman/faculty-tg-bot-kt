@@ -16,6 +16,7 @@ import shuman.bsu.famcs.rag.api.model.AnswerTrace
  * @property model модель, давшая ответ.
  * @property tokensIn токены на вход за весь вопрос.
  * @property tokensOut токены на выход за весь вопрос.
+ * @property calls вызовы моделей: роль, модель, промпт по сообщениям, ответ, токены.
  */
 data class TraceDto(
     val route: String,
@@ -29,7 +30,24 @@ data class TraceDto(
     val model: String?,
     val tokensIn: Int,
     val tokensOut: Int,
+    val calls: List<CallDto>,
 ) {
+    /** Вызов модели: роль, модель, сообщения промпта, ответ, токены. */
+    data class CallDto(
+        val role: String,
+        val model: String,
+        val messages: List<MessageDto>,
+        val reply: String,
+        val tokensIn: Int,
+        val tokensOut: Int,
+    )
+
+    /** Сообщение промпта: автор (`SYSTEM`, `USER`, `ASSISTANT`) и текст. */
+    data class MessageDto(
+        val author: String,
+        val content: String,
+    )
+
     /** Найденный раздел: адрес страницы, заголовок, оценка реранкера и текст, который ушёл в промпт. */
     data class PassageDto(
         val url: String,
@@ -67,6 +85,9 @@ data class TraceDto(
             model = trace.model,
             tokensIn = trace.tokensIn,
             tokensOut = trace.tokensOut,
+            calls = trace.calls.map { call ->
+                CallDto(call.role, call.model, call.messages.map { (a, c) -> MessageDto(a, c) }, call.reply, call.tokensIn, call.tokensOut)
+            },
         )
     }
 }

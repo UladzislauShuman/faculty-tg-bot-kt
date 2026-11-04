@@ -15,6 +15,7 @@ import shuman.bsu.famcs.rag.platform.identifier.TelegramId
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Клиент модели для тестов шагов пайплайна: отвечает лямбдой (может приостанавливаться) и записывает все запросы. */
@@ -33,12 +34,15 @@ class ScriptedLlmClient(
     }
 }
 
-/** Клиент модели, который всегда отказывает, как при падении всех провайдеров. */
+/** Клиент модели, который всегда отказывает, как при падении всех провайдеров. Счётчик атомарный: шаги вопроса могут идти параллельно. */
 class FailingLlmClient : LlmClient {
-    var calls = 0
+    private val counter = AtomicInteger()
+
+    /** Сколько раз клиента вызывали. */
+    val calls: Int get() = counter.get()
 
     override suspend fun complete(request: LlmRequest): LlmReply {
-        calls++
+        counter.incrementAndGet()
         throw LlmUnavailableException("тестовый отказ")
     }
 }

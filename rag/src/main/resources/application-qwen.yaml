@@ -5,12 +5,14 @@
 # (прочитано 2026-10-21 в описаниях интеграций Genkit и Agno; Китай: https://dashscope.aliyuncs.com/compatible-mode/v1).
 # Ключ привязан к региону: ключ другого региона даёт 401. Новые рабочие пространства могут выдавать свой адрес
 # https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1 — тогда задайте QWEN_BASE_URL.
-# Имена моделей Alibaba меняет раз в несколько месяцев (qwen-plus, qwen-flash, qwen3.x-…): QWEN_MODEL берите из консоли.
+# Имена моделей Alibaba меняет раз в несколько месяцев (qwen-plus, qwen-flash, qwen3.x-…): имена в цепочках сверяйте с консолью.
+# QWEN_MODEL — первая модель ответа, QWEN_FAST_MODEL — классификатора и переписывания, QWEN_JUDGE_MODEL — судьи.
 # Переопределяются только провайдеры и цепочки ролей; температура, лимиты и промпты берутся из application.yaml.
 # =============================================================================
 bot:
   reply:
     # Тариф qwen3.8-flash по обзорам цен (вход ≈ 0,15 $, выход ≈ 0,47 $ за 1 млн токенов), в консоли Alibaba не сверен: после сверки поправьте.
+    # Один тариф на все модели пула: при ответе модели plus или max цена в строке занижена. Пока идут бесплатные пакеты, реально списывается 0.
     cost:
       enabled: true
       input-per-million: 0.15
@@ -31,30 +33,53 @@ bot:
         # Значение — литерал JSON в строке; ключ с подчёркиванием в скобках, иначе Spring Boot его исказит.
         request-body:
           "[enable_thinking]": "false"
+    # Цепочки ролей — пул моделей Alibaba Model Studio. У каждой модели свой бесплатный пакет (1 млн токенов, консоль 2026-10-26),
+    # поэтому модель с кончившимся пакетом откладывается (bot.llm.resilience.quota-pause), а роль идёт к следующей модели списка.
+    # Роли начинают с разных моделей: лёгкие задачи (классификатор, переписывание, сводка) — flash, ответ — plus, судья — max.
+    # Так нагрузка и расход пакетов разнесены по моделям. Для проверок качества резерв выключается
+    # (BOT_LLM_RESILIENCE_FALLBACK_ENABLED=false), и весь прогон идёт на первой модели роли: её задают переменные ниже.
+    # Только модели Qwen: у них общий параметр enable_thinking. DeepSeek, GLM и Kimi из того же каталога сюда не включены:
+    # их реакция на enable_thinking не проверена (см. scripts/probe-models.sh).
     roles:
       classifier:
         call-timeout: 15s
         chain:
-          - { provider: qwen, model: "${QWEN_MODEL:qwen-plus}" }
+          - { provider: qwen, model: "${QWEN_FAST_MODEL:qwen3.7-flash}" }
+          - { provider: qwen, model: "qwen3.6-flash" }
+          - { provider: qwen, model: "qwen3.5-flash" }
+          - { provider: qwen, model: "qwen-flash" }
       rewriter:
         call-timeout: 30s
         chain:
-          - { provider: qwen, model: "${QWEN_MODEL:qwen-plus}" }
+          - { provider: qwen, model: "${QWEN_FAST_MODEL:qwen3.7-flash}" }
+          - { provider: qwen, model: "qwen3.6-flash" }
+          - { provider: qwen, model: "qwen3.5-flash" }
+          - { provider: qwen, model: "qwen-flash" }
       generator:
         call-timeout: 45s
         chain:
-          - { provider: qwen, model: "${QWEN_MODEL:qwen-plus}" }
+          - { provider: qwen, model: "${QWEN_MODEL:qwen3.8-flash}" }
+          - { provider: qwen, model: "qwen3.7-plus" }
+          - { provider: qwen, model: "qwen3.6-plus" }
+          - { provider: qwen, model: "qwen3.5-plus" }
+          - { provider: qwen, model: "qwen-plus-latest" }
+          - { provider: qwen, model: "qwen3.7-flash" }
       chat:
         call-timeout: 30s
         chain:
-          - { provider: qwen, model: "${QWEN_MODEL:qwen-plus}" }
+          - { provider: qwen, model: "${QWEN_MODEL:qwen3.8-flash}" }
+          - { provider: qwen, model: "qwen3.6-plus" }
+          - { provider: qwen, model: "qwen3.5-plus" }
+          - { provider: qwen, model: "qwen-plus-latest" }
       summarizer:
         call-timeout: 30s
         chain:
-          - { provider: qwen, model: "${QWEN_MODEL:qwen-plus}" }
-      # Судья проверок качества. Лучше модель другая, чем у генератора (судья не должен оценивать сам себя), например
-      # старшая модель линейки. Без QWEN_JUDGE_MODEL судьёй остаётся генераторная модель.
+          - { provider: qwen, model: "qwen3.5-flash" }
+          - { provider: qwen, model: "qwen-flash" }
+          - { provider: qwen, model: "qwen3.6-flash" }
+      # Судья проверок качества: старшая модель (max), не та, что отвечает. Задаётся QWEN_JUDGE_MODEL.
       judge:
         call-timeout: 60s
         chain:
-          - { provider: qwen, model: "${QWEN_JUDGE_MODEL:${QWEN_MODEL:qwen-plus}}" }
+          - { provider: qwen, model: "${QWEN_JUDGE_MODEL:qwen3.8-max-0902}" }
+          - { provider: qwen, model: "qwen3.7-max" }

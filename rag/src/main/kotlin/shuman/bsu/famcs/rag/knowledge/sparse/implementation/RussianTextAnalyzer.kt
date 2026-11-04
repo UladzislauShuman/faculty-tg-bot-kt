@@ -10,6 +10,8 @@ import shuman.bsu.famcs.rag.knowledge.sparse.TextAnalyzer
  *
  * Не входит в паритет с baseline: включается настройкой как отдельный эксперимент. Ожидание: «документы», «документов»,
  * «документам» сходятся к одной основе, и ключевой поиск находит больше релевантного.
+ * «Ё» заменяется на «е» до стемминга: Snowball даёт «ковалёв» → «ковал», а «ковалева» → «ковалев», и фамилия расходилась бы
+ * (проверка в `docs/Исследования/2026-10-26 Словарь сокращений и расширение запроса.md`, §2.7).
  */
 class RussianTextAnalyzer(
     private val maxTokenLength: Int,
@@ -21,7 +23,7 @@ class RussianTextAnalyzer(
         return WordTokenizer.tokenize(text).mapNotNull { token ->
             when {
                 token in stopWords || token.length > maxTokenLength -> null
-                else -> SnowballStemming.stem(stemmer, token)
+                else -> SnowballStemming.stem(stemmer, token.replace('ё', 'е'))
             }
         }
     }

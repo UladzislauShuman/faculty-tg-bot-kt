@@ -151,7 +151,7 @@ class RagServiceImpl(
             text = assembler.assemble(result.output) + costFooter.render(usage.total)?.let { "\n\n$it" }.orEmpty(),
             sources = result.output.sources,
             answerId = answerId,
-            trace = result.toTrace(usage.total),
+            trace = result.toTrace(usage.total, usage.calls),
         )
         return Finished(reply, route = result.intent.name, usage = usage.total)
     }

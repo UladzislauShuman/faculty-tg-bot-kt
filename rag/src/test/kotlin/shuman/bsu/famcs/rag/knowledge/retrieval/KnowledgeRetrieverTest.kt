@@ -3,16 +3,23 @@ package shuman.bsu.famcs.rag.knowledge.retrieval
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import shuman.bsu.famcs.rag.knowledge.glossary.Glossary
+import shuman.bsu.famcs.rag.knowledge.model.GlossaryEntry
 import shuman.bsu.famcs.rag.knowledge.model.HybridSearchRequest
 import shuman.bsu.famcs.rag.knowledge.model.PageType
 import shuman.bsu.famcs.rag.knowledge.model.SearchHit
+import shuman.bsu.famcs.rag.knowledge.model.TemporalIntent
 import shuman.bsu.famcs.rag.knowledge.rerank.Reranker
 import shuman.bsu.famcs.rag.knowledge.sparse.Bm25SparseEncoder
 import shuman.bsu.famcs.rag.knowledge.sparse.implementation.RussianTextAnalyzer
 import shuman.bsu.famcs.rag.knowledge.store.KnowledgeBaseReader
 import shuman.bsu.famcs.rag.testsupport.HashEmbeddingProvider
+import shuman.bsu.famcs.rag.testsupport.MutableClock
+import java.time.Instant
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class KnowledgeRetrieverTest {
     private class FakeReader(private val hits: List<SearchHit>) : KnowledgeBaseReader {
@@ -219,5 +226,79 @@ class KnowledgeRetrieverTest {
                 ?.size,
             "два содержательных слова запроса: «документы», «практику»",
         )
+    }
+
+    @Test
+    fun `вопрос «сейчас» добавляет поиск без хроник и перечней, вопрос о годе — нет`() = runTest {
+        val reader = FakeReader(listOf(hit("1", "p1", "про декана")))
+        val clock = MutableClock(Instant.parse("2026-10-26T10:00:00Z"))
+        val retriever = KnowledgeRetriever(
+            embeddings = HashEmbeddingProvider(),
+            sparse = Bm25SparseEncoder(RussianTextAnalyzer(40), 1.2, 0.75, 256.0),
+            reader = reader,
+            reranker = keywordReranker,
+            topN = 2,
+            meters = SimpleMeterRegistry(),
+            temporal = TemporalIntentDetector(clock),
+            currentExcludedTypes = setOf(PageType.HISTORY, PageType.LIST),
+        )
+
+        val current = retriever.retrieve("кто нынешний декан")
+        assertEquals(setOf(PageType.HISTORY, PageType.LIST), reader.lastRequest?.excludedTypes)
+        assertEquals(TemporalIntent.CURRENT, current.intent)
+
+        retriever.retrieve("кто был деканом в 2010")
+        assertEquals(emptySet(), reader.lastRequest?.excludedTypes)
+    }
+
+    @Test
+    fun `сокращение раскрывается вторым поиском по смыслу и словами полной формы с пониженным весом`() = runTest {
+        val reader = FakeReader(listOf(hit("1", "p1", "про научную работу")))
+        val sparse = Bm25SparseEncoder(RussianTextAnalyzer(40), 1.2, 0.75, 256.0)
+        val retriever = KnowledgeRetriever(
+            embeddings = HashEmbeddingProvider(),
+            sparse = sparse,
+            reader = reader,
+            reranker = null,
+            topN = 2,
+            meters = SimpleMeterRegistry(),
+            glossary = Glossary(listOf(GlossaryEntry("НИРС", "научно-исследовательская работа студентов"))),
+            glossarySparseWeight = 0.4f,
+        )
+
+        retriever.retrieve("как попасть в НИРС")
+
+        val request = reader.lastRequest!!
+        assertNotNull(request.expandedDense, "второй поиск по смыслу")
+        val original = sparse.encodeQuery("как попасть в НИРС")
+        assertEquals(original.indices.toList(), request.sparse.indices.take(original.indices.size))
+        assertTrue(
+            request.sparse.values
+                .drop(original.indices.size)
+                .all { it == 0.4f },
+            "добавленные слова с весом 0,4",
+        )
+        assertTrue(request.sparse.indices.size > original.indices.size)
+    }
+
+    @Test
+    fun `повторный запрос берётся из кэша без поиска`() = runTest {
+        val reader = FakeReader(listOf(hit("1", "p1", "про практику")))
+        val retriever = KnowledgeRetriever(
+            embeddings = HashEmbeddingProvider(),
+            sparse = Bm25SparseEncoder(RussianTextAnalyzer(40), 1.2, 0.75, 256.0),
+            reader = reader,
+            reranker = keywordReranker,
+            topN = 2,
+            meters = SimpleMeterRegistry(),
+            cache = RetrievalCache(10, java.time.Duration.ofHours(1), MutableClock()),
+        )
+
+        val first = retriever.retrieve("как пройти практику")
+        reader.lastRequest = null
+        val second = retriever.retrieve("как пройти практику")
+
+        assertNull(reader.lastRequest, "поиск не выполнялся")
+        assertEquals(first, second)
     }
 }

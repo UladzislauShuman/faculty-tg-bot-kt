@@ -1,5 +1,6 @@
 package shuman.bsu.famcs.rag.llm.service
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -173,6 +174,41 @@ class ResilientLlmClientTest {
         clock.advance(Duration.ofHours(2))
         client.complete(question)
         assertEquals(2, primary.calls.size, "после паузы основной снова пробуется")
+    }
+
+    @Test
+    fun `квота кончилась у одной модели, соседняя модель того же провайдера работает`() = runTest {
+        val clock = MutableClock()
+        val provider = FakeLlmProvider("qwen") { call, _ ->
+            if (call.model == "flash-a") throw LlmQuotaExhaustedException("403 insufficient_quota")
+            ProviderReply("Ответ", null, call.model)
+        }
+        val managed = TestLlm.managed(provider, clock = clock)
+        val client = TestLlm.client(listOf(managed), TestLlm.role("qwen" to "flash-a", "qwen" to "flash-b"))
+
+        repeat(3) { assertEquals("flash-b", client.complete(question).model) }
+
+        assertEquals(1, provider.calls.count { it.model == "flash-a" }, "отложенная модель больше не вызывается")
+        assertEquals(3, provider.calls.count { it.model == "flash-b" })
+        assertEquals(CircuitBreaker.State.CLOSED, managed.breakerState, "квота модели не размыкает провайдера")
+
+        clock.advance(Duration.ofHours(2))
+        client.complete(question)
+        assertEquals(2, provider.calls.count { it.model == "flash-a" }, "после паузы модель пробуется снова")
+    }
+
+    @Test
+    fun `без резерва вызывается только первая модель цепочки`() = runTest {
+        val primary = FakeLlmProvider("primary") { _, _ -> throw LlmServerException("503") }
+        val fallback = FakeLlmProvider.replying("fallback", "Ответ резерва")
+        val client = TestLlm.client(
+            listOf(TestLlm.managed(primary), TestLlm.managed(fallback)),
+            TestLlm.role("primary" to "m1", "fallback" to "m2"),
+            fallbackEnabled = false,
+        )
+
+        assertFailsWith<LlmUnavailableException> { client.complete(question) }
+        assertTrue(fallback.calls.isEmpty(), "резерв не вызывается")
     }
 
     @Test

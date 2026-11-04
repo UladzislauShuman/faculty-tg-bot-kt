@@ -102,6 +102,11 @@ class ChatModelProvider(
         val label = "Провайдер '$name': ${e.javaClass.simpleName}$status"
         log.debug { "Тело ошибки провайдера '$name' (первые 300 символов): ${e.message?.take(ERROR_BODY_LIMIT)}" }
         return when {
+            // Проверяется первой: Alibaba отвечает на кончившийся бесплатный пакет кодом 403, и библиотека видит в нём ошибку ключа.
+            isQuotaError(e) -> {
+                LlmQuotaExhaustedException("$label (квота модели исчерпана)", e)
+            }
+
             e is LangChainTimeoutException || hasCause<HttpTimeoutException>(e) || hasCause<SocketTimeoutException>(e) -> {
                 LlmTimeoutException(label, e)
             }
@@ -155,6 +160,24 @@ class ChatModelProvider(
     }
 
     /**
+     * Узнаёт исчерпанную квоту по телу ответа: код ответа у провайдеров разный (402, 403, 429), а код ошибки в теле однозначен.
+     * Тело просматривается только здесь и в сообщение исключения не попадает.
+     *
+     * @param e исключение библиотеки.
+     * @return `true`, если в тексте ошибки или её причин есть признак кончившейся квоты.
+     */
+    private fun isQuotaError(e: Throwable): Boolean {
+        var current: Throwable? = e
+        while (current != null) {
+            val text = current.message.orEmpty()
+            if (QUOTA_MARKERS.any { text.contains(it, ignoreCase = true) }) return true
+            val next = current.cause
+            current = if (next === current) null else next
+        }
+        return false
+    }
+
+    /**
      * Ищет в цепочке причин ошибки исключение нужного типа.
      *
      * @param e исключение, с которого начинается поиск.
@@ -179,5 +202,11 @@ class ChatModelProvider(
         const val HTTP_REQUEST_TIMEOUT = 408
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val HTTP_SERVER_ERROR = 500
+
+        /**
+         * Признаки кончившейся квоты в теле ошибки. `insufficient_quota` — код OpenAI-совместимых API (Alibaba: «Free quota
+         * exhausted», HTTP 403); `AccessDenied.Unpurchased` — модель не куплена; `Arrearage` — долг на счёте Alibaba Cloud.
+         */
+        val QUOTA_MARKERS = listOf("insufficient_quota", "Free quota exhausted", "AccessDenied.Unpurchased", "Arrearage")
     }
 }

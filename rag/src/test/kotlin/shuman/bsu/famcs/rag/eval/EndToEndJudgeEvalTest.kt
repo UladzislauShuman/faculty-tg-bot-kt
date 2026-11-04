@@ -1,6 +1,10 @@
 package shuman.bsu.famcs.rag.eval
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import shuman.bsu.famcs.rag.eval.model.E2eRow
@@ -31,6 +35,7 @@ import kotlin.test.assertTrue
  * Отчёт: `build/reports/eval/e2e_report.md`, оценки по вопросам: `e2e_judged.jsonl`. Нужен запущенный Ollama с моделью роли JUDGE.
  * Другие файлы: `-Peval.answers=путь` (ответы для оценки, по умолчанию `build/reports/eval/e2e_answers.jsonl`) и `-Peval.judgeDir=папка`
  * (куда писать отчёт, оценки и файл прогресса). Так судья переоценивает ответы прежнего прогона, не затирая новый.
+ * Судья в облаке (`-Peval.profile=qwen`) оценивает ответы параллельно: `-Peval.parallelism` (по умолчанию 4).
  */
 @Tag("eval")
 class EndToEndJudgeEvalTest {
@@ -109,7 +114,11 @@ class EndToEndJudgeEvalTest {
         val meter = EvalProgress("Судья", rows.size)
         var passed = 0
         var reviewed = 0
-        val judged = rows.map { row ->
+        // Ответы оцениваются параллельно: вызовы судьи — сетевые, одновременных не больше места у провайдера (у Ollama одно).
+        // Счётчики и файл прогресса трогаются только из потока runBlocking: продолжения корутин возвращаются в него, гонок нет.
+        val slots = Semaphore(System.getProperty("eval.parallelism", DEFAULT_PARALLELISM).toInt())
+
+        suspend fun judgeRow(row: E2eRow): Judged {
             val saved = done[row.id]
             val answered = row.status in ANSWERED_STATUSES
             val case = JudgeCase(row.question, row.answer, row.reference, row.passageTexts)
@@ -146,7 +155,7 @@ class EndToEndJudgeEvalTest {
             if (grade.verdict == Verdict.PASS) passed++
             reviewed++
             meter.step { "верно ${100 * passed / reviewed}%${if (saved != null) " (часть из файла прогресса)" else ""}" }
-            Judged(
+            return Judged(
                 row,
                 grade,
                 ReferenceFacts.check(ReferenceFacts.extract(row.reference, factsById[row.id].orEmpty()), row.answer),
@@ -156,6 +165,8 @@ class EndToEndJudgeEvalTest {
                 row.expectedUrl in row.passageUrls,
             )
         }
+
+        val judged = rows.map { row -> async { slots.withPermit { judgeRow(row) } } }.awaitAll()
 
         meter.finish("верно ${100 * passed / reviewed.coerceAtLeast(1)}%, на ручной просмотр ${judged.count { it.needsReview }}")
         Files.writeString(dir.resolve("e2e_judged.jsonl"), judged.joinToString("\n") { mapper.writeValueAsString(it.toMap()) })
@@ -175,6 +186,7 @@ class EndToEndJudgeEvalTest {
         "correct" to correct,
         "grade" to grade,
         "factsShare" to "%.2f".format(facts.share),
+        "factsCount" to facts.facts.size,
         "factsMissing" to facts.missing,
         "needsReview" to needsReview,
         "faithful" to faithful,
@@ -286,6 +298,9 @@ class EndToEndJudgeEvalTest {
     private companion object {
         /** С какой доли найденных слов эталона считается, что нужное в разделах было. */
         const val FOUND = 0.6
+
+        /** Сколько ответов оценивается одновременно (`-Peval.parallelism`). Локальный Ollama всё равно считает по одному. */
+        const val DEFAULT_PARALLELISM = "4"
 
         /** Статусы, при которых бот ответил по существу (ответ или «не нашёл»). */
         val ANSWERED_STATUSES = setOf("ANSWERED", "NO_INFO")

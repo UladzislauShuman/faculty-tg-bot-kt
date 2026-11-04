@@ -15,7 +15,7 @@ RAG-бот для Telegram: отвечает студентам и абитур�
 | SMALLTALK | Приветствия и вопросы к самому боту |
 | GENERAL | Общие вопросы без фактов о факультете |
 
-Каждый ответ с документами содержит источники и дату их проверки. Детали устройства — `docs/` в репозитории `faculty-tg-bot`, итоговые решения — `final_report.md`.
+Каждый ответ с документами содержит источники и дату их проверки. Детали устройства — `docs/` в репозитории `faculty-tg-bot`, итоговые решения — `docs/Архитектура/Итоговый отчёт по проектированию системы (System Design).md`.
 
 ## Структура
 
@@ -105,7 +105,7 @@ curl -s -X POST localhost:8080/api/v1/ask -H 'Content-Type: application/json' -H
 |---|---|
 | 1 | В консоли Alibaba Cloud Model Studio создайте ключ (раздел API Key) и посмотрите точное имя модели |
 | 2 | Положите ключ в окружение: `QWEN_API_KEY=sk-…` (в `.env` рядом с `docker-compose.yml` или `export` в терминале). В git ключ не попадает |
-| 3 | Имя модели: `QWEN_MODEL=<имя из консоли>` (по умолчанию `qwen-plus`). Для судьи лучше другая модель: `QWEN_JUDGE_MODEL=<имя>` |
+| 3 | Модели: `QWEN_MODEL` — ответ (по умолчанию `qwen3.7-plus`), `QWEN_FAST_MODEL` — классификатор и переписывание (`qwen3.7-flash`), `QWEN_JUDGE_MODEL` — судья (`qwen3.7-max`). Остальные модели пула — в `application-qwen.yaml`; модель с кончившимся пакетом пропускается 6 ч. Проверка всех моделей пула: `bash scripts/probe-models.sh` |
 | 4 | Если консоль дала адрес рабочего пространства (`https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`), задайте `QWEN_BASE_URL` |
 | 5 | Запуск: `BOT_PROFILES=docker,qwen docker compose up -d` или `SPRING_PROFILES_ACTIVE=qwen ./gradlew bootRun` |
 | 6 | Проверки качества на Qwen: `./gradlew evalTest --tests '*EndToEndJudgeEvalTest' -Peval.profile=qwen` (судья пойдёт на Qwen) |

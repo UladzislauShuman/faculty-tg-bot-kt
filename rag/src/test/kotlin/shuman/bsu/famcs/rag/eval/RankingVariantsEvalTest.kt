@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * Сравнение вариантов порядка выдачи на одном индексе: что даёт контекст реранкеру, поправка по типу страницы, год вопроса, число разделов.
  *
  * Индекс один (его строит бот), меняются только настройки поиска, поэтому прогон не требует переиндексации и языковых моделей.
- * Меры: страница из `url` набора в первых разделах (занижено, см. TECH_DEBT №1), доля слов эталона в найденных разделах
+ * Меры: страница из `url` набора в первых разделах (занижено, см. docs/Планы и идеи/Технический долг.md №1), доля слов эталона в найденных разделах
  * (не зависит от разметки страниц), доля вопросов с покрытием не меньше 60%, доля основных страниц и перечней в выдаче, размер промпта.
  * Отчёт: `build/reports/eval/ranking_variants.md`. Запуск: `./gradlew evalTest`.
  */
@@ -60,15 +60,18 @@ class RankingVariantsEvalTest {
         val properties = stack.properties.ranking
 
         // Контекст реранкеру проверен на прогонах C–F и вредит (hit@1 ниже): варианты с ним убраны, реранкер без контекста, как в приложении.
-        fun policy(orphanWeight: Double) = RankingPolicy(properties.typeWeights, properties.yearBoost, orphanWeight)
+        // Вес сирот подобран прогоном G (0,6). Сравниваются добавки 2026-10-26: время вопроса и словарь сокращений, по одной и вместе.
+        val before = RankingPolicy(properties.typeWeights, properties.yearBoost, properties.orphanWeight)
         val variants = listOf(
             Variant("как было (без поправок)") { stack.retriever(RankingPolicy.NEUTRAL, rerankWithContext = false) },
-            Variant("вес типа и год, сироты без понижения (1,0)") { stack.retriever(policy(1.0), rerankWithContext = false) },
-            Variant("вес типа и год, сироты 0,8") { stack.retriever(policy(0.8), rerankWithContext = false) },
-            Variant("вес типа и год, сироты 0,6") { stack.retriever(policy(0.6), rerankWithContext = false) },
-            Variant("вес типа и год, сироты 0,4") { stack.retriever(policy(0.4), rerankWithContext = false) },
-            Variant("настройки приложения (сироты ${properties.orphanWeight}), 5 разделов") {
-                stack.retriever(policy(properties.orphanWeight), rerankWithContext = false, topN = 5)
+            Variant("до 26.10: тип, год, сироты ${properties.orphanWeight}") { stack.retriever(before, rerankWithContext = false) },
+            Variant("+ время вопроса") { stack.retriever(stack.temporalRanking(), rerankWithContext = false, temporal = true) },
+            Variant("+ словарь сокращений") { stack.retriever(before, rerankWithContext = false, withGlossary = true) },
+            Variant("+ время + словарь (приложение)") {
+                stack.retriever(stack.temporalRanking(), rerankWithContext = false, temporal = true, withGlossary = true)
+            },
+            Variant("+ время + словарь, 3 раздела") {
+                stack.retriever(stack.temporalRanking(), rerankWithContext = false, topN = 3, temporal = true, withGlossary = true)
             },
         )
         val scores = variants.mapIndexed { index, variant ->

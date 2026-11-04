@@ -6,13 +6,16 @@ import kotlinx.coroutines.Dispatchers
 import shuman.bsu.famcs.rag.knowledge.configuration.KnowledgeConfiguration
 import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperties
 import shuman.bsu.famcs.rag.knowledge.embedding.EmbeddingProvider
+import shuman.bsu.famcs.rag.knowledge.glossary.Glossary
 import shuman.bsu.famcs.rag.knowledge.onnx.OnnxSession
 import shuman.bsu.famcs.rag.knowledge.rerank.Reranker
 import shuman.bsu.famcs.rag.knowledge.retrieval.KnowledgeRetriever
 import shuman.bsu.famcs.rag.knowledge.retrieval.RankingPolicy
+import shuman.bsu.famcs.rag.knowledge.retrieval.TemporalIntentDetector
 import shuman.bsu.famcs.rag.knowledge.sparse.Bm25SparseEncoder
 import shuman.bsu.famcs.rag.knowledge.store.KnowledgeBaseReader
 import shuman.bsu.famcs.rag.platform.runtime.AppDispatchers
+import java.time.Clock
 
 /**
  * Настоящий стек поиска для проверок качества: те же модели ONNX, тот же Qdrant и те же настройки из `application.yaml`,
@@ -52,12 +55,16 @@ class EvalStack : AutoCloseable {
      *
      * @param ranking поправка порядка по типу страницы и году.
      * @param rerankWithContext подавать реранкеру название страницы и раздел.
+     * @param temporal учитывать время вопроса (режим, третий поиск в вопросах «сейчас»), как в приложении.
+     * @param withGlossary раскрывать сокращения словарём `glossary.yaml`.
      */
     fun retriever(
         ranking: RankingPolicy =
             RankingPolicy(properties.ranking.typeWeights, properties.ranking.yearBoost, properties.ranking.orphanWeight),
         rerankWithContext: Boolean = properties.ranking.rerankWithContext,
         topN: Int = this.topN,
+        temporal: Boolean = false,
+        withGlossary: Boolean = false,
     ) = KnowledgeRetriever(
         embeddings = embeddings,
         sparse = sparse,
@@ -67,7 +74,21 @@ class EvalStack : AutoCloseable {
         meters = SimpleMeterRegistry(),
         ranking = ranking,
         rerankWithContext = rerankWithContext,
+        temporal = if (temporal) TemporalIntentDetector(Clock.systemDefaultZone()) else null,
+        currentExcludedTypes = if (temporal) properties.ranking.currentExcludedTypes else emptySet(),
+        glossary = if (withGlossary) glossary else Glossary.EMPTY,
+        glossarySparseWeight = properties.glossary.sparseWeight,
     )
+
+    /** Поправка порядка как в приложении: с учётом времени вопроса. */
+    fun temporalRanking(orphanWeight: Double = properties.ranking.orphanWeight) = properties.ranking.let {
+        RankingPolicy(it.typeWeights, it.yearBoost, orphanWeight, it.currentHistoryWeight, it.recencyHalfLifeDays, it.recencyFloor)
+    }
+
+    /** Словарь сокращений из `src/main/resources/glossary.yaml`. */
+    val glossary: Glossary by lazy {
+        Glossary.fromYaml(requireNotNull(javaClass.getResourceAsStream("/glossary.yaml")).use { it.readBytes().toString(Charsets.UTF_8) })
+    }
 
     /** Поиск с настройками из `application.yaml`. */
     val retriever = retriever()

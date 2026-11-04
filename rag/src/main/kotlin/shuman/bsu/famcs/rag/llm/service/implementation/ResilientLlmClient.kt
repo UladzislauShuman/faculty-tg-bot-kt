@@ -10,6 +10,7 @@ import shuman.bsu.famcs.rag.llm.exception.LlmException
 import shuman.bsu.famcs.rag.llm.exception.LlmProviderUnavailableException
 import shuman.bsu.famcs.rag.llm.exception.LlmQuotaExhaustedException
 import shuman.bsu.famcs.rag.llm.exception.LlmUnavailableException
+import shuman.bsu.famcs.rag.llm.model.LlmCallRecord
 import shuman.bsu.famcs.rag.llm.model.LlmReply
 import shuman.bsu.famcs.rag.llm.model.LlmRequest
 import shuman.bsu.famcs.rag.llm.model.LlmRole
@@ -34,12 +35,16 @@ private val log = KotlinLogging.logger {}
  * Клиент LLM для ядра: выбирает цепочку по роли и проходит её до первого успеха.
  *
  * Порядок: основной провайдер → один повтор при временном сбое (5xx, таймаут, плохой ответ) → резервный → отказ.
+ * Модель с кончившейся квотой откладывается на [quotaPause] и до конца паузы пропускается без попыток.
+ * При [fallbackEnabled] = `false` вызывается только первый шаг цепочки: так проверки качества идут на одной известной модели,
+ * а не на смеси моделей, которые подменили друг друга по ходу прогона.
  * Каждый вызов считается в метриках, расход токенов уходит слушателям (дневные счётчики и бюджет).
  */
 class ResilientLlmClient(
     private val roles: Map<LlmRole, RoleRuntime>,
     private val retry: LlmProperties.RetryProperties,
     private val quotaPause: Duration,
+    private val fallbackEnabled: Boolean,
     private val tokenEstimator: TokenEstimator,
     private val usageListeners: List<LlmUsageListener>,
     private val meters: MeterRegistry,
@@ -61,9 +66,10 @@ class ResilientLlmClient(
         val runtime = roles[request.role] ?: error("Роль ${request.role} не настроена в bot.llm.roles")
         val failures = mutableListOf<LlmException>()
 
-        for ((index, step) in runtime.chain.withIndex()) {
-            if (step.provider.isPaused()) {
-                log.warn { "Провайдер '${step.provider.name}' отложен (квота), роль ${request.role}: пропускаем" }
+        val chain = if (fallbackEnabled) runtime.chain else runtime.chain.take(1)
+        for ((index, step) in chain.withIndex()) {
+            if (step.provider.isPaused(step.model)) {
+                log.debug { "Модель '${step.model}' провайдера '${step.provider.name}' отложена (квота), роль ${request.role}: пропускаем" }
                 continue
             }
             val attempts = 1 + if (index == 0) retry.retriesOnPrimary else retry.retriesOnFallback
@@ -75,10 +81,22 @@ class ResilientLlmClient(
                     val usage = providerReply.usage ?: estimateUsage(request, providerReply.text)
                     recordSuccess(request.role, step.provider.name, elapsed, usage)
                     // Расход попадает в сборщик текущего сообщения (если он есть в контексте) и в общие счётчики.
-                    currentCoroutineContext()[LlmUsageCollector]?.add(usage)
+                    currentCoroutineContext()[LlmUsageCollector]?.let { collector ->
+                        collector.add(usage)
+                        collector.record(
+                            LlmCallRecord(
+                                request.role,
+                                step.provider.name,
+                                providerReply.model,
+                                request.messages,
+                                providerReply.text,
+                                usage,
+                            ),
+                        )
+                    }
                     notifyUsage(request.role, step.provider.name, providerReply.model, usage)
                     if (index > 0) {
-                        log.warn { "Роль ${request.role}: ответил резервный провайдер '${step.provider.name}'" }
+                        log.info { "Роль ${request.role}: ответил резерв '${step.provider.name}', модель '${step.model}'" }
                     }
                     return LlmReply(
                         text = providerReply.text,
@@ -90,9 +108,11 @@ class ResilientLlmClient(
                 } catch (e: LlmException) {
                     failures += e
                     recordFailure(request.role, step.provider.name, e)
-                    log.warn { "Роль ${request.role}, провайдер '${step.provider.name}', попытка $attempt из $attempts: ${e.message}" }
-                    alertAdmins(step.provider.name, e)
-                    if (e is LlmQuotaExhaustedException) step.provider.pauseFor(quotaPause)
+                    log.warn {
+                        "Роль ${request.role}, провайдер '${step.provider.name}', модель '${step.model}', попытка $attempt из $attempts: ${e.message}"
+                    }
+                    alertAdmins(step.provider.name, step.model, e)
+                    if (e is LlmQuotaExhaustedException) step.provider.pauseFor(step.model, quotaPause)
                     if (!e.retryable || attempt == attempts) break
                     delay(backoffWithJitter())
                 }
@@ -107,12 +127,14 @@ class ResilientLlmClient(
     /** Сбои, которые требуют человека: кончилась квота, не принят ключ, провайдер отключён размыкателем. Повтор оповещения — не чаще раза в час. */
     private suspend fun alertAdmins(
         provider: String,
+        model: String,
         error: LlmException,
     ) {
         when (error) {
             is LlmQuotaExhaustedException -> alerts.raise(
-                "quota:$provider",
-                "У провайдера '$provider' исчерпана квота или деньги. Он отложен на $quotaPause. Пополните счёт или переключите цепочку.",
+                "quota:$provider:$model",
+                "У модели '$model' провайдера '$provider' исчерпана квота или деньги. Модель отложена на $quotaPause, " +
+                    "цепочка идёт к следующей. Пополните счёт или поменяйте модели в цепочке.",
             )
 
             is LlmAuthenticationException -> alerts.raise(
