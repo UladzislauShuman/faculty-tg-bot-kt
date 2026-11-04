@@ -1,0 +1,53 @@
+{
+  "id" : "import_qa_run_2026-10-18_new_index_j",
+  "createdAt" : "2026-10-17T21:00:00Z",
+  "status" : "FINISHED",
+  "settings" : {
+    "label" : "Новый индекс 514 страниц",
+    "note" : "Первый прогон на новом индексе (514 страниц). Ответы — gemma4:31b-cloud через Ollama. Импорт из out/qa_run_2026-10-18_new_index/e2e_judged.jsonl.",
+    "profile" : "",
+    "models" : {
+      "answer" : "gemma4:31b",
+      "fast" : "неизвестно",
+      "judge" : "qwen2.5:14b (локально), старый двоичный судья"
+    },
+    "parallelism" : 1,
+    "fallback" : false,
+    "judge" : true,
+    "overrides" : { }
+  },
+  "snapshot" : { },
+  "stages" : [ ],
+  "metrics" : {
+    "correct" : 0.5112107623318386,
+    "correct_single" : 0.5581395348837209,
+    "correct_dialog" : 0.48175182481751827,
+    "grade_correct" : 0.3721973094170404,
+    "faithful" : 0.9487179487179487,
+    "relevant" : 0.7802690582959642,
+    "no_info" : 0.16143497757847533,
+    "refusal" : 0.0,
+    "failures" : 0.04035874439461883,
+    "fault_retrieval" : 0.32286995515695066,
+    "fault_generation" : 0.05829596412556054,
+    "page_hit" : 0.31390134529147984,
+    "needs_review" : 35.0,
+    "latency_p50" : 4.23,
+    "latency_p95" : 8.069,
+    "tokens_in_per_question" : null,
+    "tokens_out_per_question" : null,
+    "questions" : 223.0
+  },
+  "questions" : 223,
+  "cost" : {
+    "estimatedUsd" : null,
+    "estimateNote" : null,
+    "tokensIn" : 0,
+    "tokensOut" : 0,
+    "actualUsd" : 0.0
+  },
+  "imported" : true,
+  "source" : "out/qa_run_2026-10-18_new_index/e2e_judged.jsonl",
+  "finishedAt" : null,
+  "startedAt" : null
+}
