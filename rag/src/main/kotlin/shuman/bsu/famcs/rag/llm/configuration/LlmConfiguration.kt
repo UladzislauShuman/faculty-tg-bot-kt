@@ -77,6 +77,7 @@ class LlmConfiguration {
             retry = properties.resilience.retry,
             quotaPause = properties.resilience.quotaPause,
             fallbackEnabled = properties.resilience.fallbackEnabled,
+            rateLimit = properties.resilience.rateLimit,
             tokenEstimator = tokenEstimator,
             usageListeners = usageListeners,
             meters = meters,

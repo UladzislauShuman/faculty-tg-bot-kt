@@ -23,4 +23,10 @@ data class HandlerOutput(
     val generationMillis: Long = 0,
     /** Близкие страницы для ответа «не нашёл»: пользователь может поискать сам. Пусто у обычных ответов. */
     val suggestions: List<AnswerSource> = emptyList(),
+    /** Поиск слабый (лучшая оценка ниже `bot.rag.weak-search-threshold`): ответ по документам не генерировался. */
+    val weakSearch: Boolean = false,
+    /** Ветка, которая дала общий ответ после «не нашёл» (`bot.rag.no-info-fallback`); `null` — перехода не было. */
+    val fallback: Intent? = null,
+    /** Модель недоступна: вместо ответа отданы ссылки на найденные страницы. */
+    val degraded: Boolean = false,
 )

@@ -161,6 +161,48 @@ class QdrantKnowledgeStoreIntegrationTest {
     }
 
     @Test
+    fun `двухступенчатое слияние - поиски по смыслу сливаются между собой, затем с поиском по словам`() = runBlocking<Unit> {
+        val search = TestKnowledge.search.copy(
+            candidatesPerLeg = 2,
+            resultLimit = 5,
+            fusion = KnowledgeProperties.FusionMode.TWO_STAGE_RRF,
+            denseWeight = 0.5f,
+            sparseWeight = 0.5f,
+        )
+        val (collections, writer, reader) = newStore("kb_two_stage", search)
+        collections.activate(collections.create())
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document("https://site/a", 1, TestKnowledge.chunk("https://site/a", "смысл", towardsX, intArrayOf(10))),
+        )
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document("https://site/z", 1, TestKnowledge.chunk("https://site/z", "другое", towardsZ, intArrayOf(20))),
+        )
+        writer.replaceDocument(
+            null,
+            TestKnowledge.document(
+                "https://site/word",
+                1,
+                TestKnowledge.chunk("https://site/word", "Орлович", floatArrayOf(0f, 0f, 1f, 0f), intArrayOf(77)),
+            ),
+        )
+
+        val found = reader
+            .search(
+                HybridSearchRequest(
+                    dense = towardsX,
+                    sparse = SparseVector(intArrayOf(77), floatArrayOf(1f)),
+                    expandedDense = towardsZ,
+                    excludedTypes = setOf(PageType.HISTORY),
+                ),
+            ).map { it.url }
+
+        assertTrue("https://site/word" in found, "совпадение по слову не потерялось среди трёх поисков по смыслу: $found")
+        assertTrue("https://site/a" in found, "совпадение по смыслу на месте: $found")
+    }
+
+    @Test
     fun `до первой индексации размер базы равен нулю без ошибки`() = runBlocking<Unit> {
         val (_, _, reader) = newStore("kb_never_created")
 

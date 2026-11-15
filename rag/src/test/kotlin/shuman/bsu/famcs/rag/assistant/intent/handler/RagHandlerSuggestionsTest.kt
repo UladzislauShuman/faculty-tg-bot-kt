@@ -71,7 +71,7 @@ class RagHandlerSuggestionsTest {
             ranking = RankingPolicy(mapOf(PageType.LIST to 0.25)),
         )
         val generator = AnswerGenerator { _, _, _, _ -> GeneratedAnswer("ответ", noInfo, "p", "m") }
-        return RagHandler(retriever, generator, properties, "нет", ZoneOffset.UTC)
+        return RagHandler(retriever, generator, properties, "нет", "модель недоступна", ZoneOffset.UTC)
     }
 
     private suspend fun RagHandler.ask() = handle(HandlerInput("Что с олимпиадами?", "Что с олимпиадами?", context))

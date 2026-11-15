@@ -105,6 +105,21 @@ data class LlmProperties(
         val quotaPause: Duration,
         /** Идти ли к следующим шагам цепочки при отказе первого. `false` — только первый шаг (проверки качества на одной модели). */
         val fallbackEnabled: Boolean,
+        /** Ожидание при превышении лимита частоты (HTTP 429): модель не сломана, нужно подождать. */
+        @field:Valid val rateLimit: RateLimitProperties = RateLimitProperties(),
+    )
+
+    /**
+     * Ожидание при лимите частоты провайдера (у Alibaba — запросы и токены в минуту на модель и аккаунт, ответ 429).
+     * Повторы идут к той же модели с растущей паузой, пока суммарное ожидание не превысит [maxWait].
+     */
+    data class RateLimitProperties(
+        /** Сколько всего ждать одну модель, прежде чем считать её недоступной. */
+        val maxWait: Duration = Duration.ofMinutes(3),
+        /** Первая пауза; каждая следующая вдвое длиннее. */
+        val firstBackoff: Duration = Duration.ofSeconds(2),
+        /** Предел одной паузы. */
+        val maxBackoff: Duration = Duration.ofSeconds(20),
     )
 
     /** Ограничитель частоты ошибок: при высокой доле сбоев провайдера звать его перестают на время паузы. */

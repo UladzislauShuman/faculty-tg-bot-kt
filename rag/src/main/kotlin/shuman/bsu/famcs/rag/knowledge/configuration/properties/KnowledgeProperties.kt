@@ -127,6 +127,12 @@ data class KnowledgeProperties(
 
         /** RRF с весами dense и sparse. Нужен Qdrant 1.17 и новее. Эксперимент. */
         WEIGHTED_RRF,
+
+        /**
+         * Два шага: поиски по смыслу сливаются между собой (RRF), затем общий список — с поиском по словам по весам dense и sparse.
+         * Доля слов не зависит от числа поисков по смыслу. Эксперимент.
+         */
+        TWO_STAGE_RRF,
     }
 
     data class Search(
@@ -151,6 +157,10 @@ data class KnowledgeProperties(
 
     data class Reranker(
         val enabled: Boolean,
+        /** Где считается переранжирование: `ONNX` — кросс-энкодер на процессоре сервера, `QWEN` — API Alibaba (`remote`). */
+        val provider: RerankerProvider = RerankerProvider.ONNX,
+        /** Внешний реранкер (провайдер `QWEN`). */
+        @field:Valid val remote: RemoteReranker = RemoteReranker(),
         val modelPath: Path,
         val tokenizerPath: Path,
         @field:Positive val maxTokens: Int,
@@ -159,6 +169,32 @@ data class KnowledgeProperties(
         @field:NotBlank val outputName: String,
         /** Сколько лучших фрагментов остаётся после реранкера и уходит в контекст. */
         @field:Positive val topN: Int,
+    )
+
+    /** Где считается переранжирование. */
+    enum class RerankerProvider {
+        /** Кросс-энкодер DiTy в ONNX на процессоре сервера. */
+        ONNX,
+
+        /** API Alibaba Model Studio (`qwen3-rerank`). Запасного локального нет: недоступен — «сервис недоступен». */
+        QWEN,
+    }
+
+    /** Внешний реранкер через HTTP. */
+    data class RemoteReranker(
+        /** Адрес метода переранжирования (родной формат DashScope). */
+        @field:NotBlank val url: String = "https://dashscope-intl.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank",
+        @field:NotBlank val model: String = "qwen3-rerank",
+        /** Ключ API; берётся из окружения. */
+        val apiKey: String = "",
+        /** Таймаут одного вызова. */
+        val timeout: Duration = Duration.ofSeconds(15),
+        /** Повторов при сетевой ошибке, таймауте, 429 и 5xx. */
+        @field:Min(0) val retries: Int = 1,
+        /** Пауза перед повтором. */
+        val retryBackoff: Duration = Duration.ofSeconds(1),
+        /** Предел длины одного раздела в знаках: у провайдера до 4 000 токенов на документ. */
+        @field:Positive val maxDocumentChars: Int = 8000,
     )
 
     data class Ranking(

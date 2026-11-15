@@ -57,6 +57,8 @@ data class LimitProperties(
         val maxWait: Duration,
         /** Потолок обработки одного вопроса с момента, как он занял место. По истечении — «перегрузка». */
         val processingTimeout: Duration,
+        /** С какого места в очереди человеку сразу пишется, что ответ задержится. 0 — не писать. */
+        @field:Min(0) val delayNoticeFrom: Int = 0,
     )
 
     data class Updates(

@@ -121,6 +121,22 @@ class LimitsTest {
     }
 
     @Test
+    fun `вставший в очередь вопрос сообщает своё место, занявший место сразу — нет`() = runTest {
+        val gate = WorkQueueImpl(maxConcurrent = 1, maxWaiting = 5, maxWait = Duration.ofSeconds(60))
+        val positions = mutableListOf<Int>()
+        val first = async { gate.withSlot(onWait = { positions += it }) { delay(1_000) } }
+        runCurrent()
+        val second = async { gate.withSlot(onWait = { positions += it }) { "второй" } }
+        runCurrent()
+
+        advanceTimeBy(1_500)
+
+        assertEquals("второй", second.await())
+        assertEquals(listOf(1), positions, "ждал только второй вопрос, он был первым в очереди")
+        first.await()
+    }
+
+    @Test
     fun `место освобождается даже если работа завершилась ошибкой`() = runTest {
         val gate = WorkQueueImpl(maxConcurrent = 1, maxWaiting = 0, maxWait = Duration.ofSeconds(1))
 

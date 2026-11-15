@@ -128,6 +128,17 @@ class ChatModelProviderTest {
     }
 
     @Test
+    fun `ответ 429 с insufficient_quota - лимит токенов в минуту, а не конец квоты`() = runTest {
+        suspend fun translated(error: Exception) = assertFailsWith<LlmException> { providerThatThrows(error).chat(call) }
+        val tpm = """{"error": {"message": "Throttling.AllocationQuota", "type": "insufficient_quota", "code": "insufficient_quota"}}"""
+        val freeQuota = """{"error": {"message": "Free quota exhausted.", "type": "insufficient_quota"}}"""
+
+        assertIs<LlmRateLimitException>(translated(HttpException(429, tpm)))
+        assertIs<LlmRateLimitException>(translated(RateLimitException(tpm)))
+        assertIs<LlmQuotaExhaustedException>(translated(HttpException(429, freeQuota)))
+    }
+
+    @Test
     fun `таймаут в цепочке причин определяется как таймаут`() = runTest {
         val error = RuntimeException("обёртка", java.net.http.HttpTimeoutException("request timed out"))
         assertIs<LlmTimeoutException>(assertFailsWith<LlmException> { providerThatThrows(error).chat(call) })

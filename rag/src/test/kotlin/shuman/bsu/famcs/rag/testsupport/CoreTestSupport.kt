@@ -33,6 +33,7 @@ import shuman.bsu.famcs.rag.assistant.limit.service.InFlightGuard
 import shuman.bsu.famcs.rag.assistant.limit.service.MinuteWindow
 import shuman.bsu.famcs.rag.assistant.limit.service.implementation.RequestLimiterImpl
 import shuman.bsu.famcs.rag.assistant.limit.service.implementation.WorkQueueImpl
+import shuman.bsu.famcs.rag.assistant.pipeline.model.NoInfoFallback
 import shuman.bsu.famcs.rag.assistant.pipeline.service.AnswerPipeline
 import shuman.bsu.famcs.rag.assistant.pipeline.service.AnswerRecorder
 import shuman.bsu.famcs.rag.assistant.pipeline.service.MaintenanceSwitch
@@ -61,6 +62,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.TimeSource
 
 class InMemoryUsageRepository : UsageRepository {
     val userMessages = mutableMapOf<Pair<Long, LocalDate>, Int>()
@@ -236,7 +238,10 @@ class RagHarness(
     rewriter: QueryRewriter = IdentityQueryRewriter,
     classifier: IntentClassifier? = null,
     reranker: Reranker? = null,
+    noInfoFallback: NoInfoFallback = NoInfoFallback.NONE,
+    timeSource: TimeSource = TimeSource.Monotonic,
 ) {
+    val meters = SimpleMeterRegistry()
     val users = InMemoryUserService()
     val processed = InMemoryProcessedUpdateRepository()
     val usage = InMemoryUsageRepository()
@@ -279,6 +284,7 @@ class RagHarness(
                 LlmAnswerGenerator(llm, prompts, TestRag.rag.noInfoMarker),
                 TestRag.rag,
                 TestRag.messages.noInfo,
+                TestRag.messages.llmUnavailableWithSources,
                 clock.zone,
             ),
             ChatHandler(Intent.SMALLTALK, "smalltalk-system", llm, prompts),
@@ -286,6 +292,14 @@ class RagHarness(
             ScheduleLinkHandler(TestRag.messages.schedule),
         ),
         meters = SimpleMeterRegistry(),
+        noInfoAnswer = if (noInfoFallback ==
+            NoInfoFallback.GENERAL
+        ) {
+            ChatHandler(Intent.GENERAL, "no-info-general-system", llm, prompts)
+        } else {
+            null
+        },
+        fallbackPrefix = TestRag.messages.noInfoGeneralPrefix,
     )
 
     val core = RagServiceImpl(
@@ -305,7 +319,8 @@ class RagHarness(
         messages = TestRag.messages,
         queue = limits.queue,
         alerts = alerts,
-        meters = SimpleMeterRegistry(),
+        meters = meters,
+        timeSource = timeSource,
     )
 
     private var nextUpdate = 1L

@@ -1,0 +1,6 @@
+# Улучшение 2 (поверх cpu-threads-6): одновременных вопросов 4 → 6 (bot.limits.queue.max-concurrent) — под число потоков моделей.
+services:
+  bot:
+    environment:
+      BOT_RUNTIME_CPUTHREADS: "6"
+      BOT_LIMITS_QUEUE_MAXCONCURRENT: "6"

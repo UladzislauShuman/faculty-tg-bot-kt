@@ -1,11 +1,13 @@
 package shuman.bsu.famcs.rag.llm.service
 
 import io.github.resilience4j.circuitbreaker.CircuitBreaker
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import shuman.bsu.famcs.rag.llm.configuration.properties.LlmProperties
 import shuman.bsu.famcs.rag.llm.exception.LlmAuthenticationException
 import shuman.bsu.famcs.rag.llm.exception.LlmQuotaExhaustedException
 import shuman.bsu.famcs.rag.llm.exception.LlmRateLimitException
@@ -89,18 +91,54 @@ class ResilientLlmClientTest {
     }
 
     @Test
-    fun `ограничение частоты запросов не повторяется, сразу идёт резерв`() = runTest {
+    fun `при лимите частоты вопрос сразу переливается на следующую модель цепочки`() = runTest {
         val primary = FakeLlmProvider("primary") { _, _ -> throw LlmRateLimitException("429") }
-        val fallback = FakeLlmProvider.replying("fallback", "Ответ резерва")
+        val fallback = FakeLlmProvider.replying("fallback", "Ответ второй модели")
         val client = TestLlm.client(
             listOf(TestLlm.managed(primary), TestLlm.managed(fallback)),
             TestLlm.role("primary" to "m1", "fallback" to "m2"),
         )
 
-        client.complete(question)
-
-        assertEquals(1, primary.calls.size)
+        assertEquals("Ответ второй модели", client.complete(question).text)
+        assertEquals(1, primary.calls.size, "без ожидания и повторов у первой модели")
         assertEquals(1, fallback.calls.size)
+    }
+
+    @Test
+    fun `при лимите частоты и выключенном резерве клиент ждёт и повторяет ту же модель`() = runTest {
+        var calls = 0
+        val primary = FakeLlmProvider("primary") { _, _ ->
+            calls++
+            if (calls <= 2) throw LlmRateLimitException("429") else ProviderReply("Ответ после ожидания", null, "m1")
+        }
+        val fallback = FakeLlmProvider.replying("fallback", "Ответ резерва")
+        val client = TestLlm.client(
+            listOf(TestLlm.managed(primary), TestLlm.managed(fallback)),
+            TestLlm.role("primary" to "m1", "fallback" to "m2"),
+            fallbackEnabled = false,
+        )
+
+        assertEquals("Ответ после ожидания", client.complete(question).text)
+        assertEquals(3, primary.calls.size)
+        assertEquals(0, fallback.calls.size)
+    }
+
+    // Виртуальное время теста: проверяем, что суммарное ожидание не вышло за предел, не ожидая его по-настоящему.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `лимит частоты дольше предела ожидания - отказ после ожидания, не раньше`() = runTest {
+        val primary = FakeLlmProvider("primary") { _, _ -> throw LlmRateLimitException("429") }
+        val client = TestLlm.client(
+            listOf(TestLlm.managed(primary)),
+            TestLlm.role("primary" to "m1"),
+            fallbackEnabled = false,
+            rateLimit = LlmProperties.RateLimitProperties(Duration.ofSeconds(30), Duration.ofSeconds(2), Duration.ofSeconds(10)),
+        )
+        val started = testScheduler.currentTime
+
+        assertFailsWith<LlmUnavailableException> { client.complete(question) }
+        assertTrue(primary.calls.size > 2, "модель повторялась, пока шло ожидание: ${primary.calls.size}")
+        assertTrue(testScheduler.currentTime - started <= 30_000, "суммарное ожидание не больше предела")
     }
 
     @Test

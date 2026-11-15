@@ -101,10 +101,17 @@ class ChatModelProvider(
         val status = (e as? HttpException)?.statusCode()?.let { ", HTTP $it" }.orEmpty()
         val label = "Провайдер '$name': ${e.javaClass.simpleName}$status"
         log.debug { "Тело ошибки провайдера '$name' (первые 300 символов): ${e.message?.take(ERROR_BODY_LIMIT)}" }
+        val throttled = e is RateLimitException || (e as? HttpException)?.statusCode() == HTTP_TOO_MANY_REQUESTS
         return when {
-            // Проверяется первой: Alibaba отвечает на кончившийся бесплатный пакет кодом 403, и библиотека видит в нём ошибку ключа.
-            isQuotaError(e) -> {
+            // Квота проверяется первой: Alibaba отвечает на кончившийся бесплатный пакет кодом 403, и библиотека видит в нём ошибку ключа.
+            // Но ответ 429 с `insufficient_quota` у Alibaba — превышение токенов в минуту (Throttling.AllocationQuota), а не конец
+            // пакета: это лимит частоты, после него ждут, а не откладывают модель на часы.
+            isQuotaError(e, throttled) -> {
                 LlmQuotaExhaustedException("$label (квота модели исчерпана)", e)
+            }
+
+            throttled -> {
+                LlmRateLimitException("$label (лимит частоты)", e)
             }
 
             e is LangChainTimeoutException || hasCause<HttpTimeoutException>(e) || hasCause<SocketTimeoutException>(e) -> {
@@ -164,13 +171,18 @@ class ChatModelProvider(
      * Тело просматривается только здесь и в сообщение исключения не попадает.
      *
      * @param e исключение библиотеки.
+     * @param throttled ответ 429: тогда `insufficient_quota` значит лимит токенов в минуту, квотой считаются только однозначные признаки.
      * @return `true`, если в тексте ошибки или её причин есть признак кончившейся квоты.
      */
-    private fun isQuotaError(e: Throwable): Boolean {
+    private fun isQuotaError(
+        e: Throwable,
+        throttled: Boolean,
+    ): Boolean {
+        val markers = if (throttled) HARD_QUOTA_MARKERS else QUOTA_MARKERS
         var current: Throwable? = e
         while (current != null) {
             val text = current.message.orEmpty()
-            if (QUOTA_MARKERS.any { text.contains(it, ignoreCase = true) }) return true
+            if (markers.any { text.contains(it, ignoreCase = true) }) return true
             val next = current.cause
             current = if (next === current) null else next
         }
@@ -208,5 +220,8 @@ class ChatModelProvider(
          * exhausted», HTTP 403); `AccessDenied.Unpurchased` — модель не куплена; `Arrearage` — долг на счёте Alibaba Cloud.
          */
         val QUOTA_MARKERS = listOf("insufficient_quota", "Free quota exhausted", "AccessDenied.Unpurchased", "Arrearage")
+
+        /** Признаки, которые значат конец квоты и в ответе 429: деньги, покупка модели, бесплатный пакет. */
+        val HARD_QUOTA_MARKERS = listOf("Free quota exhausted", "AccessDenied.Unpurchased", "Arrearage")
     }
 }

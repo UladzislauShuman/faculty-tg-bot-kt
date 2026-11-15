@@ -4,7 +4,7 @@ import io.micrometer.core.instrument.MeterRegistry
 import io.qdrant.client.QdrantClient
 import io.qdrant.client.QdrantGrpcClient
 import org.springframework.beans.factory.ObjectProvider
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import shuman.bsu.famcs.rag.knowledge.chunking.Chunker
@@ -26,6 +26,7 @@ import shuman.bsu.famcs.rag.knowledge.indexing.repository.jdbc.SourceDocumentRep
 import shuman.bsu.famcs.rag.knowledge.onnx.OnnxSession
 import shuman.bsu.famcs.rag.knowledge.rerank.Reranker
 import shuman.bsu.famcs.rag.knowledge.rerank.implementation.OnnxCrossEncoderReranker
+import shuman.bsu.famcs.rag.knowledge.rerank.implementation.QwenReranker
 import shuman.bsu.famcs.rag.knowledge.retrieval.KnowledgeRetriever
 import shuman.bsu.famcs.rag.knowledge.retrieval.RankingPolicy
 import shuman.bsu.famcs.rag.knowledge.retrieval.RetrievalCache
@@ -50,6 +51,7 @@ import shuman.bsu.famcs.rag.platform.database.Database
 import shuman.bsu.famcs.rag.platform.notification.AdminNotifier
 import shuman.bsu.famcs.rag.platform.runtime.AppDispatchers
 import shuman.bsu.famcs.rag.platform.runtime.ApplicationScope
+import tools.jackson.databind.json.JsonMapper
 import java.net.http.HttpClient
 import java.nio.file.Files
 import java.nio.file.Path
@@ -87,14 +89,14 @@ class KnowledgeConfiguration {
 
     /** Сессия ONNX с моделью реранкера; закрывается при остановке приложения. */
     @Bean(destroyMethod = "close")
-    @ConditionalOnProperty("bot.knowledge.reranker.enabled", havingValue = "true")
+    @ConditionalOnExpression(ONNX_RERANKER)
     fun rerankerModel(properties: KnowledgeProperties): OnnxSession = properties.reranker.let {
         OnnxSession(it.modelPath, it.tokenizerPath, maxTokens = it.maxTokens, intraOpThreads = it.intraOpThreads)
     }
 
-    /** Реранкер: кросс-энкодер переоценивает найденные разделы. Бин не создаётся, если реранкер выключен в настройках. */
+    /** Реранкер на процессоре: кросс-энкодер переоценивает найденные разделы (провайдер `ONNX`). */
     @Bean
-    @ConditionalOnProperty("bot.knowledge.reranker.enabled", havingValue = "true")
+    @ConditionalOnExpression(ONNX_RERANKER)
     fun reranker(
         rerankerModel: OnnxSession,
         properties: KnowledgeProperties,
@@ -104,6 +106,19 @@ class KnowledgeConfiguration {
         batchSize = properties.reranker.batchSize,
         outputName = properties.reranker.outputName,
         dispatcher = dispatchers.cpu,
+    )
+
+    /** Внешний реранкер: API Alibaba `qwen3-rerank` (провайдер `QWEN`). Модель реранкера на сервер не загружается. */
+    @Bean
+    @ConditionalOnExpression(QWEN_RERANKER)
+    fun qwenReranker(
+        properties: KnowledgeProperties,
+        meters: MeterRegistry,
+    ): Reranker = QwenReranker(
+        client = HttpClient.newBuilder().connectTimeout(properties.reranker.remote.timeout).build(),
+        remote = properties.reranker.remote,
+        mapper = JsonMapper(),
+        meters = meters,
     )
 
     // --- Поиск по ключевым словам ---
@@ -322,5 +337,11 @@ class KnowledgeConfiguration {
 
     private companion object {
         const val CLASSPATH = "classpath:"
+
+        /** Реранкер включён и считается на процессоре сервера. */
+        const val ONNX_RERANKER = "\${bot.knowledge.reranker.enabled:false} and '\${bot.knowledge.reranker.provider:ONNX}' == 'ONNX'"
+
+        /** Реранкер включён и вынесен в API Alibaba. */
+        const val QWEN_RERANKER = "\${bot.knowledge.reranker.enabled:false} and '\${bot.knowledge.reranker.provider:ONNX}' == 'QWEN'"
     }
 }

@@ -26,4 +26,12 @@ data class AnswerTrace(
     val tokensOut: Int,
     /** Все вызовы моделей вопроса: итоговые промпты и ответы по ролям. */
     val calls: List<TraceLlmCall> = emptyList(),
+    /** Ветка общего ответа после «не нашёл» (`GENERAL`); `null` — перехода не было. */
+    val fallback: String? = null,
+    /** Поиск слабый: ответ по документам не генерировался. */
+    val weakSearch: Boolean = false,
+    /** Модель недоступна: вместо ответа отданы ссылки на найденные страницы. */
+    val degraded: Boolean = false,
+    /** Сколько вопрос ждал места в очереди, мс. */
+    val queueMs: Long = 0,
 )

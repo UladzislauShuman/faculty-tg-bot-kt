@@ -27,8 +27,11 @@ class WorkQueueImpl(
     /** Сколько мест занято работой. Для метрики. */
     val inUse: Int get() = maxParallel - slots.availablePermits
 
-    override suspend fun <T> withSlot(block: suspend () -> T): T {
-        if (!slots.tryAcquire()) waitForSlot()
+    override suspend fun <T> withSlot(
+        onWait: suspend (waiting: Int) -> Unit,
+        block: suspend () -> T,
+    ): T {
+        if (!slots.tryAcquire()) waitForSlot(onWait)
         try {
             return block()
         } finally {
@@ -39,15 +42,18 @@ class WorkQueueImpl(
     /**
      * Занимает место в очереди. Если ожидающих уже слишком много или место не освободилось за `maxWait`, бросает исключение.
      *
+     * @param onWait сообщить, что вопрос встал в очередь (число ожидающих вместе с ним).
      * @throws OverloadedException очередь полна или время ожидания вышло.
      */
-    private suspend fun waitForSlot() {
-        if (waiting.incrementAndGet() > maxWaiting) {
+    private suspend fun waitForSlot(onWait: suspend (Int) -> Unit) {
+        val position = waiting.incrementAndGet()
+        if (position > maxWaiting) {
             waiting.decrementAndGet()
             throw OverloadedException("Очередь полна: ждут $maxWaiting")
         }
         var acquired = false
         try {
+            onWait(position)
             // Таймаут ограничивает ожидание, а решение принимается по флагу: если место успели выдать в момент срабатывания
             // таймаута, оно не теряется (иначе число мест очереди уменьшалось бы навсегда).
             withTimeoutOrNull(maxWait.toKotlinDuration()) {

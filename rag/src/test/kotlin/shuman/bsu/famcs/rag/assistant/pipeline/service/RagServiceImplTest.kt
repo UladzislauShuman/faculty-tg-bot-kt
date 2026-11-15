@@ -17,7 +17,9 @@ import shuman.bsu.famcs.rag.assistant.dialog.rewriter.QueryRewriter
 import shuman.bsu.famcs.rag.assistant.dialog.rewriter.implementation.IdentityQueryRewriter
 import shuman.bsu.famcs.rag.assistant.intent.classifier.IntentClassifier
 import shuman.bsu.famcs.rag.assistant.intent.model.Intent
+import shuman.bsu.famcs.rag.assistant.pipeline.model.NoInfoFallback
 import shuman.bsu.famcs.rag.knowledge.model.SearchHit
+import shuman.bsu.famcs.rag.llm.exception.LlmUnavailableException
 import shuman.bsu.famcs.rag.llm.model.LlmRole
 import shuman.bsu.famcs.rag.llm.service.LlmClient
 import shuman.bsu.famcs.rag.platform.identifier.TelegramId
@@ -58,7 +60,9 @@ class RagServiceImplTest {
         limits: LimitProperties = TestRag.limits,
         rewriter: QueryRewriter = IdentityQueryRewriter,
         classifier: IntentClassifier? = null,
-    ) = RagHarness(this, llm, hits, limits = limits, rewriter = rewriter, classifier = classifier).also { it.consent() }
+        noInfoFallback: NoInfoFallback = NoInfoFallback.NONE,
+    ) = RagHarness(this, llm, hits, limits = limits, rewriter = rewriter, classifier = classifier, noInfoFallback = noInfoFallback)
+        .also { it.consent() }
 
     // --- Предпроверки ---
 
@@ -182,6 +186,83 @@ class RagServiceImplTest {
         assertTrue("Источники" !in reply.text)
         assertTrue(TestRag.messages.noInfoHint in reply.text)
         assertEquals(emptyList(), reply.sources)
+    }
+
+    @Test
+    fun `переход в GENERAL после не нашёл - пометка, общий ответ и статус NO_INFO`() = runTest {
+        val llm = llm(generator = "К сожалению, в моей базе знаний пока нет точной информации по этому вопросу.", chat = "Общий совет.")
+        val h = harness(llm, noInfoFallback = NoInfoFallback.GENERAL)
+
+        val reply = h.core.ask(h.request("Как вежливо написать письмо?"))
+
+        assertEquals(AnswerStatus.NO_INFO, reply.status)
+        assertTrue(reply.text.startsWith("${TestRag.messages.noInfoGeneralPrefix}\n\nОбщий совет."), reply.text)
+        assertEquals(listOf(LlmRole.CLASSIFIER, LlmRole.GENERATOR, LlmRole.CHAT), llm.requests.map { it.role })
+        assertTrue(
+            "ответа на этот вопрос не нашлось" in llm.requests
+                .last()
+                .messages
+                .first()
+                .content,
+            "общий ответ после «не нашёл» идёт со своим промптом, а не с промптом ветки GENERAL (тот велит отказывать)",
+        )
+        assertEquals("GENERAL", reply.trace?.fallback)
+        assertTrue(
+            h.answers.entries
+                .single()
+                .noInfo,
+            "вопрос остаётся в пробелах знаний",
+        )
+    }
+
+    @Test
+    fun `общий ответ не получен из-за отказа модели - остаётся ответ не нашёл, а не перегрузка`() = runTest {
+        val llm = ScriptedLlmClient {
+            when (it.role) {
+                LlmRole.CLASSIFIER -> "RAG"
+                LlmRole.GENERATOR -> "К сожалению, в моей базе знаний пока нет точной информации по этому вопросу."
+                LlmRole.CHAT -> throw LlmUnavailableException("тестовый отказ")
+                else -> "сводка"
+            }
+        }
+        val h = harness(llm, noInfoFallback = NoInfoFallback.GENERAL)
+
+        val reply = h.core.ask(h.request("Как вежливо написать письмо?"))
+
+        assertEquals(AnswerStatus.NO_INFO, reply.status)
+        assertTrue(TestRag.messages.noInfoGeneralPrefix !in reply.text)
+        assertEquals(null, reply.trace?.fallback)
+    }
+
+    @Test
+    fun `модель недоступна - вместо ответа ссылки на найденные страницы`() = runTest {
+        val llm = ScriptedLlmClient {
+            when (it.role) {
+                LlmRole.CLASSIFIER -> "RAG"
+                LlmRole.GENERATOR -> throw LlmUnavailableException("Alibaba не отвечает")
+                else -> "сводка"
+            }
+        }
+        val h = harness(llm)
+
+        val reply = h.core.ask(h.request("Когда практика?"))
+
+        assertEquals(AnswerStatus.ANSWERED, reply.status)
+        assertTrue(reply.text.startsWith(TestRag.messages.llmUnavailableWithSources), reply.text)
+        assertTrue(reply.sources.isNotEmpty(), "найденные страницы показаны")
+        assertEquals(true, reply.trace?.degraded)
+    }
+
+    @Test
+    fun `без перехода ответ не нашёл не вызывает общую ветку`() = runTest {
+        val llm = llm(generator = "К сожалению, в моей базе знаний пока нет точной информации по этому вопросу.")
+        val h = harness(llm)
+
+        val reply = h.core.ask(h.request("Как вежливо написать письмо?"))
+
+        assertEquals(AnswerStatus.NO_INFO, reply.status)
+        assertTrue(llm.requests.none { it.role == LlmRole.CHAT })
+        assertEquals(null, reply.trace?.fallback)
     }
 
     @Test
@@ -368,19 +449,49 @@ class RagServiceImplTest {
         first.await()
     }
 
+    @Test
+    fun `ожидание места в очереди попадает в трассу и в таймер bot queue wait`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val slow = ScriptedLlmClient {
+            if (it.role == LlmRole.GENERATOR && release.isActive) release.await()
+            if (it.role == LlmRole.CLASSIFIER) "RAG" else "Ответ."
+        }
+        val oneSlot = TestRag.limits.copy(queue = TestRag.limits.queue.copy(maxConcurrent = 1, maxWaiting = 1))
+        val h = RagHarness(this, slow, limits = oneSlot, timeSource = testScheduler.timeSource).also { it.consent() }
+        h.consent(userId = 2)
+        val first = async { h.core.ask(h.request("Вопрос", userId = 1)) }
+        runCurrent()
+        val second = async { h.core.ask(h.request("Вопрос", userId = 2)) }
+        runCurrent()
+
+        delay(3_000)
+        release.complete(Unit)
+
+        assertEquals(0, first.await().trace?.queueMs)
+        assertEquals(3_000, second.await().trace?.queueMs)
+        val timer = assertNotNull(
+            h.meters
+                .find("bot.queue.wait")
+                .tag("outcome", "admitted")
+                .timer(),
+        )
+        assertEquals(2, timer.count())
+    }
+
     // --- Сбои ---
 
     @Test
-    fun `отказ всех провайдеров даёт перегрузку, фиксируется в журнале и не засчитывается в лимит`() = runTest {
+    fun `отказ всех провайдеров в ветке без поиска - честный текст, запись в журнале, вопрос не засчитан`() = runTest {
+        // Ветка без поиска: ссылок на страницы нет, поэтому человек получает текст «модель недоступна», а не «перегрузка».
         val h = harness(
             shuman.bsu.famcs.rag.testsupport
                 .FailingLlmClient(),
         )
 
-        val reply = h.core.ask(h.request("Когда практика?"))
+        val reply = h.core.ask(h.request("Привет!"))
 
         assertEquals(AnswerStatus.OVERLOADED, reply.status)
-        assertEquals(TestRag.messages.overloaded, reply.text)
+        assertEquals(TestRag.messages.llmUnavailable, reply.text)
         assertEquals(
             AnswerStatus.OVERLOADED,
             h.answers.entries

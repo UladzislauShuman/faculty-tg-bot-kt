@@ -60,5 +60,8 @@ data class PipelineResult(
                 tokensOut = call.usage.outputTokens,
             )
         },
+        fallback = output.fallback?.name,
+        weakSearch = output.weakSearch,
+        degraded = output.degraded,
     )
 }

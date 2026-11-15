@@ -7,16 +7,20 @@ import shuman.bsu.famcs.rag.api.RagService
 import shuman.bsu.famcs.rag.api.UserService
 import shuman.bsu.famcs.rag.assistant.configuration.properties.BotMessagesProperties
 import shuman.bsu.famcs.rag.assistant.configuration.properties.LimitProperties
+import shuman.bsu.famcs.rag.assistant.configuration.properties.RagHandlerProperties
 import shuman.bsu.famcs.rag.assistant.configuration.properties.ReplyProperties
 import shuman.bsu.famcs.rag.assistant.dialog.rewriter.QueryRewriter
 import shuman.bsu.famcs.rag.assistant.dialog.service.ContextManager
 import shuman.bsu.famcs.rag.assistant.feedback.repository.AnswerLogRepository
 import shuman.bsu.famcs.rag.assistant.intent.classifier.IntentClassifier
 import shuman.bsu.famcs.rag.assistant.intent.handler.IntentHandler
+import shuman.bsu.famcs.rag.assistant.intent.handler.implementation.ChatHandler
+import shuman.bsu.famcs.rag.assistant.intent.model.Intent
 import shuman.bsu.famcs.rag.assistant.limit.repository.ProcessedUpdateRepository
 import shuman.bsu.famcs.rag.assistant.limit.repository.UsageRepository
 import shuman.bsu.famcs.rag.assistant.limit.service.RequestLimiter
 import shuman.bsu.famcs.rag.assistant.limit.service.WorkQueue
+import shuman.bsu.famcs.rag.assistant.pipeline.model.NoInfoFallback
 import shuman.bsu.famcs.rag.assistant.pipeline.service.AnswerPipeline
 import shuman.bsu.famcs.rag.assistant.pipeline.service.AnswerRecorder
 import shuman.bsu.famcs.rag.assistant.pipeline.service.CostFooter
@@ -24,10 +28,12 @@ import shuman.bsu.famcs.rag.assistant.pipeline.service.MaintenanceSwitch
 import shuman.bsu.famcs.rag.assistant.pipeline.service.Prechecks
 import shuman.bsu.famcs.rag.assistant.pipeline.service.ReplyAssembler
 import shuman.bsu.famcs.rag.assistant.pipeline.service.implementation.RagServiceImpl
+import shuman.bsu.famcs.rag.llm.service.LlmClient
 import shuman.bsu.famcs.rag.platform.configuration.properties.BotProperties
 import shuman.bsu.famcs.rag.platform.configuration.properties.ConsentProperties
 import shuman.bsu.famcs.rag.platform.notification.Alerts
 import shuman.bsu.famcs.rag.platform.privacy.UserHasher
+import shuman.bsu.famcs.rag.platform.text.PromptLibrary
 import java.time.Clock
 
 /**
@@ -35,7 +41,7 @@ import java.time.Clock
  */
 @Configuration(proxyBeanMethods = false)
 class PipelineConfiguration {
-    /** Конвейер ответа: контекст, переформулирование, классификатор, обработчик ветки. */
+    /** Конвейер ответа: контекст, переформулирование, классификатор, обработчик ветки, переход в GENERAL после «не нашёл». */
     @Bean
     fun answerPipeline(
         contexts: ContextManager,
@@ -43,7 +49,23 @@ class PipelineConfiguration {
         classifier: IntentClassifier,
         handlers: List<IntentHandler>,
         meters: MeterRegistry,
-    ) = AnswerPipeline(contexts, rewriter, classifier, handlers, meters)
+        rag: RagHandlerProperties,
+        messages: BotMessagesProperties,
+        llm: LlmClient,
+        prompts: PromptLibrary,
+    ) = AnswerPipeline(
+        contexts = contexts,
+        rewriter = rewriter,
+        classifier = classifier,
+        handlers = handlers,
+        meters = meters,
+        // Не бин: иначе попал бы в список веток вторым обработчиком GENERAL.
+        noInfoAnswer = when (rag.noInfoFallback) {
+            NoInfoFallback.NONE -> null
+            NoInfoFallback.GENERAL -> ChatHandler(Intent.GENERAL, "no-info-general-system", llm, prompts)
+        },
+        fallbackPrefix = messages.noInfoGeneralPrefix,
+    )
 
     /** Переключатель режима обслуживания; начальное состояние берётся из настроек. */
     @Bean

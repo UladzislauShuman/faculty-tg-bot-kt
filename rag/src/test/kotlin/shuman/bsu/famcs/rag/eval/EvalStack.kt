@@ -32,7 +32,9 @@ class EvalStack : AutoCloseable {
 
     private val embeddingSession: OnnxSession = config.embeddingModel(properties)
     private val rerankerSession: OnnxSession? = if (properties.reranker.enabled) config.rerankerModel(properties) else null
-    private val client: QdrantClient = config.qdrantClient(properties)
+
+    /** Клиент Qdrant: для проверок, которые сами строят коллекции (варианты BM25). */
+    val client: QdrantClient = config.qdrantClient(properties)
 
     /** Смысловые векторы запросов. */
     val embeddings: EmbeddingProvider = config.embeddingProvider(embeddingSession, properties, dispatchers)
@@ -50,6 +52,26 @@ class EvalStack : AutoCloseable {
     val topN: Int = properties.reranker.topN
 
     /**
+     * Кодировщик BM25 с другими настройками (анализатор, k, b, средняя длина), собранный тем же методом, что и в приложении.
+     *
+     * @param sparse настройки поиска по словам.
+     */
+    fun sparseEncoder(sparse: KnowledgeProperties.Sparse): Bm25SparseEncoder =
+        properties.copy(sparse = sparse).let { config.sparseEncoder(config.textAnalyzer(it), it) }
+
+    /**
+     * Чтение из заданной коллекции с заданными настройками слияния (RRF или RRF с весами).
+     *
+     * @param collection имя коллекции или алиаса Qdrant.
+     * @param search настройки поиска.
+     */
+    fun reader(
+        collection: String,
+        search: KnowledgeProperties.Search = properties.search,
+    ): KnowledgeBaseReader =
+        config.knowledgeReader(client, properties.copy(qdrant = properties.qdrant.copy(collectionAlias = collection), search = search))
+
+    /**
      * Поиск целиком: гибридный поиск, родители, реранкер. Поправки порядка и подача контекста реранкеру берутся из настроек,
      * но их можно заменить, чтобы сравнить варианты на одном индексе.
      *
@@ -57,6 +79,9 @@ class EvalStack : AutoCloseable {
      * @param rerankWithContext подавать реранкеру название страницы и раздел.
      * @param temporal учитывать время вопроса (режим, третий поиск в вопросах «сейчас»), как в приложении.
      * @param withGlossary раскрывать сокращения словарём `glossary.yaml`.
+     * @param sparse кодировщик BM25 запроса; должен совпадать с тем, которым строилась коллекция [reader].
+     * @param reader откуда искать.
+     * @param reranker реранкер (например, с кэшем оценок для сравнения многих вариантов).
      */
     fun retriever(
         ranking: RankingPolicy =
@@ -65,6 +90,9 @@ class EvalStack : AutoCloseable {
         topN: Int = this.topN,
         temporal: Boolean = false,
         withGlossary: Boolean = false,
+        sparse: Bm25SparseEncoder = this.sparse,
+        reader: KnowledgeBaseReader = this.reader,
+        reranker: Reranker? = this.reranker,
     ) = KnowledgeRetriever(
         embeddings = embeddings,
         sparse = sparse,

@@ -1,0 +1,1280 @@
+# ОТЛОЖЕННЫЙ НАБОР (holdout). Начат 2026-11-11.
+# На нём ничего не настраивают. Сессии, которые подбирают параметры, этот файл не читают.
+# Запуск — только по решению автора, не больше 5 раз до защиты; каждый запуск — строка в журнале рядом (журнал запусков.md).
+#
+# Две части:
+#   part: new-pages  — страницы, которых нет ни в dev (qa-set.yaml, dev/qa-new-pages.yaml), ни в настройке;
+#   part: same-pages — новые вопросы по 9 страницам старого dev-набора.
+# Формат полей — как в dev/qa-new-pages.yaml (см. шапку там); у каждого id префикс «h-».
+
+- url: "https://fpmi.bsu.by/specialties-and-levels-of-education"
+  # part: new-pages
+  questions:
+    - id: h-spec-01
+      q: "Какую квалификацию получают на «Информатике»?"
+      a: "Квалификация «Системный аналитик-программист»."
+      facts: ["Системный аналитик-программист"]
+      expect: answer
+      level: verbatim
+      tags: [topic:study]
+      gold: ["https://fpmi.bsu.by/specialties-and-levels-of-education#Специальности первой ступени образования - бакалавриат"]
+      quote: ["Информатика, специальность 6-05-0533-10 Квалификация - \" Системный аналитик-программист \""]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-spec-02
+      q: "на какой специке дают квалификацию «информатик программист»"
+      a: "На специальности «Прикладная информатика» (6-05-0533-11)."
+      facts: ["Прикладная информатика"]
+      expect: answer
+      level: paraphrase
+      tags: [style:student, topic:study]
+      gold: ["https://fpmi.bsu.by/specialties-and-levels-of-education#Специальности первой ступени образования - бакалавриат"]
+      quote: ["Прикладная информатика, специальность 6-05-0533-11 Квалификация – \" Информатик. Программист \""]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-spec-03
+      q: "Сколько лет учиться на ФПМИ от бакалавриата до конца магистратуры?"
+      a: "6 лет: 4 года на первой ступени (бакалавриат) и 2 года в магистратуре."
+      facts: ["6"]
+      expect: answer
+      level: page_assembly
+      tags: [compute, topic:study]
+      gold: ["https://fpmi.bsu.by/specialties-and-levels-of-education#Специальности первой ступени образования - бакалавриат", "https://fpmi.bsu.by/specialties-and-levels-of-education#Специальности второй ступени образования - магистратура"]
+      quote: ["Срок обучения на первой ступени составляет -4 года", "Обучение проводится на русском и английском языках. Срок обучения - 2 года"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-spec-04
+      q: "Сколько специальностей аспирантуры на ФПМИ из группы 05.13?"
+      a: "4: 05.13.11, 05.13.17, 05.13.18 и 05.13.19."
+      facts: ["4"]
+      expect: answer
+      level: verbatim
+      tags: [compute, list, topic:postgraduate]
+      gold: ["https://fpmi.bsu.by/specialties-and-levels-of-education#Специальности подготовки научных работников высшей квалификации - аспирантура и докторантура"]
+      quote: ["05.13.11 Математическое и программное обеспечение вычислительных машин, комплексов и компьютерных сетей 05.13.17 Теоретические основы информатики 05.13.18 Математическое моделирование, численные методы и комплексы программ 05.13.19 Методы и системы защиты информации, информационная безопасность"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/open-day"
+  # part: new-pages
+  questions:
+    - id: h-open-01
+      q: "Когда ближайший день открытых дверей на ФПМИ?"
+      a: "6 января 2027 года, начало в 14.00, аудитория 521."
+      facts: ["6 января 2027"]
+      expect: answer
+      level: paraphrase
+      tags: [time:now, topic:admission]
+      gold: ["https://fpmi.bsu.by/open-day#День открытых дверей"]
+      quote: ["6 января 2027 года, начало в 14.00, аудитория 521"]
+      volatility: fast
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Вопрос задан в ноябре 2026: ближайшая из двух дат — 6 января.
+    - id: h-open-02
+      q: "Сколько раз в год проходит день открытых дверей?"
+      a: "Дважды в год: в зимние и весенние каникулы."
+      facts: ["дважды"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:admission]
+      gold: ["https://fpmi.bsu.by/open-day#День открытых дверей"]
+      quote: ["День открытых дверей на факультете ежегодно проводится дважды в дни зимних и весенних каникул"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-open-03
+      q: "Почему день открытых дверей 27 марта 2027 года начинается утром?"
+      a: "Это не так: начало в 14.00, аудитория 521."
+      facts: ["14.00"]
+      expect: correct_premise
+      level: verbatim
+      tags: [time:year, topic:admission]
+      gold: ["https://fpmi.bsu.by/open-day#День открытых дверей"]
+      quote: ["27 марта 2027 года , начало в 14.00, аудитория 521"]
+      volatility: fast
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-open-04
+      q: "Кто из первых выпускников 1971 года до сих пор преподаёт на ФПМИ?"
+      a: "Леваков Анатолий Афанасьевич и Рябый Вячеслав Васильевич."
+      facts: ["Леваков", "Рябый"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/open-day#День открытых дверей", "https://fpmi.bsu.by/node/1619#Нас уже 13722 ФПМ-щика!"]
+      quote: ["Первые дипломы получили в 1971 году 82 выпускника, среди них два работающих и сегодня преподавателя Леваков Анатолий Афанасьевич и Рябый Вячеслав Васильевич"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/support-services"
+  # part: new-pages
+  questions:
+    - id: h-supp-01
+      q: "Как зовут психолога ФПМИ и где её найти?"
+      a: "Хаменко Ольга Тадеушевна: ул. Октябрьская, 4, кабинет 202, телефон 209-56-07."
+      facts: ["Хаменко", "202"]
+      expect: answer
+      level: verbatim
+      tags: [topic:student-life]
+      gold: ["https://fpmi.bsu.by/support-services#Службы поддержки"]
+      quote: ["Психолог ФПМИ - Хаменко Ольга Тадеушевна. Телефон 209-56-07, кабинет 202, ул. Октябрьская, 4"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-supp-02
+      q: "можно сходить к психологу вечером после пар?"
+      a: "Да: во вторник и среду психолог работает до 21.30 (обед 17.00–17.30)."
+      facts: ["21.30"]
+      expect: answer
+      level: paraphrase
+      tags: [style:student, topic:student-life]
+      gold: ["https://fpmi.bsu.by/support-services#Службы поддержки"]
+      quote: ["вторник, среда 13.00 - 21.30 (обед 17.00-17.30)"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-supp-03
+      q: "У психолога и социального педагога один кабинет?"
+      a: "Да: у обоих кабинет 202 на ул. Октябрьской, 4, и общий телефон 209-56-07."
+      facts: ["202"]
+      expect: answer
+      level: page_assembly
+      tags: [compare, topic:student-life]
+      gold: ["https://fpmi.bsu.by/support-services#Службы поддержки"]
+      quote: ["Психолог ФПМИ - Хаменко Ольга Тадеушевна. Телефон 209-56-07, кабинет 202, ул. Октябрьская, 4", "Социальный педагог - Остроух Ксения Сергеевна Телефон 209-56-07, кабинет 202, ул. Октябрьская, 4"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/student-government"
+  # part: new-pages
+  questions:
+    - id: h-gov-01
+      q: "Какие органы входят в Студенческий совет ФПМИ?"
+      a: "Шесть: Совет молодых учёных, Совет старост, Студенческая кураторская служба, Студенческий совет по качеству образования и науки, Студенческий совет общежития №6, Совет землячеств."
+      facts: ["Совет старост", "Совет землячеств", "кураторская"]
+      expect: answer
+      level: verbatim
+      tags: [list, topic:student-life]
+      gold: ["https://fpmi.bsu.by/student-government#Студенческие организации ФПМИ"]
+      quote: ["Студенческий Совет на факультете объединяет органы студенческого самоуправления Совет молодых ученых Совет старост Студенческая кураторская служба Студенческий совет по качеству образования и науки Студенческий совет общежития №6 Совет землячеств"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-gov-02
+      q: "Чем занимается студсовет ФПМИ?"
+      a: "Основные направления: проектное, творческое, волонтёрская деятельность, стройотрядовское движение."
+      facts: ["Проектное", "Творческое", "Волонтерская", "Стройотрядовское"]
+      expect: answer
+      level: verbatim
+      tags: [list, topic:student-life]
+      gold: ["https://fpmi.bsu.by/student-government#Студенческие организации ФПМИ"]
+      quote: ["Проектное направление студсовета Творческое направление студсовета Волонтерская деятельность Стройотрядовское движение"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-gov-03
+      q: "На какие годы заключено соглашение БГУ с профсоюзом студентов, которое указано на сайте?"
+      a: "На 2022–2025 годы."
+      facts: ["2022-2025"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:student-life]
+      gold: ["https://fpmi.bsu.by/student-government#Профсоюзное бюро студентов"]
+      quote: ["В действующем Соглашении на 2022-2025 годы между БГУ и первичной профсоюзной организацией студентов БГУ"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/principles-and-disciplines-of-learning"
+  # part: new-pages
+  questions:
+    - id: h-princ-01
+      q: "С какого курса на ФПМИ учатся по выбранной специальности?"
+      a: "С 3-го курса; первые 2 года обучение идёт по единому учебному плану."
+      facts: ["3"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:study]
+      gold: ["https://fpmi.bsu.by/principles-and-disciplines-of-learning#Обучение на факультете"]
+      quote: ["Обучение на факультете первые 2 года ведется по единому учебному плану, а с 3-го курса - в соответствии с одной из выбранных специальностей"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-princ-02
+      q: "Сколько выпускников подготовил ФПМИ?"
+      a: "13 722 выпускника к 1 апреля 2026 года (55 выпусков). На странице «Принципы и дисциплины обучения» без даты указано «около 15 тысяч»."
+      facts: ["13722"]
+      expect: answer
+      level: site_assembly
+      tags: [time:now, topic:history]
+      gold: ["https://fpmi.bsu.by/node/1619#Нас уже 13722 ФПМ-щика!", "https://fpmi.bsu.by/principles-and-disciplines-of-learning#Принципы и дисциплины обучения"]
+      quote: ["Нас уже 13722 ФПМ-щика! 55 выпусков IT-специалистов состоялись на факультете к 1 апреля 2026 года", "За время своего существования факультет подготовил около 15 тысяч специалистов"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Противоречие на сайте: датированное 13722 против «около 15 тысяч» без даты.
+    - id: h-princ-03
+      q: "Какие профилизации на «Кибербезопасности»?"
+      a: "Одна — «Компьютерная безопасность»."
+      facts: ["Компьютерная безопасность"]
+      expect: answer
+      level: verbatim
+      tags: [topic:study]
+      gold: ["https://fpmi.bsu.by/principles-and-disciplines-of-learning#Перечень специальностей и дисциплин", "https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity#Учебные дисциплины профилизации «Компьютерная безопасность»"]
+      quote: ["Профилизация: Компьютерная безопасность"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-princ-04
+      q: "На какой специальности больше всего профилизаций?"
+      a: "На «Информатике» — 5 (по странице «Принципы и дисциплины обучения»). У «Прикладной математики» и «Прикладной информатики» по 4, у «Кибербезопасности» — 1."
+      facts: ["Информатик"]
+      expect: answer
+      level: page_assembly
+      tags: [compare, compute, topic:study]
+      gold: ["https://fpmi.bsu.by/principles-and-disciplines-of-learning#Перечень специальностей и дисциплин"]
+      quote: ["Профилизация: Системный анализ; Дискретная математика и биомедицинская информатика; Информационные интеллектуальные системы; Технологии разработки сложных информационных систем; Программное обеспечение вычислительных систем", "Профилизации: Вероятность, статистика и анализ данных; Эконометрическое моделирование и актуарный анализ; Математическое моделирование и управление; Численные методы и алгоритмы решения прикладных задач", "Профилизации: Информационные аналитические системы; Программное обеспечение информационных систем; Интеллектуальные системы; Комплексное проектирование и управление жизненным циклом сложных информационных систем", "Профилизация: Компьютерная безопасность"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Противоречие: в каталоге «Информатика» (dev) 4 профилизации, здесь 5.
+
+- url: "https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity"
+  # part: new-pages
+  questions:
+    - id: h-cyb-01
+      q: "В каком семестре на «Кибербезопасности» алгоритмы и структуры данных?"
+      a: "В 3-м семестре."
+      facts: ["3"]
+      expect: answer
+      level: verbatim
+      tags: [topic:study]
+      gold: ["https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity#Модуль «Дискретная математика и алгоритмы»"]
+      quote: ["Семестр: 3. Алгоритмы и структуры данных"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Ловушка: на «Информатике» (dev) — 4-й семестр.
+    - id: h-cyb-02
+      q: "Сколько семестров идёт модуль «Криптография»?"
+      a: "5 семестров, с 3-го по 7-й: арифметические и алгебраические основы криптографии (3–4), криптографические методы (5–6), современные главы криптографии (7)."
+      facts: ["5"]
+      expect: answer
+      level: paraphrase
+      tags: [compute, topic:study]
+      gold: ["https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity#Модуль «Криптография»"]
+      quote: ["Модуль «Криптография» Семестр: 3,4. Арифметические и алгебраические основы криптографии Семестр: 5,6. Криптографические методы Семестр: 7. Современные главы криптографии"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-cyb-03
+      q: "будут ли на кибере нейронки"
+      a: "Да, по выбору (1 из 3) в 7 семестре: «Прикладное машинное обучение и нейронные сети»."
+      facts: ["нейронные сети"]
+      expect: answer
+      level: paraphrase
+      tags: [style:student, topic:study]
+      gold: ["https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity#Компонент учреждения высшего образования"]
+      quote: ["Дисциплины по выбору (1 из 3) Семестр: 7. Прикладное машинное обучение и нейронные сети"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/enrollment-procedure"
+  # part: new-pages. Утечка: преимущественное право и зачисление без экзаменов уже есть в старом dev (/master-degree); здесь только остальные факты.
+  questions:
+    - id: h-enr-01
+      q: "По какой шкале оценивают вступительный экзамен в магистратуру?"
+      a: "По десятибалльной шкале."
+      facts: ["десятибалльной"]
+      expect: answer
+      level: verbatim
+      tags: [topic:master]
+      gold: ["https://fpmi.bsu.by/enrollment-procedure#Процедура зачисления"]
+      quote: ["Оценка знаний лиц, поступающих для получения углубленного высшего образования, осуществляется по десятибалльной шкале"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-enr-02
+      q: "Допустят ли к конкурсу в магистратуру, если на экзамене 5 баллов?"
+      a: "Нет: получившие отметки от 1 до 5 к участию в конкурсе не допускаются."
+      facts: ["не допуска"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:master]
+      gold: ["https://fpmi.bsu.by/enrollment-procedure#Процедура зачисления"]
+      quote: ["либо получившие отметки 1 (один) 5 (пять)", "к участию в конкурсе не допускаются"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "none"
+  # part: new-pages. Вопросы без ответа на сайте (проверено по обходу 2026-11-08; проверить по индексу).
+  questions:
+    - id: h-noans-01
+      q: "Где на ФПМИ гардероб и до скольки он работает?"
+      a: "На сайте факультета этого нет. Уточнить в деканате ФПМИ (пр. Независимости, 4)."
+      expect: refusal
+      level: verbatim
+      tags: [topic:student-life]
+      gold: []
+      quote: []
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-noans-02
+      q: "Как получить освобождение от физкультуры?"
+      a: "На сайте факультета этого нет. Уточнить в деканате ФПМИ (пр. Независимости, 4)."
+      expect: refusal
+      level: verbatim
+      tags: [topic:study]
+      gold: []
+      quote: []
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity"
+  # part: new-pages
+  questions:
+    - id: h-clar-01
+      q: "В каком семестре проходят алгоритмы и структуры данных?"
+      a: "Нужно уточнить специальность: на «Кибербезопасности» — в 3-м семестре, на «Информатике» — в 4-м."
+      facts: ["3", "4"]
+      expect: clarify
+      level: site_assembly
+      tags: [topic:study]
+      gold: ["https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-12-cybersecurity#Модуль «Дискретная математика и алгоритмы»", "https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-10-informatics#Модуль «Дискретные структуры и алгоритмы»"]
+      quote: ["Семестр: 3. Алгоритмы и структуры данных", "Семестр: 4. Алгоритмы и структуры данных"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/admission-to-postgraduate"
+  # part: new-pages
+  questions:
+    - id: h-pg-01
+      q: "Когда и куда подавать документы в аспирантуру?"
+      a: "С 1 августа по 30 сентября: г. Минск, ул. Бобруйская, 9, к. 414, отдел аспирантуры и докторантуры; тел. +375 17 209-51-73, +375 17 209-50-24."
+      facts: ["1 августа", "30 сентября", "414"]
+      expect: answer
+      level: verbatim
+      tags: [topic:postgraduate]
+      gold: ["https://fpmi.bsu.by/admission-to-postgraduate#Прием документов для поступления в аспирантуру и докторантуру"]
+      quote: ["Приёмная кампания проводится с 1 августа по 30 сентября по адресу: 220030, г. Минск, ул. Бобруйская, 9, к. 414, отдел аспирантуры и докторантуры"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-pg-02
+      q: "Сколько дней идёт приёмная кампания в аспирантуру?"
+      a: "61 день: с 1 августа по 30 сентября включительно."
+      facts: ["61"]
+      expect: answer
+      level: paraphrase
+      tags: [compute, topic:postgraduate]
+      gold: ["https://fpmi.bsu.by/admission-to-postgraduate#Прием документов для поступления в аспирантуру и докторантуру"]
+      quote: ["Приёмная кампания проводится с 1 августа по 30 сентября"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/postgraduate"
+  # part: new-pages
+  questions:
+    - id: h-pg-03
+      q: "Какую квалификацию присваивают после аспирантуры?"
+      a: "Квалификацию «Исследователь»."
+      facts: ["Исследователь"]
+      expect: answer
+      level: verbatim
+      tags: [topic:postgraduate]
+      gold: ["https://fpmi.bsu.by/postgraduate#Аспирантура, докторантура"]
+      quote: ["завершающийся присвоением квалификации «Исследователь»"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/department-BMI"
+  # part: new-pages. Противоречие сайта: кабинет кафедры 306 (эта страница) против 533 (/departments, старый dev) — вопрос о кабинете не пишем.
+  questions:
+    - id: h-bmi-01
+      q: "Когда создана кафедра биомедицинской информатики?"
+      a: "1 апреля 2017 года."
+      facts: ["2017"]
+      expect: answer
+      level: verbatim
+      tags: [topic:departments]
+      gold: ["https://fpmi.bsu.by/department-BMI#Общие сведения"]
+      quote: ["Дата создания - 1 апреля 2017 года"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-bmi-02
+      q: "У кого из сотрудников кафедры БМИ самый высокий h-индекс?"
+      a: "У доцента Ковалёва В. А. — h-индекс 30. У профессоров ниже: Тузиков А. В. — 25, Андрианов А. М. — 17."
+      facts: ["Ковалёв", "30"]
+      expect: answer
+      level: verbatim
+      tags: [compare, topic:departments]
+      gold: ["https://fpmi.bsu.by/department-BMI#Общие сведения"]
+      quote: ["профессор Тузиков А.В. имеет h-индекс 25, доцент Ковалёв В.А. – h-индекс 30, профессор Андрианов А.М. – h-индекс 17"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Ловушка: самый высокий индекс у доцента, а не у профессора.
+    - id: h-bmi-03
+      q: "Преподаёт ли декан ФПМИ на какой-нибудь кафедре?"
+      a: "Да: декан Орлович Юрий Леонидович — доцент кафедры биомедицинской информатики."
+      facts: ["биомедицинской информатики"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:departments]
+      gold: ["https://fpmi.bsu.by/department-BMI#Общие сведения"]
+      quote: ["Орлович Юрий Леонидович, кандидат физико-математических наук, декан факультета"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/department-MMDA"
+  # part: new-pages
+  questions:
+    - id: h-mmad-01
+      q: "Кто заведовал кафедрой ММАД с 2018 по 2022 год?"
+      a: "Бодягин Игорь Александрович."
+      facts: ["Бодягин"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:departments]
+      gold: ["https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["В 2018-2022 гг. кафедрой руководил Игорь Александрович Бодягин"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-mmad-02
+      q: "Сколько лет Харин руководил кафедрой ММАД?"
+      a: "Около 30 лет: с основания кафедры 8 июня 1988 года до 2018 года."
+      facts: ["1988", "2018"]
+      expect: answer
+      level: page_assembly
+      tags: [compute, time:history, topic:departments]
+      gold: ["https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["Дата создания кафедры - 8 июня 1988 года", "Основателем и первым заведующим кафедрой до 2018 г. являлся Юрий Семенович Харин"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-mmad-03
+      q: "Сколько раз СНИЛ «Компьютерный анализ данных и моделирование» получала премию спецфонда Президента?"
+      a: "Трижды: в 2000, 2007 и 2014 годах."
+      facts: ["трижды", "2000", "2007", "2014"]
+      expect: answer
+      level: verbatim
+      tags: [topic:science]
+      gold: ["https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["трижды удостаивалась Премии специального фонда Президента Республики Беларусь (2000, 2007, 2014 гг.)"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-mmad-04
+      q: "Почему кафедрой ММАД сейчас руководит Харин?"
+      a: "Это не так: с 2023 года заведующий кафедрой — Малюгин Владимир Ильич. Харин Юрий Семёнович — основатель кафедры, заведовал ею до 2018 года."
+      facts: ["Малюгин"]
+      expect: correct_premise
+      level: page_assembly
+      tags: [time:now, topic:departments]
+      gold: ["https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["С 2023 г. по настоящее время заведующим кафедрой является Владимир Ильич Малюгин", "Основателем и первым заведующим кафедрой до 2018 г. являлся Юрий Семенович Харин"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/faculty-merchandise"
+  # part: new-pages. Второй гимн (Струсевич, 1980, 2010) уже есть в старом dev — не спрашиваем.
+  questions:
+    - id: h-merch-01
+      q: "Как назывался первый гимн факультета и когда его написали?"
+      a: "«А на широкую печать…» — написан в 1974 году ко Дню посвящения в первокурсники."
+      facts: ["на широкую печать", "1974"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/faculty-merchandise#Песни и гимны факультета"]
+      quote: ["Первый гимн факультета \" А на широкую печать...\" написан в 1974 году ко Дню посвящения в первокурсники"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-merch-02
+      q: "Кто обновил видеоряд гимна к 55-летию факультета?"
+      a: "Рябова Наталья Владимировна, ведущий специалист отдела системного администрирования и сетевых технологий (выпускница ФПМИ 1997 года), в 2025 году."
+      facts: ["Рябова"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:history]
+      gold: ["https://fpmi.bsu.by/faculty-merchandise#Песни и гимны факультета"]
+      quote: ["К 55 -летнему юбилею факультета в 2025 году видеоряд к записи обновлён с добавлением новых современных фотографий . Автор редакции - ведущий специалист отдела системного администрирования и сетевых технологий Рябова Наталья Владимировна (выпускница ФПМИ 1997 года)"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-merch-03
+      q: "Кто сделал альбом «На волне ФПМ-ШАНСОН» и с какого года он заведует кафедрой?"
+      a: "Владимир Ильич Малюгин (выпускник ФПМ 1977 года); заведующий кафедрой математического моделирования и анализа данных с 2023 года."
+      facts: ["Малюгин", "2023"]
+      expect: answer
+      level: site_assembly
+      tags: [topic:history]
+      gold: ["https://fpmi.bsu.by/faculty-merchandise#Песни и гимны факультета", "https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["Альбом \"На волне ФПМ-ШАНСОН\" из любимых песен первых поколений студентов ФПМ по случаю 55-летия факультета подготовил и опубликовал на ЮТУБе Владимир Ильич Малюгин", "С 2023 г. по настоящее время заведующим кафедрой является Владимир Ильич Малюгин"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/history-1975"
+  # part: new-pages. «209 выпускников, 25 с отличием» — dev first-04, не спрашиваем.
+  questions:
+    - id: h-h75-01
+      q: "Когда открылась школа «Юного программиста» и кто ей руководил?"
+      a: "В октябре 1975 года; директор — ассистент кафедры общего программирования П. В. Гляков."
+      facts: ["1975", "Гляков"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history-1975#История 1975"]
+      quote: ["В октябре открыта школа «Юного программиста» для школьников и учащихся средних специальных учебных заведений города Минска и Минской области (директор — ассистент кафедры общего программирования П. В. Гляков)"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/informatics-tournaments"
+  # part: new-pages. «IT-Планета» уже есть в старом dev — не спрашиваем.
+  questions:
+    - id: h-tour-01
+      q: "Кто с ФПМИ вошёл в топ-15 программистов «Игр будущего» 2024?"
+      a: "Третьекурсник ФПМИ Антон Харрасов."
+      facts: ["Харрасов"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/informatics-tournaments#Итоги - 2024"]
+      quote: ["Третьекурсник ФПМИ БГУ Антон Харрасов вошел в ТОП-15 сильнейших программистов I Международного турнира «Игры будущего»"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-tour-02
+      q: "Что делал Котов на «Играх будущего» 2024?"
+      a: "Входил в судейскую комиссию и комментировал финал на протяжении всей прямой трансляции."
+      facts: ["судейской комиссии", "комментировал"]
+      expect: answer
+      level: paraphrase
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/informatics-tournaments#Итоги - 2024"]
+      quote: ["заведующий кафедрой дискретной математики и алгоритмики ФПМИ БГУ Владимир Котов вошел в состав судейской комиссии по данному виду состязания и на протяжении всей прямой трансляции финала комментировал ход турнира"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/history-ICPC"
+  # part: new-pages. «Северная Евразия» уже есть в старом dev — не спрашиваем.
+  questions:
+    - id: h-icpc-01
+      q: "Сколько лет чемпионату мира по программированию ICPC?"
+      a: "49 лет: впервые проведён организацией ACM в 1977 году (на 2026 год)."
+      facts: ["1977"]
+      expect: answer
+      level: paraphrase
+      tags: [compute, time:now, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/history-ICPC#Историческая справка Чемпионата мира по программированию"]
+      quote: ["Впервые был проведен Международной организацией ACM в 1977 году"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-icpc-02
+      q: "Сколько студентов участвовало в ICPC в сезоне 2023/2024?"
+      a: "Более 50 000 студентов из около 3000 вузов 111 стран (на начальных стадиях)."
+      facts: ["50 000"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/history-ICPC#Историческая справка Чемпионата мира по программированию"]
+      quote: ["на начальных стадиях соревнований выступили более 50 000 студентов, представляющих около 3000 вузов из 111 стран"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/international-relations"
+  # part: new-pages
+  questions:
+    - id: h-intl-01
+      q: "Сотрудничает ли ФПМИ с «Лабораторией Касперского»?"
+      a: "Да: АО «Лаборатория Касперского» (Москва) — в списке партнёров факультета."
+      facts: ["Касперского"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:science]
+      gold: ["https://fpmi.bsu.by/international-relations#Международные связи"]
+      quote: ["АО \"Лаборатория Касперского\", г. Москва"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/conferences-plan"
+  # part: new-pages
+  questions:
+    - id: h-conf-01
+      q: "Где и когда прошла 7-я конференция «Непрерывное ориентированное образование в области математики и естественных наук»?"
+      a: "В Бресте, 30 июня — 1 июля 2026 года."
+      facts: ["Брест", "30 июня"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:science]
+      gold: ["https://fpmi.bsu.by/conferences-plan#План проведения научных и научно-практических мероприятий ФПМИ БГУ"]
+      quote: ["7-я Международная научно-практическая конференция «Непрерывное ориентированное образование в области математики и естественных наук: состояние, развитие, перспективы»", "г. Брест, 30 июня - 1 июля 2026 г."]
+      volatility: fast
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/educational-and-methodological-commission"
+  # part: new-pages
+  questions:
+    - id: h-emc-01
+      q: "Кто председатель учебно-методической комиссии ФПМИ?"
+      a: "Козловская И. С., доцент кафедры компьютерных технологий и систем."
+      facts: ["Козловская"]
+      expect: answer
+      level: verbatim
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/educational-and-methodological-commission#Учебно-методическая комиссия"]
+      quote: ["Председатель Козловская И. С. – доцент кафедры компьютерных технологий и систем"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-emc-02
+      q: "Председатель учебно-методической комиссии входит в Совет факультета?"
+      a: "Да: Козловская Инесса Станиславовна, доцент кафедры КТС, — член Совета факультета."
+      facts: ["Козловская"]
+      expect: answer
+      level: site_assembly
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/educational-and-methodological-commission#Учебно-методическая комиссия", "https://fpmi.bsu.by/faculty-council#Совет факультета"]
+      quote: ["Председатель Козловская И. С. – доцент кафедры компьютерных технологий и систем", "Козловская Инесса Станиславовна, доцент кафедры компьютерных технологий и систем"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/qms"
+  # part: new-pages
+  questions:
+    - id: h-qms-01
+      q: "Из каких документов состоит документация СМК?"
+      a: "Руководство по качеству; политика и цели в области качества; обязательные документированные процедуры; регламенты процессов и процедур, рабочие инструкции; записи по качеству."
+      facts: ["Руководство по качеству", "Записи по качеству"]
+      expect: answer
+      level: verbatim
+      tags: [list, topic:management]
+      gold: ["https://fpmi.bsu.by/qms#Система менеджмента качества"]
+      quote: ["Руководство по качеству; Политика и цели в области качества; Обязательные документированные процедуры; Регламенты процессов и процедур, рабочие инструкции; Записи по качеству"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/node/1651"
+  # part: new-pages
+  questions:
+    - id: h-1651-01
+      q: "Во сколько была встреча первокурсников «Кибербезопасности» с администрацией 31 августа 2026 года?"
+      a: "В 14:00 в аудитории 521 — вместе со специальностью «Прикладная информатика»."
+      facts: ["14:00", "521"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:student-life]
+      gold: ["https://fpmi.bsu.by/node/1651#31 августа 2026 года состоится встреча первокурсников"]
+      quote: ["🕑 14:00 — специальности «Прикладная информатика» и «Кибербезопасность»", "📍 Место встречи: ФПМИ, аудитория 521"]
+      volatility: fast
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-1651-02
+      q: "Когда будет встреча первокурсников с администрацией факультета?"
+      a: "Встреча уже прошла: 31 августа 2026 года, аудитория 521."
+      facts: ["31 августа 2026"]
+      expect: answer
+      level: paraphrase
+      tags: [time:now, topic:student-life]
+      gold: ["https://fpmi.bsu.by/node/1651#31 августа 2026 года состоится встреча первокурсников"]
+      quote: ["31 августа 2026 года состоится встреча первокурсников и их родителей с администрацией факультета, студенческим активом и кураторами учебных групп"]
+      volatility: fast
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Время: новость в будущем времени, вопрос задан в ноябре 2026.
+
+- url: "none"
+  # part: new-pages. Вопросы без ответа на сайте (проверено по обходу 2026-11-08; проверить по индексу).
+  questions:
+    - id: h-noans-03
+      q: "Где на ФПМИ столовая и до скольки работает?"
+      a: "На сайте факультета этого нет (есть только упоминание в истории 2006 года). Уточнить в деканате ФПМИ (пр. Независимости, 4)."
+      expect: refusal
+      level: verbatim
+      tags: [topic:student-life]
+      gold: []
+      quote: []
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-noans-04
+      q: "Есть ли на ФПМИ дресс-код?"
+      a: "На сайте факультета этого нет. Уточнить в деканате ФПМИ (пр. Независимости, 4)."
+      expect: refusal
+      level: verbatim
+      tags: [topic:student-life]
+      gold: []
+      quote: []
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/history"
+  # part: same-pages (старый адрес /about теперь ведёт сюда)
+  questions:
+    - id: h-hist-01
+      q: "Сколько всего деканов было у ФПМИ?"
+      a: "Пятеро: Иванов Евгений Алексеевич, Корзюк Виктор Иванович, Мандрик Павел Алексеевич, Недзьведь Александр Михайлович, Орлович Юрий Леонидович."
+      facts: ["5"]
+      expect: answer
+      level: page_assembly
+      tags: [compute, list, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["ИВАНОВ Евгений Алексеевич Декан 1 апреля 1970 по 1979", "ОРЛОВИЧ Юрий Леонидович Декан с 4 ноября 2022 по настоящее время"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-hist-02
+      q: "Кто был деканом ФПМИ дольше всех?"
+      a: "Мандрик Павел Алексеевич: с 9 сентября 1996 по 15 марта 2019 года, около 22,5 года."
+      facts: ["Мандрик"]
+      expect: answer
+      level: page_assembly
+      tags: [compare, compute, time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["МАНДРИК Павел Алексеевич Декан с 09 сентября 1996 по 15 марта 2019", "КОРЗЮК Виктор Иванович Декан с 30 апреля 1980 по 08 сентября 1996"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-hist-03
+      q: "Кто руководил факультетом в 1985 году?"
+      a: "Корзюк Виктор Иванович: декан с 30 апреля 1980 по 8 сентября 1996 года."
+      facts: ["Корзюк"]
+      expect: answer
+      level: paraphrase
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["КОРЗЮК Виктор Иванович Декан с 30 апреля 1980 по 08 сентября 1996"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-hist-04
+      q: "Каким приказом открыли факультет?"
+      a: "Приказом ректора университета академика А. Н. Севченко №223 от 3 апреля 1970 года."
+      facts: ["№223", "Севченко"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["в соответствии с приказом ректора университета академика АН БССР А.Н. Севченко №223 от 3.04.70 г."]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-hist-05
+      q: "Кто был деканом ФПМИ летом 2019 года?"
+      a: "На сайте это не указано: Мандрик был деканом до 15 марта 2019 года, Недзьведь — с 17 февраля 2020 года; о промежутке между ними сведений нет."
+      facts: ["15 марта 2019", "17 февраля 2020"]
+      expect: refusal
+      level: page_assembly
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["МАНДРИК Павел Алексеевич Декан с 09 сентября 1996 по 15 марта 2019", "НЕДЗЬВЕДЬ Александр Михайлович Декан с 17 февраля 2020 по 3 ноября 2022"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Трудный отказ: разрыв почти в год, нельзя называть соседнего декана.
+
+- url: "https://fpmi.bsu.by/dean-office"
+  # part: same-pages
+  questions:
+    - id: h-dean-01
+      q: "Кто заместитель декана по профориентации и дополнительному образованию?"
+      a: "Задворный Борис Валентинович (на общественных началах): пр. Независимости, 4, к. 240, тел. 209-50-70."
+      facts: ["Задворный", "240"]
+      expect: answer
+      level: verbatim
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/dean-office#Состав деканата"]
+      quote: ["ЗАДВОРНЫЙ Борис Валентинович , кандидат физико-математических наук, доцент Пр. Независимости, 4, к. 240 Тел. (+375-17) 209-50-70"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dean-02
+      q: "Когда можно попасть к Мартыненко по личным вопросам?"
+      a: "В понедельник с 11.00 до 12.00 и в четверг с 14.00 до 15.00."
+      facts: ["Понедельник", "Четверг"]
+      expect: answer
+      level: verbatim
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/dean-office#Состав деканата"]
+      quote: ["Понедельник - с 11.00 до 12.00, Четверг - с 14.00 до 15.00"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dean-03
+      q: "У каких заместителей декана общий кабинет?"
+      a: "У Мартыненко И. М. и Безверхия А. А.: кабинет 445, один телефон 209-53-97."
+      facts: ["Мартыненко", "Безверхий", "445"]
+      expect: answer
+      level: page_assembly
+      tags: [compare, topic:management]
+      gold: ["https://fpmi.bsu.by/dean-office#Состав деканата"]
+      quote: ["МАРТЫНЕНКО Игнат Михайлович , кандидат физико-математических наук, доцент Пр. Независимости, 4, к. 445 Тел. (+375-17) 209-53-97", "БЕЗВЕРХИЙ Александр Анатольевич , старший преподаватель Пр. Независимости, 4, к. 445 Тел. (+375-17) 209-53-97"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dean-04
+      q: "Когда принимает Белько по личным вопросам?"
+      a: "В понедельник и четверг с 16.00 до 17.00."
+      facts: ["16.00"]
+      expect: answer
+      level: verbatim
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/dean-office#Состав деканата"]
+      quote: ["БЕЛЬКО Виктор Иванович , кандидат физико-математических наук, доцент Пр. Независимости, 4, к. 533 Тел. (+375-17) 209-50-05 belko@bsu.by График приема по личным вопросам: Понедельник - с 16.00 до 17.00, Четверг - с 16.00 до 17.00"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dean-05
+      q: "Как связаться с Рябовой, которая делала видеоряд гимна к 55-летию факультета?"
+      a: "Рябова Наталья Владимировна: пр. Независимости, 4, к. 534, тел. 209-55-21, ryabova@bsu.by."
+      facts: ["534", "209-55-21"]
+      expect: answer
+      level: site_assembly
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/faculty-merchandise#Песни и гимны факультета", "https://fpmi.bsu.by/dean-office#Состав деканата"]
+      quote: ["ведущий специалист отдела системного администрирования и сетевых технологий Рябова Наталья Владимировна", "РЯБОВА Наталья Владимировна Пр. Независимости, 4, к. 534 Тел. (+375-17) 209-55-21 ryabova@bsu.by"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dean-06
+      q: "Можно ли подать обращение в деканат электронно?"
+      a: "Да: электронные обращения подаются через государственную систему учёта обращений на сайте обращения.бел (Закон №300-З «Об обращениях граждан и юридических лиц»)."
+      facts: ["обращения.бел"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:documents]
+      gold: ["https://fpmi.bsu.by/dean-office#Электронное обращение"]
+      quote: ["Доступ пользователей к системе учета и обработки обращений обеспечивается посредством сайта в глобальной компьютерной сети Интернет по адресу https://обращения.бел"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/departments"
+  # part: same-pages. Противоречие сайта: КТС здесь к. 537, на /department-CTS — к. 501, 503; БМИ здесь 533, на /department-BMI — 306.
+  questions:
+    - id: h-dep-01
+      q: "Где находится кафедра технологий программирования?"
+      a: "Пр. Независимости, 4: заведующий — кабинет 124 (тел. 209-52-23), кафедра — кабинет 526 (тел. 209-52-73)."
+      facts: ["124", "526"]
+      expect: answer
+      level: verbatim
+      tags: [topic:departments]
+      gold: ["https://fpmi.bsu.by/departments#Кафедры"]
+      quote: ["Кафедра технологий программирования Проспект Независимости, дом 4, кабинет 124, телефон 209-52-23 (заведующий) кабинет 526, телефон 209-52-73"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dep-02
+      q: "Как раньше называлась кафедра информационных систем управления?"
+      a: "Кафедра МОАСУ — математического обеспечения автоматизированных систем управления (переименована в 2010 году)."
+      facts: ["МОАСУ"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:departments]
+      gold: ["https://fpmi.bsu.by/departments#Историческая справка"]
+      quote: ["Кафедра МОАСУ (Математического Обеспечения Автоматизированных Систем Управлений) — кафедра информационных систем управления (ИСУ)"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dep-03
+      q: "Когда переименовали кафедры факультета?"
+      a: "Постановлением Учёного совета БГУ от 11 октября 2010 года (протокол №8)."
+      facts: ["11 октября 2010"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:departments]
+      gold: ["https://fpmi.bsu.by/departments#Историческая справка"]
+      quote: ["Постановлением Ученого совета БГУ от 11 октября 2010 года (протокол №8) проведено переименование кафедр факультета"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dep-04
+      q: "Какая кафедра раньше называлась кафедрой общего программирования?"
+      a: "Кафедра компьютерных технологий и систем (КТС): кафедра общего программирования стала кафедрой ИПМОАП, а в 2010 году — КТС."
+      facts: ["компьютерных технологий и систем"]
+      expect: answer
+      level: paraphrase
+      tags: [time:history, topic:departments]
+      gold: ["https://fpmi.bsu.by/departments#Историческая справка"]
+      quote: ["Кафедра ИПМОАП (Информационного и Программно-Математического Обеспечения Автоматизированных Производств, ранее кафедра Общего программирования) — кафедра компьютерных технологий и систем (КТС)"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-dep-05
+      q: "где каф ммад"
+      a: "Кафедра математического моделирования и анализа данных: пр. Независимости, 4, кабинет 539, тел. 209-53-94."
+      facts: ["539"]
+      expect: answer
+      level: verbatim
+      tags: [style:student, topic:departments]
+      gold: ["https://fpmi.bsu.by/departments#Кафедры"]
+      quote: ["Кафедра математического моделирования и анализа данных Проспект Независимости, дом 4, кабинет 539, телефон 209-53-94"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/admissions-campaign"
+  # part: same-pages (старый адрес /enrollee теперь ведёт сюда)
+  questions:
+    - id: h-adm-01
+      q: "До какого числа зачисляют на бюджет?"
+      a: "По 27 июля."
+      facts: ["27 июля"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#Сроки зачисления"]
+      quote: ["Сроки зачисления Целевой набор: по12 июля За счет средств бюджета: по 27 июля На условиях оплаты: по 3 августа"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-adm-02
+      q: "Сколько дней принимают документы на целевой набор?"
+      a: "6 дней: с 27 июня по 2 июля включительно."
+      facts: ["6"]
+      expect: answer
+      level: paraphrase
+      tags: [compute, time:year, topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#Сроки приема документов у абитуриентов"]
+      quote: ["Целевой набор: с 27 июня по 2 июля"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-adm-03
+      q: "На какой специальности меньше всего платных мест в 2026 году?"
+      a: "На «Прикладной математике» — 5 мест. Для сравнения: «Информатика» и «Прикладная информатика» — по 20, «Кибербезопасность» — 15."
+      facts: ["Прикладная математика", "5"]
+      expect: answer
+      level: verbatim
+      tags: [compare, time:year, topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#План приёма в 2026 году"]
+      quote: ["Прикладная математика | 85 | 5 |", "Информатика | 92 | 20 |", "Прикладная информатика | 75 | 20 |", "Кибербезопасность | 30 | 15 |"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-adm-04
+      q: "Какие ещё специальности входят в профиль «Математические науки и информатика», кроме специальностей ФПМИ?"
+      a: "Механико-математического факультета: «Математика», «Математика и компьютерные науки», «Компьютерная математика и системный анализ», «Механика и математическое моделирование»; Совместного института БГУ и Даляньского политехнического университета (Китай): «Механика и математическое моделирование»."
+      facts: ["Математика и компьютерные науки", "Даляньского"]
+      expect: answer
+      level: verbatim
+      tags: [list, topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#Специальности профиля"]
+      quote: ["Механико-математический факультет: Математика Математика и компьютерные науки Компьютерная математика и системный анализ Механика и математическое моделирование Совместный институт Белорусского государственного университета и Даляньского политехнического университета (Китай): Механика и математическое моделирование"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-adm-05
+      q: "Может ли гражданин Казахстана поступить на бюджет?"
+      a: "Да: граждане России, Казахстана, Кыргызстана и Таджикистана могут поступать на условиях граждан Беларуси — на бюджет или платно по результатам ЦТ, — либо на условиях для иностранных граждан."
+      facts: ["граждан Республики Беларусь"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#Иностранным гражданам"]
+      quote: ["Граждане России, Казахстана, Кыргызстана, Таджикистана имеют право поступать на программы общего высшего образования в БГУ на условиях, предусмотренных для: граждан Республики Беларусь"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-clar-02
+      q: "Когда зачисление?"
+      a: "Нужно уточнить форму обучения: целевой набор — по 12 июля, бюджет — по 27 июля, платное — по 3 августа."
+      facts: ["12 июля", "27 июля", "3 августа"]
+      expect: clarify
+      level: verbatim
+      tags: [list, time:year, topic:admission]
+      gold: ["https://fpmi.bsu.by/admissions-campaign#Сроки зачисления"]
+      quote: ["Сроки зачисления Целевой набор: по12 июля За счет средств бюджета: по 27 июля На условиях оплаты: по 3 августа"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/master-degree"
+  # part: same-pages
+  questions:
+    - id: h-mag-01
+      q: "Когда первые выпускники «Прикладного компьютерного анализа данных» получили дипломы магистров?"
+      a: "28 июня 2016 года."
+      facts: ["28 июня 2016"]
+      expect: answer
+      level: verbatim
+      tags: [time:history, topic:master]
+      gold: ["https://fpmi.bsu.by/master-degree#Профилизация \"Компьютерный анализ данных\""]
+      quote: ["28 июня 2016 года на факультете прикладной математики и информатики БГУ состоялось вручение дипломов магистров первым выпускникам специальности «Прикладной компьютерный анализ данных»"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-mag-02
+      q: "По чьим материалам построена магистерская программа «Компьютерный анализ данных»?"
+      a: "По программам и материалам ведущих европейских университетов Бельгии, Австрии, Германии, Португалии и Чехии, разработанным в рамках проекта TEMPUS."
+      facts: ["TEMPUS"]
+      expect: answer
+      level: verbatim
+      tags: [topic:master]
+      gold: ["https://fpmi.bsu.by/master-degree#Профилизация \"Компьютерный анализ данных\""]
+      quote: ["Подготовка в магистратуре проводится по программам и материалам, специально разработанным ведущими европейскими университетами из Бельгии, Австрии, Германии, Португалии, Чехии в рамках международного проекта TEMPUS"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-mag-03
+      q: "Даёт ли диплом магистра право поступить в аспирантуру?"
+      a: "Да: степень «магистр» и диплом магистра дают право на обучение в аспирантуре."
+      facts: ["аспирантуре"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:master]
+      gold: ["https://fpmi.bsu.by/master-degree#Специальности магистратуры на ФПМИ"]
+      quote: ["предоставляющих право на обучение в аспирантуре"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/graduate"
+  # part: same-pages
+  questions:
+    - id: h-grad-01
+      q: "Кто пишет отзыв о работе студента на практике?"
+      a: "Принимающая организация, отдельным документом."
+      facts: ["принимающей организацией"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:graduate]
+      gold: ["https://fpmi.bsu.by/graduate#Преддипломная практика"]
+      quote: ["Отзыв о работе студента оформляется принимающей организацией отдельным документом"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-grad-02
+      q: "Есть ли договор о практике без пункта об оплате?"
+      a: "Да: договор о проведении практики для банков и органов государственного управления."
+      facts: ["банков"]
+      expect: answer
+      level: verbatim
+      tags: [topic:graduate]
+      gold: ["https://fpmi.bsu.by/graduate#Преддипломная практика"]
+      quote: ["Договор о проведении практики для банков и органов государственного управления (без пункта об оплате)"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/olympiads-in-Informatics"
+  # part: same-pages (старый адрес /olympiads теперь ведёт сюда)
+  questions:
+    - id: h-olymp-01
+      q: "Сколько команд прошло в четвертьфинал командного чемпионата по программированию 2025 года?"
+      a: "56 студенческих команд из 14 белорусских университетов и Балтийского федерального университета им. Иммануила Канта."
+      facts: ["56"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#Командный чемпионат Беларуси по программированию 2025"]
+      quote: ["По итогам турнирной таблицы в четвертьфинал прошли 56 студенческих команд из 14 белорусских университетов и Балтийского федерального университета (БФУ) им. Иммануила Канта"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-02
+      q: "Сколько команд ФПМИ вышли в полуфинал ICPC сезона 2025/2026?"
+      a: "Шесть команд ФПМИ; всего Беларусь в полуфинале представили 17 команд шести университетов."
+      facts: ["Шесть", "17"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#Четвертьфинал Чемпионата мира"]
+      quote: ["Шесть команд факультета прикладной математики и информатики (ФПМИ) БГУ вышли в полуфинал Чемпионата мира по программированию среди студентов 2025/2026 сезона", "Таким образом, в полуфинале Беларусь представят 17 команд шести университетов"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-03
+      q: "Сколько задач решила лучшая команда чемпионата РБ по программированию в 2025 году и сколько в 2024-м?"
+      a: "8 задач в 2025 году и 10 в 2024 году; оба раза лучшей была команда Андрея Соболенко, Матвея Вылегжанина и Дмитрия Анташкевича."
+      facts: ["восемь", "10"]
+      expect: answer
+      level: page_assembly
+      tags: [compare, time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#Четвертьфинал Чемпионата мира", "https://fpmi.bsu.by/olympiads-in-Informatics#Командный Чемпионат по программированию УВО РБ 2024"]
+      quote: ["второкурсники Андрей Соболенко, Матвей Вылегжанин и третьекурсник Дмитрий Анташкевич. На их счету восемь решенных задач", "Лучший результат показала команда БГУ а состав которой вошли первокурсники Андрей Соболенко, Матвей Вылегжанин и второкурсник Дмитрий Анташкевич. На их счету 10 решенных задач"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-04
+      q: "Где прошёл финал ICPC 2025 и как выступил БГУ?"
+      a: "4 сентября в Баку (Азербайджан); команда БГУ вошла в 1,5% лучших молодых программистов мира. Тренеры — Владимир Котов и Алексей Толстиков."
+      facts: ["Баку", "1,5%"]
+      expect: answer
+      level: verbatim
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#ФПМИ на финале Чемпионата мира сезона 2024/2025 (ICPC World Finals 2025 )"]
+      quote: ["Студенты БГУ вошли в 1,5% лучших молодых программистов мира", "Интрига разрешилась 4 сентября в г. Баку (Азербайджан)"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-05
+      q: "Сколько раз студенты БГУ под руководством Котова выходили в финал ICPC?"
+      a: "23 раза."
+      facts: ["23"]
+      expect: answer
+      level: verbatim
+      tags: [topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#ФПМИ на финале Чемпионата мира сезона 2023/2024 (ICPC World Finals 2024 )"]
+      quote: ["Под его руководством студенты БГУ становились финалистами Чемпионата мира по программированию среди студентов 23 раза"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-06
+      q: "Антон Харрасов, который вошёл в топ-15 «Игр будущего», — в каком финале ICPC он выступал?"
+      a: "В финале чемпионата мира сезона 2023/2024 (19 сентября 2024 года) — вместе с Андреем Костяным и Владиславом Кощенко."
+      facts: ["2023/2024", "Костяной"]
+      expect: answer
+      level: site_assembly
+      tags: [time:year, topic:olympiads]
+      gold: ["https://fpmi.bsu.by/informatics-tournaments#Итоги - 2024", "https://fpmi.bsu.by/olympiads-in-Informatics#ФПМИ на финале Чемпионата мира сезона 2023/2024 (ICPC World Finals 2024 )"]
+      quote: ["Третьекурсник ФПМИ БГУ Антон Харрасов вошел в ТОП-15 сильнейших программистов I Международного турнира «Игры будущего»", "Решающий IT-поединок сезона 2023/2024 состоялся 19 сентября 2024 года. В сборную БГУ вошли четверокурсники ФПМИ Антон Харрасов и Андрей Костяной, магистрант Владислав Кощенко"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-olymp-07
+      q: "Кто генеральный партнёр соревнований ICPC, если верить сайту?"
+      a: "Компания Huawei."
+      facts: ["Huawei"]
+      expect: answer
+      level: verbatim
+      tags: [topic:olympiads]
+      gold: ["https://fpmi.bsu.by/olympiads-in-Informatics#Командный Чемпионат по программированию УВО РБ 2024"]
+      quote: ["с тренерами и представителями компании Huawei (генерального партнера соревнований Чемпионата мира по программированию)"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/science"
+  # part: same-pages. Содержимое старой /science (статьи, Молочко, CSIST) переехало на другие страницы.
+  questions:
+    - id: h-sci-01
+      q: "Занимается ли ФПМИ чем-то связанным с космосом?"
+      a: "Да: среди направлений — «Цифровые технологии и космическая информатика» и «Алгоритмы обработки изображений дистанционного зондирования Земли»."
+      facts: ["космическая информатика"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:science]
+      gold: ["https://fpmi.bsu.by/science#Наука"]
+      quote: ["Цифровые технологии и космическая информатика Алгоритмы обработки изображений дистанционного зондирования Земли"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-sci-02
+      q: "Есть ли на ФПМИ исследования для горного дела?"
+      a: "Да: направление «Компьютерные системы геолого-маркшейдерского сопровождения и проектирования горных работ»."
+      facts: ["горных работ"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:science]
+      gold: ["https://fpmi.bsu.by/science#Наука"]
+      quote: ["Компьютерные системы геолого-маркшейдерского сопровождения и проектирования горных работ"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+
+- url: "https://fpmi.bsu.by/history"
+  # part: same-pages. Сборки между старыми страницами.
+  questions:
+    - id: h-x-01
+      q: "Кто из заместителей декана заведует кафедрой?"
+      a: "Белько Виктор Иванович: заместитель декана на общественных началах по научной работе и заведующий кафедрой биомедицинской информатики."
+      facts: ["Белько"]
+      expect: answer
+      level: paraphrase
+      tags: [topic:management]
+      gold: ["https://fpmi.bsu.by/dean-office#Состав деканата", "https://fpmi.bsu.by/department-BMI#Общие сведения"]
+      quote: ["ЗАМЕСТИТЕЛЬ ДЕКАНА НА ОБЩЕСТВЕННЫХ НАЧАЛАХ ПО НАУЧНОЙ РАБОТЕ БЕЛЬКО Виктор Иванович", "Заведующий кафедрой - БЕЛЬКО Виктор Иванович - кандидат физико-математических наук, доцент, заместитель декана на общественных началах по научной работе"]
+      volatility: slow
+      checked: 2026-11-11
+      origin: claude-reviewed
+      # Ответ целиком есть и на /department-BMI.
+    - id: h-x-02
+      q: "Кто был деканом, когда открыли школу «Юного программиста»?"
+      a: "Иванов Евгений Алексеевич: школа открыта в октябре 1975 года, он был деканом с 1970 по 1979 год."
+      facts: ["Иванов"]
+      expect: answer
+      level: site_assembly
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history-1975#История 1975", "https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["В октябре открыта школа «Юного программиста»", "ИВАНОВ Евгений Алексеевич Декан 1 апреля 1970 по 1979"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-x-03
+      q: "Кто был деканом, когда переименовали кафедры факультета?"
+      a: "Мандрик Павел Алексеевич: кафедры переименованы 11 октября 2010 года, он был деканом с 1996 по 2019 год."
+      facts: ["Мандрик"]
+      expect: answer
+      level: site_assembly
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/departments#Историческая справка", "https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["Постановлением Ученого совета БГУ от 11 октября 2010 года (протокол №8) проведено переименование кафедр факультета", "МАНДРИК Павел Алексеевич Декан с 09 сентября 1996 по 15 марта 2019"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-x-04
+      q: "Сколько лет было факультету, когда создали кафедру биомедицинской информатики?"
+      a: "47 лет: факультет открыт 1 апреля 1970 года, кафедра создана 1 апреля 2017 года."
+      facts: ["47"]
+      expect: answer
+      level: site_assembly
+      tags: [compute, time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета", "https://fpmi.bsu.by/department-BMI#Общие сведения"]
+      quote: ["Факультет прикладной математики открыт 1 апреля 1970 года", "Дата создания - 1 апреля 2017 года"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-x-05
+      q: "Кто был деканом, когда первые магистры «Компьютерного анализа данных» получили дипломы?"
+      a: "Мандрик Павел Алексеевич: дипломы вручили 28 июня 2016 года, он был деканом с 1996 по 2019 год."
+      facts: ["Мандрик"]
+      expect: answer
+      level: site_assembly
+      tags: [time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/master-degree#Профилизация \"Компьютерный анализ данных\"", "https://fpmi.bsu.by/history#История создания факультета"]
+      quote: ["28 июня 2016 года на факультете прикладной математики и информатики БГУ состоялось вручение дипломов магистров первым выпускникам", "МАНДРИК Павел Алексеевич Декан с 09 сентября 1996 по 15 марта 2019"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed
+    - id: h-x-06
+      q: "Через сколько лет после основания ФПМИ появилась кафедра ММАД?"
+      a: "Через 18 лет: факультет открыт в 1970 году, кафедра создана 8 июня 1988 года."
+      facts: ["18"]
+      expect: answer
+      level: site_assembly
+      tags: [compute, time:history, topic:history]
+      gold: ["https://fpmi.bsu.by/history#История создания факультета", "https://fpmi.bsu.by/department-MMDA#Кафедра математического моделирования и анализа данных (ММАД)"]
+      quote: ["Факультет прикладной математики открыт 1 апреля 1970 года", "Дата создания кафедры - 8 июня 1988 года"]
+      volatility: never
+      checked: 2026-11-11
+      origin: claude-reviewed

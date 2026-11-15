@@ -1,0 +1,9 @@
+# Улучшение 3 (для VPS, 4 ядра): потоков диспетчера моделей 3 → 4 и потоков внутри одной операции ONNX 3 → 1
+# у реранкера и эмбеддинга. Идея: 4 вопроса считаются параллельно по одному ядру вместо 3 операций по 3 потока
+# на 4 ядрах (≈ 9 потоков на 4 ядра — переключения и ожидание).
+services:
+  bot:
+    environment:
+      BOT_RUNTIME_CPUTHREADS: "4"
+      BOT_KNOWLEDGE_RERANKER_INTRAOPTHREADS: "1"
+      BOT_KNOWLEDGE_EMBEDDING_INTRAOPTHREADS: "1"

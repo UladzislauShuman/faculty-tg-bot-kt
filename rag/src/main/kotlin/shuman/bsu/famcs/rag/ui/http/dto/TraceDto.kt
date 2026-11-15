@@ -17,6 +17,10 @@ import shuman.bsu.famcs.rag.api.model.AnswerTrace
  * @property tokensIn токены на вход за весь вопрос.
  * @property tokensOut токены на выход за весь вопрос.
  * @property calls вызовы моделей: роль, модель, промпт по сообщениям, ответ, токены.
+ * @property fallback ветка общего ответа после «не нашёл» (`null` — перехода не было).
+ * @property weakSearch поиск слабый, ответ по документам не генерировался.
+ * @property degraded модель недоступна, вместо ответа отданы ссылки на найденные страницы.
+ * @property queueMs ожидание места в очереди, мс.
  */
 data class TraceDto(
     val route: String,
@@ -31,6 +35,10 @@ data class TraceDto(
     val tokensIn: Int,
     val tokensOut: Int,
     val calls: List<CallDto>,
+    val fallback: String?,
+    val weakSearch: Boolean,
+    val degraded: Boolean,
+    val queueMs: Long,
 ) {
     /** Вызов модели: роль, модель, сообщения промпта, ответ, токены. */
     data class CallDto(
@@ -88,6 +96,10 @@ data class TraceDto(
             calls = trace.calls.map { call ->
                 CallDto(call.role, call.model, call.messages.map { (a, c) -> MessageDto(a, c) }, call.reply, call.tokensIn, call.tokensOut)
             },
+            fallback = trace.fallback,
+            weakSearch = trace.weakSearch,
+            degraded = trace.degraded,
+            queueMs = trace.queueMs,
         )
     }
 }

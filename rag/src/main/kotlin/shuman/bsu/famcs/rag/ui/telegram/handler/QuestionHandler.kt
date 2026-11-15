@@ -45,6 +45,8 @@ class QuestionHandler(
             updateId = message.updateId,
             text = message.text,
             sentAt = message.sentAt,
+            // Ядро может сразу написать «ответ задержится, вы в очереди»: адаптер только доставляет текст.
+            notify = { text -> sender.send(message.chatId, text, emptyList()) },
         )
         val reply = typing.during(message.chatId) { core.ask(request) }
         if (!reply.deliverable) return

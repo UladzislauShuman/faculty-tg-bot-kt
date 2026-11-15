@@ -9,6 +9,7 @@ import shuman.bsu.famcs.rag.llm.exception.LlmAuthenticationException
 import shuman.bsu.famcs.rag.llm.exception.LlmException
 import shuman.bsu.famcs.rag.llm.exception.LlmProviderUnavailableException
 import shuman.bsu.famcs.rag.llm.exception.LlmQuotaExhaustedException
+import shuman.bsu.famcs.rag.llm.exception.LlmRateLimitException
 import shuman.bsu.famcs.rag.llm.exception.LlmUnavailableException
 import shuman.bsu.famcs.rag.llm.model.LlmCallRecord
 import shuman.bsu.famcs.rag.llm.model.LlmReply
@@ -35,6 +36,9 @@ private val log = KotlinLogging.logger {}
  * Клиент LLM для ядра: выбирает цепочку по роли и проходит её до первого успеха.
  *
  * Порядок: основной провайдер → один повтор при временном сбое (5xx, таймаут, плохой ответ) → резервный → отказ.
+ * При лимите частоты (429) вопрос сразу переливается на следующую модель цепочки (лимиты у Alibaba на модель). Если идти
+ * некуда (резерв выключен или остальные модели отложены), клиент ждёт с растущей паузой и повторяет ту же модель, пока
+ * суммарное ожидание меньше [rateLimit] `maxWait` (по умолчанию 3 мин); потом модель считается недоступной для этого вызова.
  * Модель с кончившейся квотой откладывается на [quotaPause] и до конца паузы пропускается без попыток.
  * При [fallbackEnabled] = `false` вызывается только первый шаг цепочки: так проверки качества идут на одной известной модели,
  * а не на смеси моделей, которые подменили друг друга по ходу прогона.
@@ -45,6 +49,7 @@ class ResilientLlmClient(
     private val retry: LlmProperties.RetryProperties,
     private val quotaPause: Duration,
     private val fallbackEnabled: Boolean,
+    private val rateLimit: LlmProperties.RateLimitProperties,
     private val tokenEstimator: TokenEstimator,
     private val usageListeners: List<LlmUsageListener>,
     private val meters: MeterRegistry,
@@ -73,7 +78,10 @@ class ResilientLlmClient(
                 continue
             }
             val attempts = 1 + if (index == 0) retry.retriesOnPrimary else retry.retriesOnFallback
-            for (attempt in 1..attempts) {
+            var attempt = 1
+            var throttledWait = kotlin.time.Duration.ZERO
+            var throttledPause = rateLimit.firstBackoff.toKotlinDuration()
+            while (attempt <= attempts) {
                 val started = TimeSource.Monotonic.markNow()
                 try {
                     val providerReply = step.provider.call(callFor(runtime, step, request), runtime.settings.callTimeout)
@@ -113,8 +121,24 @@ class ResilientLlmClient(
                     }
                     alertAdmins(step.provider.name, step.model, e)
                     if (e is LlmQuotaExhaustedException) step.provider.pauseFor(step.model, quotaPause)
+                    // Лимит частоты. Если дальше в цепочке есть свободная модель — переливаем вопрос туда сразу: лимиты считаются
+                    // на модель, вторая модель удваивает ёмкость. Иначе ждём эту же модель, попытка не тратится, предел — суммарное ожидание.
+                    if (e is LlmRateLimitException && chain.drop(index + 1).any { !it.provider.isPaused(it.model) }) {
+                        log.info { "Роль ${request.role}: лимит частоты у модели '${step.model}', переливаем на следующую модель цепочки" }
+                        break
+                    }
+                    if (e is LlmRateLimitException) {
+                        val pause = withJitter(throttledPause)
+                        if (throttledWait + pause > rateLimit.maxWait.toKotlinDuration()) break
+                        log.info { "Роль ${request.role}, модель '${step.model}': лимит частоты, ждём $pause (всего ждали $throttledWait)" }
+                        delay(pause)
+                        throttledWait += pause
+                        throttledPause = minOf(throttledPause * 2, rateLimit.maxBackoff.toKotlinDuration())
+                        continue
+                    }
                     if (!e.retryable || attempt == attempts) break
                     delay(backoffWithJitter())
+                    attempt++
                 }
             }
         }
@@ -171,9 +195,16 @@ class ResilientLlmClient(
     )
 
     /** Пауза перед повтором с разбросом, чтобы одновременные повторы не били по провайдеру разом. */
-    private fun backoffWithJitter(): kotlin.time.Duration {
+    private fun backoffWithJitter(): kotlin.time.Duration = withJitter(retry.backoff.toKotlinDuration())
+
+    /**
+     * Добавляет к паузе случайный разброс из настроек повторов.
+     *
+     * @param pause пауза без разброса.
+     */
+    private fun withJitter(pause: kotlin.time.Duration): kotlin.time.Duration {
         val spread = (random.nextDouble() * 2 - 1) * retry.jitter
-        return retry.backoff.toKotlinDuration() * (1.0 + spread)
+        return pause * (1.0 + spread)
     }
 
     /** Провайдер не сообщил токены: оцениваем по длине. Лучше приблизительный учёт, чем никакого. */
