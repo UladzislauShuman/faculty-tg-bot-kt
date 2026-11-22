@@ -44,11 +44,13 @@ sampling:
   metric-prefixes:
     - bot_stage_seconds
     - bot_queue
+    - bot_storage_batch_size
     - bot_requests_total
     - llm_calls_total
     - llm_latency_seconds
     - llm_tokens_total
     - retrieval_cache_total
+    - rerank_calls_total
     - retrieval_latency_seconds
     - process_cpu_usage
     - jvm_memory_used_bytes

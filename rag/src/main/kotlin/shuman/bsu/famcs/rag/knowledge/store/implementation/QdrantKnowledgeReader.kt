@@ -7,6 +7,7 @@ import io.qdrant.client.WithPayloadSelectorFactory
 import io.qdrant.client.grpc.Common.Filter
 import io.qdrant.client.grpc.Points.Fusion
 import io.qdrant.client.grpc.Points.PrefetchQuery
+import io.qdrant.client.grpc.Points.ScoredPoint
 import io.qdrant.client.grpc.Points.QueryPoints
 import io.qdrant.client.grpc.Points.Rrf
 import io.qdrant.client.grpc.Points.SearchParams
@@ -17,6 +18,7 @@ import shuman.bsu.famcs.rag.knowledge.model.HybridSearchRequest
 import shuman.bsu.famcs.rag.knowledge.model.PageType
 import shuman.bsu.famcs.rag.knowledge.model.SearchHit
 import shuman.bsu.famcs.rag.knowledge.store.KnowledgeBaseReader
+import shuman.bsu.famcs.rag.platform.runtime.RequestBatcher
 
 /**
  * Гибридный поиск в Qdrant одним запросом.
@@ -29,7 +31,8 @@ class QdrantKnowledgeReader(
     private val client: QdrantClient,
     private val qdrant: KnowledgeProperties.Qdrant,
     private val search: KnowledgeProperties.Search,
-) : KnowledgeBaseReader {
+    private val batcher: RequestBatcher<QueryPoints, List<ScoredPoint>>? = null,
+) : KnowledgeBaseReader, AutoCloseable {
     override suspend fun search(request: HybridSearchRequest): List<SearchHit> {
         val searchParams = SearchParams
             .newBuilder()
@@ -77,9 +80,14 @@ class QdrantKnowledgeReader(
             .setWithPayload(WithPayloadSelectorFactory.enable(true))
             .build()
 
-        return client.queryAsync(query, qdrant.requestTimeout).await().map { point ->
+        val points = batcher?.submit(query) ?: client.queryAsync(query, qdrant.requestTimeout).await()
+        return points.map { point ->
             QdrantPayload.toHit(point.id.uuid, point.score.toDouble(), point.payloadMap)
         }
+    }
+
+    override fun close() {
+        batcher?.close()
     }
 
     override suspend fun chunkCount(): Long {

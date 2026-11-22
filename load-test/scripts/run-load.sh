@@ -29,14 +29,15 @@ esac
 
 export LOAD_SEARCH_CACHE_ENTRIES=0
 HARDWARE="mac"; KEEP_CACHE=0; LLM_MODE="stub"; GRADLE_ARGS=()
+EXTRA_COMPOSE_FILES=()
 export STUB_LIMITS_ENABLED=false
 export LOAD_RUN_LABEL="" LOAD_STACK_OVERLAYS="—"; ALLOW_BATTERY=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --vps) COMPOSE_FILES+=(-f "${LOAD_ROOT}/compose/vps-override.yml"); HARDWARE="vps-4cpu-8g" ;;
+    --vps) EXTRA_COMPOSE_FILES+=(-f "${LOAD_ROOT}/compose/vps-override.yml"); HARDWARE="vps-4cpu-8g" ;;
     --keep-cache) KEEP_CACHE=1 ;;
     --search-cache) export LOAD_SEARCH_CACHE_ENTRIES=500 ;;
-    --overlay) COMPOSE_FILES+=(-f "${LOAD_ROOT}/$2"); [ "${LOAD_STACK_OVERLAYS}" = "—" ] && LOAD_STACK_OVERLAYS="$2" || LOAD_STACK_OVERLAYS="${LOAD_STACK_OVERLAYS}, $2"; shift ;;
+    --overlay) EXTRA_COMPOSE_FILES+=(-f "${LOAD_ROOT}/$2"); [ "${LOAD_STACK_OVERLAYS}" = "—" ] && LOAD_STACK_OVERLAYS="$2" || LOAD_STACK_OVERLAYS="${LOAD_STACK_OVERLAYS}, $2"; shift ;;
     --label) export LOAD_RUN_LABEL="$2"; shift ;;
     --allow-battery) ALLOW_BATTERY=1 ;;
     --stub-limits) export STUB_LIMITS_ENABLED=true STUB_LIMITS_REQUESTS_PER_MINUTE="$2" STUB_LIMITS_TOKENS_PER_MINUTE="$3"; shift 2 ;;
@@ -49,6 +50,12 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# По умолчанию оба вызова Qwen идут в заглушку. Пользовательские наложения применяются последними.
+if [ "${LLM_MODE}" = "stub" ]; then
+  COMPOSE_FILES+=(-f "${LOAD_ROOT}/compose/external-reranker.yml")
+fi
+COMPOSE_FILES+=(${EXTRA_COMPOSE_FILES[@]+"${EXTRA_COMPOSE_FILES[@]}"})
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 

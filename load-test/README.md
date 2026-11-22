@@ -56,6 +56,23 @@ bash scripts/run-load.sh constant --stub-limits 30 5000000
 bash scripts/load-stack-down.sh
 ```
 
+## Сравнение VPS и внешнего реранкера
+
+Нагрузочный стек по умолчанию посылает реальные HTTP-запросы клиента Qwen к заглушке DashScope. Она возвращает оценки после 300 мс (настройка stub.rerank-delay) и сохраняет исходный порядок результатов. Генерация тоже идёт через заглушку. Это замер серверной нагрузки без расхода токенов и оценки качества ранжирования. Проверьте наличие rerank_calls_total с outcome=success в samples.csv.
+
+```bash
+bash scripts/run-load.sh stairs --overlay compose/vps-2x4.yml --label http-2x4 -Pload.scenarios.stairs.levels=1,4,8 -Pload.scenarios.stairs.level-duration=40s
+bash scripts/run-load.sh stairs --overlay compose/vps-4x8.yml --label http-4x8 -Pload.scenarios.stairs.levels=1,4,8 -Pload.scenarios.stairs.level-duration=40s
+bash scripts/run-load.sh constant --overlay compose/vps-4x8.yml --label http-4x8-10rps-baseline -Pload.scenarios.constant.rate=10 -Pload.scenarios.constant.duration=2m
+bash scripts/run-load.sh constant --overlay compose/vps-4x8.yml --overlay compose/tuning/storage-batch.yml --label http-4x8-10rps-batch -Pload.scenarios.constant.rate=10 -Pload.scenarios.constant.duration=2m
+```
+
+Первая команда использует `bot.storage-batch.enabled: false` из `rag/src/main/resources/application.yaml`. Во второй переключатель включает пакетный гибридный поиск Qdrant и пакетную запись журнала ответов в PostgreSQL. В `samples.csv` сравните `bot_storage_batch_size_sum` и `bot_storage_batch_size_count` с меткой `backend`. Их отношение показывает средний размер отправленного пакета.
+
+Бюджет распределён между ботом, PostgreSQL и Qdrant. Генератор нагрузки, заглушка и ОС находятся вне бюджета. На 2/4 куча JVM ограничена 768 МиБ, чтобы оставить память локальному bge-m3. Индекс уже готов. Для оценки VPS с учётом ОС и первой индексации повторите замер в отдельной Linux-ВМ.
+
+Ступени измеряют завершённые ответы в секунду при заданном числе одновременных клиентов. В итоговой сводке пропускная способность выражена в ответах в минуту, включая NO_INFO. Проверяйте статусы отдельно. Чтобы проверить стабильность при входящем потоке 1 запрос/с, используйте сценарий constant и смотрите очередь, долю отказов и p95.
+
 ### Если сборка образа висит на «load metadata for docker.io/…»
 
 Причина (замерено 2026-11-11): помощник учётных данных `docker-credential-desktop get` не отвечает (ждёт связку ключей macOS). Docker Hub при этом доступен. Обход без изменения настроек Docker: папка настроек без `credsStore`. Публичные образы скачиваются анонимно.

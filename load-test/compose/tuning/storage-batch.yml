@@ -1,0 +1,4 @@
+services:
+  bot:
+    environment:
+      BOT_STORAGEBATCH_ENABLED: "true"

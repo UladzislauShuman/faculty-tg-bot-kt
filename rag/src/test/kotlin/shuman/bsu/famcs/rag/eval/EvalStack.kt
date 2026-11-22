@@ -14,6 +14,7 @@ import shuman.bsu.famcs.rag.knowledge.retrieval.RankingPolicy
 import shuman.bsu.famcs.rag.knowledge.retrieval.TemporalIntentDetector
 import shuman.bsu.famcs.rag.knowledge.sparse.Bm25SparseEncoder
 import shuman.bsu.famcs.rag.knowledge.store.KnowledgeBaseReader
+import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantKnowledgeReader
 import shuman.bsu.famcs.rag.platform.runtime.AppDispatchers
 import java.time.Clock
 
@@ -43,7 +44,7 @@ class EvalStack : AutoCloseable {
     val sparse: Bm25SparseEncoder = config.sparseEncoder(config.textAnalyzer(properties), properties)
 
     /** Чтение из активной коллекции Qdrant. */
-    val reader: KnowledgeBaseReader = config.knowledgeReader(client, properties)
+    val reader: KnowledgeBaseReader = reader(properties.qdrant.collectionAlias)
 
     /** Реранкер (кросс-энкодер); `null`, если выключен в настройках. */
     val reranker: Reranker? = rerankerSession?.let { config.reranker(it, properties, dispatchers) }
@@ -69,7 +70,7 @@ class EvalStack : AutoCloseable {
         collection: String,
         search: KnowledgeProperties.Search = properties.search,
     ): KnowledgeBaseReader =
-        config.knowledgeReader(client, properties.copy(qdrant = properties.qdrant.copy(collectionAlias = collection), search = search))
+        QdrantKnowledgeReader(client, properties.qdrant.copy(collectionAlias = collection), search)
 
     /**
      * Поиск целиком: гибридный поиск, родители, реранкер. Поправки порядка и подача контекста реранкеру берутся из настроек,

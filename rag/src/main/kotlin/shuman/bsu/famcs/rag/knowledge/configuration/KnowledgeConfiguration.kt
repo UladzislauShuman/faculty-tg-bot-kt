@@ -3,6 +3,9 @@ package shuman.bsu.famcs.rag.knowledge.configuration
 import io.micrometer.core.instrument.MeterRegistry
 import io.qdrant.client.QdrantClient
 import io.qdrant.client.QdrantGrpcClient
+import io.qdrant.client.grpc.Points.QueryPoints
+import io.qdrant.client.grpc.Points.ScoredPoint
+import kotlinx.coroutines.guava.await
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.context.annotation.Bean
@@ -47,10 +50,12 @@ import shuman.bsu.famcs.rag.knowledge.store.KnowledgeCollections
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantCollections
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantKnowledgeReader
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantKnowledgeWriter
+import shuman.bsu.famcs.rag.platform.configuration.properties.StorageBatchProperties
 import shuman.bsu.famcs.rag.platform.database.Database
 import shuman.bsu.famcs.rag.platform.notification.AdminNotifier
 import shuman.bsu.famcs.rag.platform.runtime.AppDispatchers
 import shuman.bsu.famcs.rag.platform.runtime.ApplicationScope
+import shuman.bsu.famcs.rag.platform.runtime.RequestBatcher
 import tools.jackson.databind.json.JsonMapper
 import java.net.http.HttpClient
 import java.nio.file.Files
@@ -175,7 +180,20 @@ class KnowledgeConfiguration {
     fun knowledgeReader(
         client: QdrantClient,
         properties: KnowledgeProperties,
-    ): KnowledgeBaseReader = QdrantKnowledgeReader(client, properties.qdrant, properties.search)
+        batching: StorageBatchProperties,
+        scope: ApplicationScope,
+        meters: MeterRegistry,
+    ): QdrantKnowledgeReader {
+        val qdrant = properties.qdrant
+        val batcher = if (batching.enabled) {
+            RequestBatcher<QueryPoints, List<ScoredPoint>>(scope, batching, meters.summary("bot.storage.batch.size", "backend", "qdrant")) { queries ->
+                client.queryBatchAsync(qdrant.collectionAlias, queries, null, qdrant.requestTimeout).await().map { it.resultList }
+            }
+        } else {
+            null
+        }
+        return QdrantKnowledgeReader(client, qdrant, properties.search, batcher)
+    }
 
     /** Запись в коллекцию: замена и удаление документов. */
     @Bean

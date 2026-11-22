@@ -1,0 +1,6 @@
+# Настоящий HTTP-клиент бота, локальная имитация сервиса Alibaba.
+services:
+  bot:
+    environment:
+      BOT_KNOWLEDGE_RERANKER_PROVIDER: QWEN
+      BOT_KNOWLEDGE_RERANKER_REMOTE_URL: http://llm-stub:8089/api/v1/services/rerank/text-rerank/text-rerank

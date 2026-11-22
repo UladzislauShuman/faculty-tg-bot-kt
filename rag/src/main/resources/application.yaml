@@ -42,6 +42,11 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  mvc:
+    async:
+      # HTTP-вход ждёт очередь до 60 с и обработку до 90 с. Оставляем запас на регистрацию и сериализацию.
+      request-timeout: 180s
+
   lifecycle:
     # Сколько Spring ждёт каждую фазу остановки. Приём сообщений Telegram дожидается принятых вопросов (до bot.runtime.shutdown-grace-period).
     timeout-per-shutdown-phase: 120s
@@ -122,6 +127,16 @@ bot:
   database:
     # Сколько запросов к базе выполняется одновременно. Не больше maximum-pool-size.
     max-parallel-queries: 8
+
+  storage-batch:
+    # Пакеты гибридного поиска в Qdrant и вставок в журнал ответов PostgreSQL.
+    enabled: false
+    # Верхняя граница числа операций в пакете.
+    max-size: 16
+    # Окно сбора с первой операции, в миллисекундах.
+    max-wait-ms: 25
+    # Сколько отправленных пакетов может выполняться параллельно в каждом хранилище.
+    max-in-flight: 8
 
   privacy:
     # Секрет для хеша Telegram ID в журнале ответов (HMAC). Не короче 16 символов. Только из окружения.

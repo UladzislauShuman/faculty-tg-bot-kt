@@ -65,6 +65,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+    // Мост, через который Spring MVC выполняет suspend-контроллер.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-slf4j")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava")
     implementation("io.github.oshai:kotlin-logging-jvm:$kotlinLoggingVersion")

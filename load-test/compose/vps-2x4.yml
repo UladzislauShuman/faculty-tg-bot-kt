@@ -1,0 +1,14 @@
+# Суммарный бюджет трёх контейнеров — 2 vCPU и 4 ГиБ. Заглушка имитирует внешний сервер.
+services:
+  bot:
+    cpus: 1.5
+    mem_limit: 3g
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx768m -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8"
+      BOT_RUNTIME_CPUTHREADS: "2"
+  postgres:
+    cpus: 0.25
+    mem_limit: 512m
+  qdrant:
+    cpus: 0.25
+    mem_limit: 512m

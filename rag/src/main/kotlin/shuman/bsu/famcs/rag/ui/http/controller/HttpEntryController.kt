@@ -58,21 +58,18 @@ class HttpEntryController(
      * @return статус, текст ответа, источники и номер записи журнала для оценки.
      */
     @PostMapping("/ask")
-    fun ask(
+    suspend fun ask(
         @RequestHeader("X-Api-Key") apiKey: String?,
         @Valid @RequestBody request: AskRequest,
         @RequestParam(defaultValue = "false") trace: Boolean,
     ): AskResponse {
         authorize(apiKey)
         val userId = TelegramId(request.userId)
-        // Блокирующий вызов допустим: это служебный вход, а не путь реальных пользователей.
-        val reply = runBlocking {
-            if (properties.autoConsent) {
-                users.visit(userId, clock.instant())
-                users.grantConsent(userId, consent.version, clock.instant())
-            }
-            core.ask(RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant()))
+        if (properties.autoConsent) {
+            users.visit(userId, clock.instant())
+            users.grantConsent(userId, consent.version, clock.instant())
         }
+        val reply = core.ask(RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant()))
         return reply.toResponse(withTrace = trace)
     }
 
