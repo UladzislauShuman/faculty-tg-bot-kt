@@ -2,8 +2,10 @@ package shuman.bsu.famcs.rag.ui.http.controller
 
 import jakarta.validation.Valid
 import kotlinx.coroutines.runBlocking
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import shuman.bsu.famcs.rag.api.FeedbackService
+import shuman.bsu.famcs.rag.api.QuestionInbox
 import shuman.bsu.famcs.rag.api.RagService
 import shuman.bsu.famcs.rag.api.UserService
 import shuman.bsu.famcs.rag.api.model.AnswerSource
@@ -45,6 +48,8 @@ class HttpEntryController(
     private val consent: ConsentProperties,
     private val properties: HttpEntryProperties,
     private val clock: Clock,
+    private val inbox: QuestionInbox,
+    private val mockDelivery: ObjectProvider<MockAnswerDelivery>,
 ) {
     /** Номера обновлений для HTTP-вызовов: от текущего времени, чтобы не пересекаться с номерами Telegram и предыдущих запусков. */
     private val updateIds = AtomicLong(clock.millis())
@@ -64,13 +69,32 @@ class HttpEntryController(
         @RequestParam(defaultValue = "false") trace: Boolean,
     ): AskResponse {
         authorize(apiKey)
+        return core.ask(toRequest(request)).toResponse(withTrace = trace)
+    }
+
+    /** Нагрузочный вход использует очередь Telegram с отдельным тестовым получателем ответов. */
+    @PostMapping("/load/jobs")
+    suspend fun submitJob(
+        @RequestHeader("X-Api-Key") apiKey: String?,
+        @Valid @RequestBody request: AskRequest,
+    ): ResponseEntity<String> {
+        if (mockDelivery.ifAvailable == null) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        authorize(apiKey)
+        val rejection = inbox.submit(toRequest(request))
+        return if (rejection == null) {
+            ResponseEntity.accepted().body("ACCEPTED")
+        } else {
+            ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(rejection.status.name)
+        }
+    }
+
+    private suspend fun toRequest(request: AskRequest): RagRequest {
         val userId = TelegramId(request.userId)
         if (properties.autoConsent) {
             users.visit(userId, clock.instant())
             users.grantConsent(userId, consent.version, clock.instant())
         }
-        val reply = core.ask(RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant()))
-        return reply.toResponse(withTrace = trace)
+        return RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant())
     }
 
     /**

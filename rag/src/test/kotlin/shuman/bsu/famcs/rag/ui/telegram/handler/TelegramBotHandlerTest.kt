@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import shuman.bsu.famcs.rag.api.AdminService
 import shuman.bsu.famcs.rag.api.FeedbackService
-import shuman.bsu.famcs.rag.api.RagService
+import shuman.bsu.famcs.rag.api.QuestionInbox
 import shuman.bsu.famcs.rag.api.model.AnswerStatus
 import shuman.bsu.famcs.rag.api.model.RagReply
 import shuman.bsu.famcs.rag.api.model.RejectionReason
@@ -30,6 +30,7 @@ import shuman.bsu.famcs.rag.testsupport.ScriptedLlmClient
 import shuman.bsu.famcs.rag.testsupport.TestRag
 import shuman.bsu.famcs.rag.ui.telegram.configuration.properties.TelegramProperties
 import shuman.bsu.famcs.rag.ui.telegram.exception.UserBlockedBotException
+import shuman.bsu.famcs.rag.ui.telegram.gateway.TelegramAnswerDelivery
 import shuman.bsu.famcs.rag.ui.telegram.gateway.TelegramGateway
 import shuman.bsu.famcs.rag.ui.telegram.model.Button
 import shuman.bsu.famcs.rag.ui.telegram.model.IncomingCallback
@@ -137,7 +138,7 @@ class TelegramBotHandlerTest {
 
     private fun fixture(
         scope: TestScope,
-        core: RagService = RagService { RagReply(AnswerStatus.ANSWERED, "Ответ.", answerId = AnswerId(7)) },
+        inbox: QuestionInbox = QuestionInbox { null },
         feedback: FakeFeedback = FakeFeedback(),
     ): Fixture {
         val gateway = FakeGateway()
@@ -157,7 +158,7 @@ class TelegramBotHandlerTest {
             "результат $command"
         }
         val handler = TelegramHandlerFactory.create(
-            core,
+            inbox,
             users,
             contexts,
             feedback,
@@ -181,6 +182,55 @@ class TelegramBotHandlerTest {
         data: String,
         from: TelegramId = user,
     ) = IncomingCallback(UpdateId(++updateCounter), "cb-$updateCounter", from, ChatId(from.value), messageId = 55, data = data)
+
+    @Test
+    fun `приём сохраняет вопрос и возвращается до отправки а на второй сообщает о занятости`() = runTest {
+        val received = mutableListOf<String>()
+        val f = fixture(
+            this,
+            inbox = QuestionInbox {
+                received += requireNotNull(it.text)
+                if (received.size == 1) null else RagReply(AnswerStatus.RATE_LIMITED, TestRag.messages.busy)
+            },
+        )
+        f.handler.onMessage(message("Первый"))
+        assertTrue(f.gateway.sent.isEmpty())
+        f.handler.onMessage(message("Второй"))
+        assertEquals(listOf("Первый", "Второй"), received)
+        assertEquals(
+            TestRag.messages.busy,
+            f.gateway.sent
+                .single()
+                .text,
+        )
+    }
+
+    @Test
+    fun `отправитель продолжает с сохранённой части и добавляет кнопки к последней`() = runTest {
+        val f = fixture(this)
+        val delivery = TelegramAnswerDelivery(f.gateway, f.users, properties)
+        val text = "а".repeat(properties.messageMaxChars) + "б"
+        assertEquals(false, delivery.sendPart(chat, text, 7, 0))
+        assertTrue(
+            f.gateway.sent
+                .single()
+                .buttons
+                .isEmpty(),
+        )
+        assertTrue(delivery.sendPart(chat, text, 7, 1))
+        assertEquals(
+            "б",
+            f.gateway.sent
+                .last()
+                .text,
+        )
+        assertEquals(
+            5,
+            f.gateway.sent
+                .last()
+                .buttons.size,
+        )
+    }
 
     // --- Согласие и старт ---
 
@@ -250,7 +300,7 @@ class TelegramBotHandlerTest {
 
     @Test
     fun `вопрос без согласия получает запрос согласия вместо текста ядра`() = runTest {
-        val core = RagService {
+        val core = QuestionInbox {
             RagReply(AnswerStatus.REJECTED, "Нужно согласие.", rejection = RejectionReason.CONSENT_REQUIRED)
         }
         val f = fixture(this, core)
@@ -277,7 +327,7 @@ class TelegramBotHandlerTest {
     fun `ответ ядра отправляется с пятью кнопками оценки`() = runTest {
         val f = fixture(this)
 
-        f.handler.onMessage(message("Когда практика?"))
+        TelegramAnswerDelivery(f.gateway, f.users, properties).sendPart(chat, "Ответ.", 7, 0)
 
         val sent = f.gateway.sent.single()
         assertEquals("Ответ.", sent.text)
@@ -288,10 +338,10 @@ class TelegramBotHandlerTest {
     @Test
     fun `длинный ответ режется на части, кнопки оценки только у последней`() = runTest {
         val longText = (1..12).joinToString(" ") { "слово$it" } + ". " + (13..24).joinToString(" ") { "слово$it" }
-        val core = RagService { RagReply(AnswerStatus.ANSWERED, longText, answerId = AnswerId(7)) }
-        val f = fixture(this, core)
-
-        f.handler.onMessage(message("вопрос"))
+        val f = fixture(this)
+        val delivery = TelegramAnswerDelivery(f.gateway, f.users, properties)
+        var part = 0
+        while (!delivery.sendPart(chat, longText, 7, part)) part++
 
         assertTrue(f.gateway.sent.size >= 2)
         assertTrue(f.gateway.sent.all { it.text.length <= 60 })
@@ -311,7 +361,7 @@ class TelegramBotHandlerTest {
 
     @Test
     fun `молчаливый отказ ничего не отправляет`() = runTest {
-        val f = fixture(this, RagService { RagReply.silent(RejectionReason.DUPLICATE) })
+        val f = fixture(this, QuestionInbox { RagReply.silent(RejectionReason.DUPLICATE) })
 
         f.handler.onMessage(message("вопрос"))
 
@@ -320,7 +370,7 @@ class TelegramBotHandlerTest {
 
     @Test
     fun `ответ без номера для оценки отправляется без кнопок`() = runTest {
-        val f = fixture(this, RagService { RagReply(AnswerStatus.OVERLOADED, "Перегрузка.") })
+        val f = fixture(this, QuestionInbox { RagReply(AnswerStatus.OVERLOADED, "Перегрузка.") })
 
         f.handler.onMessage(message("вопрос"))
 
@@ -335,12 +385,9 @@ class TelegramBotHandlerTest {
     @Test
     fun `пока ядро думает, показывается печатает, после ответа индикатор останавливается`() = runTest {
         val release = CompletableDeferred<Unit>()
-        val core = RagService {
-            release.await()
-            RagReply(AnswerStatus.ANSWERED, "Ответ.")
-        }
-        val f = fixture(this, core)
-        val job = async { f.handler.onMessage(message("вопрос")) }
+        val f = fixture(this)
+        val delivery = TelegramAnswerDelivery(f.gateway, f.users, properties)
+        val job = async { delivery.duringProcessing(chat) { release.await() } }
         runCurrent()
         advanceTimeBy(10_000)
         val whileWaiting = f.gateway.typing
@@ -355,7 +402,7 @@ class TelegramBotHandlerTest {
 
     @Test
     fun `мгновенный отказ укладывается в паузу и не вызывает печатает`() = runTest {
-        val f = fixture(this, RagService { RagReply(AnswerStatus.RATE_LIMITED, "Лимит.") })
+        val f = fixture(this, QuestionInbox { RagReply(AnswerStatus.RATE_LIMITED, "Лимит.") })
 
         f.handler.onMessage(message("вопрос"))
         advanceTimeBy(5_000)
@@ -367,8 +414,8 @@ class TelegramBotHandlerTest {
     fun `заблокировавший бота пользователь помечается неактивным без падения`() = runTest {
         val f = fixture(this)
         f.gateway.blocked = true
-
-        f.handler.onMessage(message("вопрос"))
+        val delivery = TelegramAnswerDelivery(f.gateway, f.users, properties)
+        kotlin.test.assertFailsWith<shuman.bsu.famcs.rag.api.DeliveryBlocked> { delivery.sendPart(chat, "Ответ.", 7, 0) }
 
         assertEquals(listOf(user), f.users.blocked)
     }

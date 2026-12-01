@@ -71,7 +71,7 @@ class ContextManager(
      *
      * @param context контекст, с которым был задан вопрос.
      */
-    private suspend fun scheduleCompaction(context: DialogContext) {
+    suspend fun scheduleCompaction(context: DialogContext) {
         val sessionKey = context.sessionId.value
         val session = conversations.recentMessages(context.sessionId, properties.memory.maxMessagesRead)
         val overflow = window.select(session).overflow

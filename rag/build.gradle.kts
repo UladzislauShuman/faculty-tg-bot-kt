@@ -71,10 +71,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava")
     implementation("io.github.oshai:kotlin-logging-jvm:$kotlinLoggingVersion")
 
-    // --- LangChain4j: только клиенты моделей и ONNX-модели. Порядок шагов пишем сами (явный оркестратор) ---
+    // --- LangChain4j: общий контракт ONNX-моделей ---
     implementation("dev.langchain4j:langchain4j")
-    implementation("dev.langchain4j:langchain4j-ollama")
-    implementation("dev.langchain4j:langchain4j-open-ai")
 
     // --- Модели на CPU: свой тонкий слой над ONNX Runtime и токенизатором HuggingFace (см. knowledge/embedding) ---
     implementation("com.microsoft.onnxruntime:onnxruntime:$onnxRuntimeVersion")

@@ -3,7 +3,7 @@ package shuman.bsu.famcs.rag.ui.telegram.handler
 import shuman.bsu.famcs.rag.api.AdminService
 import shuman.bsu.famcs.rag.api.ConversationService
 import shuman.bsu.famcs.rag.api.FeedbackService
-import shuman.bsu.famcs.rag.api.RagService
+import shuman.bsu.famcs.rag.api.QuestionInbox
 import shuman.bsu.famcs.rag.api.UserService
 import shuman.bsu.famcs.rag.platform.configuration.properties.ConsentProperties
 import shuman.bsu.famcs.rag.ui.telegram.configuration.properties.TelegramProperties
@@ -19,7 +19,6 @@ import shuman.bsu.famcs.rag.ui.telegram.handler.command.implementation.StartComm
 import shuman.bsu.famcs.rag.ui.telegram.handler.command.implementation.UnknownCommandHandler
 import shuman.bsu.famcs.rag.ui.telegram.handler.reply.ConsentPrompt
 import shuman.bsu.famcs.rag.ui.telegram.handler.reply.ReplySender
-import shuman.bsu.famcs.rag.ui.telegram.handler.reply.TypingIndicator
 import java.time.Clock
 
 /**
@@ -30,7 +29,7 @@ object TelegramHandlerFactory {
     /**
      * Собирает маршрутизатор со всеми обработчиками.
      *
-     * @param core вход в систему.
+     * @param inbox очередь вопросов.
      * @param users сервис пользователей.
      * @param conversations управление диалогом.
      * @param feedback сервис оценок.
@@ -41,7 +40,7 @@ object TelegramHandlerFactory {
      * @param clock часы.
      */
     fun create(
-        core: RagService,
+        inbox: QuestionInbox,
         users: UserService,
         conversations: ConversationService,
         feedback: FeedbackService,
@@ -62,7 +61,7 @@ object TelegramHandlerFactory {
                 AdminCommandHandler(admin, sender, properties),
             ),
             unknownCommand = UnknownCommandHandler(sender, properties),
-            question = QuestionHandler(core, sender, TypingIndicator(gateway, properties), consentPrompt, properties),
+            question = QuestionHandler(inbox, sender, consentPrompt, properties),
             callbacks = listOf(
                 ConsentCallbackHandler(users, consent, gateway, sender, properties, clock),
                 ForgetCallbackHandler(users, gateway, sender, properties),

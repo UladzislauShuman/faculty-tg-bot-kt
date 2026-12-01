@@ -40,13 +40,13 @@ class Prechecks(
      * @param request входящее сообщение.
      * @return [Precheck.Accepted] с очищенным текстом вопроса или [Precheck.Rejected] с готовым ответом.
      */
-    suspend fun check(request: RagRequest): Precheck {
+    suspend fun check(request: RagRequest, registerUpdate: Boolean = true): Precheck {
         val now = clock.instant()
         if (Duration.between(request.sentAt, now) > updates.maxAge) {
             log.info { "Сообщение пропущено: старше ${updates.maxAge}" }
             return Precheck.Rejected(RagReply.silent(RejectionReason.STALE))
         }
-        if (!processed.registerIfNew(request.updateId.value, now)) {
+        if (registerUpdate && !processed.registerIfNew(request.updateId.value, now)) {
             log.info { "Сообщение пропущено: повторная доставка обновления ${request.updateId.value}" }
             return Precheck.Rejected(RagReply.silent(RejectionReason.DUPLICATE))
         }

@@ -1,0 +1,7 @@
+services:
+  bot:
+    environment:
+      BOT_JOBS_MOCKDELIVERY: "true"
+      # Высокий лимит для замера приёма и разбора накопившейся очереди.
+      BOT_JOBS_CAPACITY: "1000000"
+      BOT_TELEGRAM_ENABLED: "false"

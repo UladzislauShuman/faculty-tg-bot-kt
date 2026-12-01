@@ -18,6 +18,9 @@ interface TelegramGateway {
         buttons: List<Button> = emptyList(),
     ): Long
 
+    /** Одна попытка для надёжной очереди, которая сама планирует повтор. */
+    suspend fun sendOnce(chatId: ChatId, text: String, buttons: List<Button>): Long = sendText(chatId, text, buttons)
+
     /** Показывает «печатает…». Ошибки не критичны и не пробрасываются. */
     suspend fun showTyping(chatId: ChatId)
 

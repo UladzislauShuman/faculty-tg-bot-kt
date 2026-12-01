@@ -2,23 +2,20 @@ package shuman.bsu.famcs.rag.ui.telegram.configuration
 
 import dev.inmo.tgbotapi.bot.TelegramBot
 import dev.inmo.tgbotapi.extensions.api.telegramBot
-import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import shuman.bsu.famcs.rag.api.AdminService
 import shuman.bsu.famcs.rag.api.ConversationService
 import shuman.bsu.famcs.rag.api.FeedbackService
-import shuman.bsu.famcs.rag.api.RagService
+import shuman.bsu.famcs.rag.api.QuestionInbox
 import shuman.bsu.famcs.rag.api.UserService
 import shuman.bsu.famcs.rag.platform.configuration.properties.ConsentProperties
 import shuman.bsu.famcs.rag.platform.configuration.properties.RetentionProperties
-import shuman.bsu.famcs.rag.platform.configuration.properties.RuntimeProperties
 import shuman.bsu.famcs.rag.platform.notification.AdminNotifier
 import shuman.bsu.famcs.rag.platform.runtime.ApplicationScope
 import shuman.bsu.famcs.rag.platform.text.Templates
 import shuman.bsu.famcs.rag.ui.telegram.configuration.properties.TelegramProperties
-import shuman.bsu.famcs.rag.ui.telegram.dispatcher.UpdateDispatcher
 import shuman.bsu.famcs.rag.ui.telegram.gateway.TelegramGateway
 import shuman.bsu.famcs.rag.ui.telegram.gateway.implementation.KtgbotapiGateway
 import shuman.bsu.famcs.rag.ui.telegram.handler.TelegramBotHandler
@@ -27,7 +24,6 @@ import shuman.bsu.famcs.rag.ui.telegram.logging.KsLogBridge
 import shuman.bsu.famcs.rag.ui.telegram.notification.TelegramAdminNotifier
 import shuman.bsu.famcs.rag.ui.telegram.poller.TelegramPoller
 import java.time.Clock
-import kotlin.time.toKotlinDuration
 
 /**
  * Сборка адаптера Telegram. Включается флагом `bot.telegram.enabled`; без него ядро работает без Telegram (HTTP-вход, тесты).
@@ -63,7 +59,7 @@ class TelegramConfiguration {
      */
     @Bean
     fun telegramBotHandler(
-        core: RagService,
+        inbox: QuestionInbox,
         users: UserService,
         conversations: ConversationService,
         feedback: FeedbackService,
@@ -76,22 +72,18 @@ class TelegramConfiguration {
     ): TelegramBotHandler {
         // Срок хранения в тексте согласия берётся из настроек очистки, чтобы обещание пользователю не разошлось с делом.
         val renderedConsent = consent.copy(text = Templates.fill(consent.text, "retention_days" to retention.messagesDays.toString()))
-        return TelegramHandlerFactory.create(core, users, conversations, feedback, admin, gateway, renderedConsent, properties, clock)
+        return TelegramHandlerFactory.create(
+            inbox,
+            users,
+            conversations,
+            feedback,
+            admin,
+            gateway,
+            renderedConsent,
+            properties,
+            clock,
+        )
     }
-
-    /** Диспетчер обновлений: ограничивает число одновременных обработчиков и дожидается их при остановке. */
-    @Bean
-    fun updateDispatcher(
-        scope: ApplicationScope,
-        properties: TelegramProperties,
-        runtime: RuntimeProperties,
-        meters: MeterRegistry,
-    ) = UpdateDispatcher(
-        scope = scope,
-        maxConcurrent = properties.maxConcurrentUpdates,
-        gracePeriod = runtime.shutdownGracePeriod.toKotlinDuration(),
-        onDropped = { meters.counter("bot.updates.dropped").increment() },
-    )
 
     /** Приём обновлений длинным опросом; запускается и останавливается вместе с приложением. */
     @Bean
@@ -99,13 +91,11 @@ class TelegramConfiguration {
         bot: TelegramBot,
         handler: TelegramBotHandler,
         scope: ApplicationScope,
-        dispatcher: UpdateDispatcher,
         properties: TelegramProperties,
     ) = TelegramPoller(
         bot,
         handler,
         scope,
-        dispatcher,
         pollTimeoutSeconds = properties.pollTimeout.seconds.toInt(),
         errorPause = properties.errorPause,
     )

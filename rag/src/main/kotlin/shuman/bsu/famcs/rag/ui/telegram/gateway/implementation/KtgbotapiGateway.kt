@@ -14,12 +14,14 @@ import dev.inmo.tgbotapi.types.buttons.InlineKeyboardButtons.CallbackDataInlineK
 import dev.inmo.tgbotapi.types.buttons.InlineKeyboardMarkup
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.delay
+import shuman.bsu.famcs.rag.api.DeliveryRetry
 import shuman.bsu.famcs.rag.platform.identifier.ChatId
 import shuman.bsu.famcs.rag.ui.telegram.exception.TelegramSendException
 import shuman.bsu.famcs.rag.ui.telegram.exception.UserBlockedBotException
 import shuman.bsu.famcs.rag.ui.telegram.gateway.TelegramGateway
 import shuman.bsu.famcs.rag.ui.telegram.model.Button
 import shuman.bsu.famcs.rag.ui.telegram.security.TokenRedaction
+import java.time.Duration
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import dev.inmo.tgbotapi.types.ChatId as TgChatId
@@ -45,6 +47,16 @@ class KtgbotapiGateway(
     ): Long = withRetries {
         val message = bot.sendTextMessage(chatId.toTelegram(), text, replyMarkup = buttons.toMarkup())
         message.messageId.long
+    }
+
+    override suspend fun sendOnce(chatId: ChatId, text: String, buttons: List<Button>): Long = try {
+        bot.sendTextMessage(chatId.toTelegram(), text, replyMarkup = buttons.toMarkup()).messageId.long
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: TooMuchRequestsException) {
+        throw DeliveryRetry(Duration.ofSeconds(e.retryAfter.seconds.toLong()))
+    } catch (e: Exception) {
+        throw translate(e)
     }
 
     override suspend fun showTyping(chatId: ChatId) {

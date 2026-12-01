@@ -1,0 +1,7 @@
+services:
+  bot:
+    environment:
+      # Потолок одновременных HTTP-вызовов Qwen для эксперимента с заглушкой.
+      BOT_LLM_PROVIDERS_QWEN_MAXCONCURRENTCALLS: "1000000"
+      # До 6000 вопросов за минуту при --rate 100. Иначе первые 100 заданий заняли бы все места обработки.
+      BOT_JOBS_PROCESSORS: "6000"

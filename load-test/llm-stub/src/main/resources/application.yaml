@@ -23,7 +23,7 @@ management:
   endpoints:
     web:
       exposure:
-        # /actuator/prometheus: счётчики stub.calls (модель, роль, исход) и stub.tokens — по ним видно RPM и TPM, которые даёт бот.
+        # /actuator/prometheus: поступления stub.chat.received, исходы stub.calls и токены stub.tokens по модели.
         include: health,prometheus
 
 stub:

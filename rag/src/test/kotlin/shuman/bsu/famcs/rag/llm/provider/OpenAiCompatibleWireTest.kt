@@ -2,7 +2,11 @@ package shuman.bsu.famcs.rag.llm.provider
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
-import kotlinx.coroutines.test.runTest
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import shuman.bsu.famcs.rag.llm.configuration.properties.LlmProperties
@@ -17,8 +21,13 @@ import shuman.bsu.famcs.rag.llm.model.TokenUsage
 import shuman.bsu.famcs.rag.llm.provider.implementation.ChatModelProvider
 import tools.jackson.databind.json.JsonMapper
 import java.net.InetSocketAddress
+import java.net.http.HttpClient
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -33,9 +42,12 @@ class OpenAiCompatibleWireTest {
     private val captured = CopyOnWriteArrayList<Captured>()
     private var server: HttpServer? = null
     private val json = JsonMapper()
+    private val executor = Executors.newVirtualThreadPerTaskExecutor()
+    private val client = HttpClient.newHttpClient()
 
-    private fun startServer(respond: (HttpExchange) -> Pair<Int, String>): String {
-        val http = HttpServer.create(InetSocketAddress("localhost", 0), 0)
+    private fun startServer(backlog: Int = 0, respond: (HttpExchange) -> Pair<Int, String>): String {
+        val http = HttpServer.create(InetSocketAddress("localhost", 0), backlog)
+        http.executor = executor
         http.createContext("/") { exchange ->
             val body = exchange.requestBody.readBytes().toString(Charsets.UTF_8)
             captured += Captured(
@@ -57,14 +69,17 @@ class OpenAiCompatibleWireTest {
     @AfterEach
     fun stop() {
         server?.stop(0)
+        executor.shutdownNow()
+        client.close()
     }
 
     private fun provider(
         baseUrl: String,
         requestBody: Map<String, String> = emptyMap(),
+        providerType: LlmProperties.ProviderType = LlmProperties.ProviderType.OPENAI_COMPATIBLE,
     ): ChatModelProvider {
         val properties = LlmProperties.ProviderProperties(
-            type = LlmProperties.ProviderType.OPENAI_COMPATIBLE,
+            type = providerType,
             baseUrl = baseUrl,
             apiKey = "test-api-key",
             defaultModel = "gpt://folder/yandexgpt-lite/latest",
@@ -72,9 +87,9 @@ class OpenAiCompatibleWireTest {
             maxConcurrentCalls = 1,
             headers = mapOf("x-folder-id" to "folder-42"),
             requestBody = requestBody,
-            ollama = null,
+            ollama = LlmProperties.OllamaProperties(4096, 20, 1.1, 64, 7),
         )
-        return ChatModelProvider("yandex", ChatModelFactory.create("yandex", properties))
+        return ChatModelProvider("yandex", properties, SimpleMeterRegistry(), client::sendAsync)
     }
 
     private val call = ProviderCall(
@@ -97,7 +112,7 @@ class OpenAiCompatibleWireTest {
     """.trimIndent()
 
     @Test
-    fun `запрос идёт на chat completions с ключом, заголовком каталога и параметрами генерации`() = runTest {
+    fun `запрос идёт на chat completions с ключом, заголовком каталога и параметрами генерации`() = runBlocking<Unit> {
         val reply = provider(startServer { 200 to okBody }).chat(call)
 
         assertEquals("Привет!", reply.text)
@@ -125,7 +140,7 @@ class OpenAiCompatibleWireTest {
     }
 
     @Test
-    fun `дополнительные поля тела запроса уходят провайдеру, в том числе вложенные`() = runTest {
+    fun `дополнительные поля тела запроса уходят провайдеру, в том числе вложенные`() = runBlocking<Unit> {
         val extra = mapOf("thinking" to """{"type":"disabled"}""", "enable_thinking" to "false", "seed" to "7", "note" to "текст")
 
         provider(startServer { 200 to okBody }, requestBody = extra).chat(call)
@@ -138,14 +153,66 @@ class OpenAiCompatibleWireTest {
     }
 
     @Test
-    fun `без дополнительных полей тело запроса стандартное`() = runTest {
+    fun `без дополнительных полей тело запроса стандартное`() = runBlocking<Unit> {
         provider(startServer { 200 to okBody }).chat(call)
 
         assertTrue(!json.readTree(captured.single().body).has("thinking"))
     }
 
     @Test
-    fun `коды ответа провайдера переводятся в наши ошибки`() = runTest {
+    fun `LLM получает сто вызовов одной модели за секунду до первого ответа`() = runBlocking<Unit> {
+        val count = 100
+        val arrivals = CountDownLatch(count)
+        val release = CountDownLatch(1)
+        val lastArrival = AtomicLong()
+        val provider = provider(
+            startServer(backlog = count) {
+                if (captured.size > 1) {
+                    lastArrival.accumulateAndGet(System.nanoTime(), ::maxOf)
+                    arrivals.countDown()
+                    release.await(10, TimeUnit.SECONDS)
+                }
+                200 to okBody
+            },
+        )
+        provider.chat(call)
+        val started = System.nanoTime()
+        val calls = List(count) { async(start = CoroutineStart.UNDISPATCHED) { provider.chat(call) } }
+        try {
+            assertTrue(arrivals.await(3, TimeUnit.SECONDS), "Заглушка получила ${count - arrivals.count} из $count")
+            val elapsed = Duration.ofNanos(lastArrival.get() - started)
+            assertTrue(elapsed <= Duration.ofSeconds(1), "Последний из $count вызовов дошёл через ${elapsed.toMillis()} мс")
+            assertTrue(calls.none { it.isCompleted })
+        } finally {
+            release.countDown()
+        }
+        assertEquals(count, calls.awaitAll().count { it.text == "Привет!" })
+    }
+
+    @Test
+    fun `Ollama получает параметры контекста, генерации и выключенное рассуждение`() = runBlocking<Unit> {
+        val url = startServer {
+            200 to """{"model":"ollama-model","message":{"content":"Ответ"},"prompt_eval_count":8,"eval_count":4}"""
+        }.removeSuffix("/v1")
+        val reply = provider(url, providerType = LlmProperties.ProviderType.OLLAMA).chat(call)
+
+        val request = captured.single()
+        assertEquals("/api/chat", request.path)
+        val body = json.readTree(request.body)
+        assertEquals(false, body.get("stream").booleanValue())
+        assertEquals(false, body.get("think").booleanValue())
+        val options = body.get("options")
+        assertEquals(4096, options.get("num_ctx").intValue())
+        assertEquals(20, options.get("top_k").intValue())
+        assertEquals(1.1, options.get("repeat_penalty").doubleValue())
+        assertEquals(64, options.get("repeat_last_n").intValue())
+        assertEquals(7, options.get("seed").intValue())
+        assertEquals(77, options.get("num_predict").intValue())
+        assertEquals(TokenUsage(8, 4), reply.usage)
+    }
+
+    @Test
+    fun `коды ответа провайдера переводятся в наши ошибки`() = runBlocking<Unit> {
         suspend fun errorFor(status: Int): LlmException {
             captured.clear()
             server?.stop(0)

@@ -79,6 +79,7 @@ class LlmProfilesTest {
         val properties = load("qwen")
 
         val provider = properties.providers.getValue("qwen")
+        assertEquals(100, provider.maxConcurrentCalls)
         assertEquals(mapOf("enable_thinking" to "false"), provider.requestBody, "ключ с подчёркиванием сохранён скобками")
         assertEquals("https://dashscope-intl.aliyuncs.com/compatible-mode/v1", provider.baseUrl)
         for (role in listOf(LlmRole.CLASSIFIER, LlmRole.REWRITER, LlmRole.GENERATOR, LlmRole.JUDGE)) {

@@ -14,7 +14,6 @@ import shuman.bsu.famcs.rag.assistant.configuration.properties.LimitProperties
 import shuman.bsu.famcs.rag.assistant.configuration.properties.ReplyProperties
 import shuman.bsu.famcs.rag.assistant.limit.exception.OverloadedException
 import shuman.bsu.famcs.rag.assistant.limit.model.Admission
-import shuman.bsu.famcs.rag.assistant.limit.model.Denial
 import shuman.bsu.famcs.rag.assistant.limit.service.RequestLimiter
 import shuman.bsu.famcs.rag.assistant.limit.service.WorkQueue
 import shuman.bsu.famcs.rag.assistant.pipeline.model.Precheck
@@ -23,6 +22,7 @@ import shuman.bsu.famcs.rag.assistant.pipeline.service.AnswerRecorder
 import shuman.bsu.famcs.rag.assistant.pipeline.service.CostFooter
 import shuman.bsu.famcs.rag.assistant.pipeline.service.Prechecks
 import shuman.bsu.famcs.rag.assistant.pipeline.service.ReplyAssembler
+import shuman.bsu.famcs.rag.assistant.pipeline.service.denied
 import shuman.bsu.famcs.rag.knowledge.rerank.exception.RerankerUnavailableException
 import shuman.bsu.famcs.rag.llm.exception.LlmUnavailableException
 import shuman.bsu.famcs.rag.llm.model.TokenUsage
@@ -104,7 +104,7 @@ class RagServiceImpl(
             is Precheck.Accepted -> check.question
         }
         return when (val admission = limits.withAdmission(request.userId) { process(request.userId, question, started, request.notify) }) {
-            is Admission.Denied -> Finished(denied(admission.denial))
+            is Admission.Denied -> Finished(messages.denied(admission.denial))
             is Admission.Completed -> admission.value
         }
     }
@@ -213,35 +213,6 @@ class RagServiceImpl(
     ): Finished {
         recorder.recordFailure(userId, status, usage.total, elapsed)
         return Finished(RagReply(status, text), usage = usage.total)
-    }
-
-    /**
-     * Переводит отказ лимитов в понятный пользователю ответ со статусом «слишком часто» или «перегрузка».
-     *
-     * @param denial причина отказа: занят предыдущим вопросом, минутный или суточный лимит, бюджет системы.
-     */
-    private fun denied(denial: Denial): RagReply = when (denial) {
-        Denial.Busy -> {
-            RagReply(AnswerStatus.RATE_LIMITED, messages.busy)
-        }
-
-        is Denial.MinuteLimit -> {
-            RagReply(
-                AnswerStatus.RATE_LIMITED,
-                Templates.fill(
-                    messages.rateLimitedMinute,
-                    "seconds" to denial.retryAfter.seconds.toString(),
-                ),
-            )
-        }
-
-        is Denial.DayLimit -> {
-            RagReply(AnswerStatus.RATE_LIMITED, Templates.fill(messages.rateLimitedDay, "limit" to denial.limit.toString()))
-        }
-
-        Denial.SystemBudget -> {
-            RagReply(AnswerStatus.OVERLOADED, messages.budgetExhausted)
-        }
     }
 
     /**

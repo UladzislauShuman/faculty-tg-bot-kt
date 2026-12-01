@@ -58,6 +58,12 @@ class UserRepositoryJdbcImpl(
     override suspend fun erase(userId: TelegramId) {
         val hash = hasher.hash(userId).value
         db.transaction { jdbc ->
+            jdbc
+                .sql(
+                    "SELECT telegram_id FROM app_user WHERE telegram_id = :id FOR UPDATE",
+                ).param("id", userId.value)
+                .query(Long::class.java)
+                .list()
             // Журнал ответов связан с пользователем только хешем, поэтому его нужно обезличить отдельно от каскадного удаления.
             jdbc
                 .sql("UPDATE answer_log SET user_hash = NULL, rewritten_query = NULL WHERE user_hash = :hash")

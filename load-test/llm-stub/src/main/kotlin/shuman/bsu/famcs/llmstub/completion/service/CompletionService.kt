@@ -18,7 +18,7 @@ import kotlin.random.Random
 /**
  * Обработка одного вызова модели: роль → ответ и токены → лимит провайдера → задержка → ответ.
  * Задержка — обычный `Thread.sleep`: заглушка работает на виртуальных потоках, тысячи ждущих вызовов ей не мешают.
- * Каждый вызов считается в метрике `stub.calls` (модель, роль, исход): по ней видно, сколько запросов в минуту дал бот.
+ * Поступление запроса считается в `stub.chat.received` до задержки, исход — отдельно в `stub.calls`.
  */
 @Service
 class CompletionService(
@@ -35,6 +35,7 @@ class CompletionService(
      * @return ответ модели или отказ по лимиту.
      */
     fun complete(request: ChatCompletionRequest): CompletionOutcome {
+        meters.counter("stub.chat.received", "model", request.model).increment()
         val role = roles.detect(request.messages)
         val text = composer.compose(role, request.messages)
         val promptTokens = composer.tokens(request.messages.joinToString("") { it.content.orEmpty() })

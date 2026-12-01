@@ -1,5 +1,6 @@
 package shuman.bsu.famcs.rag.assistant.feedback.repository.jdbc
 
+import org.springframework.jdbc.core.simple.JdbcClient
 import shuman.bsu.famcs.rag.assistant.feedback.model.AnswerLogEntry
 import shuman.bsu.famcs.rag.assistant.feedback.repository.AnswerLogRepository
 import shuman.bsu.famcs.rag.platform.database.Database
@@ -14,7 +15,9 @@ import java.sql.Timestamp
 class AnswerLogRepositoryJdbcImpl(
     private val db: Database,
 ) : AnswerLogRepository {
-    override suspend fun append(entry: AnswerLogEntry): AnswerId = db.query { jdbc ->
+    override suspend fun append(entry: AnswerLogEntry): AnswerId = db.query { jdbc -> append(jdbc, entry) }
+
+    internal fun append(jdbc: JdbcClient, entry: AnswerLogEntry): AnswerId {
         val id = jdbc
             .sql(
                 """
@@ -26,7 +29,7 @@ class AnswerLogRepositoryJdbcImpl(
             ).params(parameters(entry))
             .query(Long::class.java)
             .single()
-        AnswerId(id)
+        return AnswerId(id)
     }
 
     /** Записывает пакет одним SQL-запросом и возвращает идентификаторы в порядке входных записей. */
