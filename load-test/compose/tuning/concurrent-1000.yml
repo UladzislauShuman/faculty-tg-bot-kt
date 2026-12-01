@@ -1,0 +1,5 @@
+# Экстремальный тест. Семафор допускает до 1000 вопросов одновременно.
+services:
+  bot:
+    environment:
+      BOT_LIMITS_QUEUE_MAXCONCURRENT: "1000"

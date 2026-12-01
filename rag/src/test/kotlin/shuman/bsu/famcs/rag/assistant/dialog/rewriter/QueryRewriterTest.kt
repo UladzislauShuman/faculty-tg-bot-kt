@@ -83,6 +83,29 @@ class QueryRewriterTest {
     }
 
     @Test
+    fun `ответ в формате JSON — берётся поле query, обоснование в запрос не попадает`() = runTest {
+        val reply = "{\"reason\": \"«он» — декан Орлович\", \"topic_switch\": false, \"query\": \"В каком кабинете декан Орлович?\"}"
+
+        val result = rewriter(ScriptedLlmClient.replying(reply)).rewrite("а где он сидит?", withHistory)
+
+        assertEquals("В каком кабинете декан Орлович?", result)
+    }
+
+    @Test
+    fun `JSON без запроса — сбой, ищем по исходному вопросу`() = runTest {
+        val result = rewriter(ScriptedLlmClient.replying("{\"reason\": \"нет\", \"topic_switch\": true}")).rewrite("а балл?", withHistory)
+
+        assertEquals("а балл?", result)
+    }
+
+    @Test
+    fun `промпт профиля v3-rewrite просит JSON с обоснованием`() {
+        val prompt = PromptLibrary("v3-rewrite").render("rewrite-system")
+
+        assertTrue("\"topic_switch\"" in prompt && "\"query\"" in prompt)
+    }
+
+    @Test
     fun `кавычки вокруг ответа модели убираются`() = runTest {
         val result = rewriter(ScriptedLlmClient.replying("«Какой проходной балл?»")).rewrite("а балл?", withHistory)
 

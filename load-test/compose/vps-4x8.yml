@@ -1,0 +1,11 @@
+# Суммарный бюджет трёх контейнеров — 4 vCPU и 8 ГиБ. Заглушка имитирует внешний сервер.
+services:
+  bot:
+    cpus: 3
+    mem_limit: 6g
+  postgres:
+    cpus: 0.5
+    mem_limit: 1g
+  qdrant:
+    cpus: 0.5
+    mem_limit: 1g

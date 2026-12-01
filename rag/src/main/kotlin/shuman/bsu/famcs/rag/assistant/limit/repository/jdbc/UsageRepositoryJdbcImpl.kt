@@ -1,5 +1,6 @@
 package shuman.bsu.famcs.rag.assistant.limit.repository.jdbc
 
+import org.springframework.jdbc.core.simple.JdbcClient
 import shuman.bsu.famcs.rag.assistant.limit.model.SystemUsage
 import shuman.bsu.famcs.rag.assistant.limit.repository.UsageRepository
 import shuman.bsu.famcs.rag.platform.database.Database
@@ -34,26 +35,28 @@ class UsageRepositoryJdbcImpl(
         day: LocalDate,
         tokens: Long,
     ) {
-        db.transaction { jdbc ->
-            jdbc
-                .sql(
-                    """
-                INSERT INTO usage_counter (user_hash, day, messages, tokens) VALUES (:hash, :day, 1, :tokens)
-                ON CONFLICT (user_hash, day) DO UPDATE SET messages = usage_counter.messages + 1, tokens = usage_counter.tokens + :tokens
-                    """.trimIndent(),
-                ).param("hash", hasher.hash(userId).value)
-                .param("day", Date.valueOf(day))
-                .param("tokens", tokens)
-                .update()
-            jdbc
-                .sql(
-                    """
-                INSERT INTO system_usage (day, messages, tokens) VALUES (:day, 1, 0)
-                ON CONFLICT (day) DO UPDATE SET messages = system_usage.messages + 1
-                    """.trimIndent(),
-                ).param("day", Date.valueOf(day))
-                .update()
-        }
+        db.transaction { jdbc -> recordMessage(jdbc, userId, day, tokens) }
+    }
+
+    internal fun recordMessage(jdbc: JdbcClient, userId: TelegramId, day: LocalDate, tokens: Long) {
+        jdbc
+            .sql(
+                """
+            INSERT INTO usage_counter (user_hash, day, messages, tokens) VALUES (:hash, :day, 1, :tokens)
+            ON CONFLICT (user_hash, day) DO UPDATE SET messages = usage_counter.messages + 1, tokens = usage_counter.tokens + :tokens
+                """.trimIndent(),
+            ).param("hash", hasher.hash(userId).value)
+            .param("day", Date.valueOf(day))
+            .param("tokens", tokens)
+            .update()
+        jdbc
+            .sql(
+                """
+            INSERT INTO system_usage (day, messages, tokens) VALUES (:day, 1, 0)
+            ON CONFLICT (day) DO UPDATE SET messages = system_usage.messages + 1
+                """.trimIndent(),
+            ).param("day", Date.valueOf(day))
+            .update()
     }
 
     override suspend fun addSystemTokens(

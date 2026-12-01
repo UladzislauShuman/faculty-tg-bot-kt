@@ -1,0 +1,6 @@
+# Улучшение 1: потоков под модели на CPU 3 → 6 (bot.runtime.cpu-threads). Базовый замер: бот занимает ≈ 4,7 ядра из 12,
+# эмбеддинг и реранкер ждут друг друга в общем диспетчере на 3 потока. Рабочий application.yaml не меняется.
+services:
+  bot:
+    environment:
+      BOT_RUNTIME_CPUTHREADS: "6"

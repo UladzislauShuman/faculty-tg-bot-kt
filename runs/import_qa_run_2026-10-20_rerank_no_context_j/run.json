@@ -1,0 +1,53 @@
+{
+  "id" : "import_qa_run_2026-10-20_rerank_no_context_j",
+  "createdAt" : "2026-10-19T21:00:02Z",
+  "status" : "FINISHED",
+  "settings" : {
+    "label" : "Реранкер без контекста",
+    "note" : "То же без контекста у реранкера (контекст вредил hit@1). Импорт из out/qa_run_2026-10-20_rerank_no_context/e2e_judged.jsonl.",
+    "profile" : "",
+    "models" : {
+      "answer" : "gemma4:31b",
+      "fast" : "неизвестно",
+      "judge" : "qwen2.5:14b (локально), старый двоичный судья"
+    },
+    "parallelism" : 1,
+    "fallback" : false,
+    "judge" : true,
+    "overrides" : { }
+  },
+  "snapshot" : { },
+  "stages" : [ ],
+  "metrics" : {
+    "correct" : 0.5605381165919282,
+    "correct_single" : 0.6162790697674418,
+    "correct_dialog" : 0.5255474452554745,
+    "grade_correct" : 0.4439461883408072,
+    "faithful" : 0.958974358974359,
+    "relevant" : 0.7982062780269058,
+    "no_info" : 0.13452914798206278,
+    "refusal" : 0.0,
+    "failures" : 0.04035874439461883,
+    "fault_retrieval" : 0.2825112107623318,
+    "fault_generation" : 0.06278026905829596,
+    "page_hit" : 0.37668161434977576,
+    "needs_review" : 29.0,
+    "latency_p50" : 3.78,
+    "latency_p95" : 5.942,
+    "tokens_in_per_question" : null,
+    "tokens_out_per_question" : null,
+    "questions" : 223.0
+  },
+  "questions" : 223,
+  "cost" : {
+    "estimatedUsd" : null,
+    "estimateNote" : null,
+    "tokensIn" : 0,
+    "tokensOut" : 0,
+    "actualUsd" : 0.0
+  },
+  "imported" : true,
+  "source" : "out/qa_run_2026-10-20_rerank_no_context/e2e_judged.jsonl",
+  "finishedAt" : null,
+  "startedAt" : null
+}

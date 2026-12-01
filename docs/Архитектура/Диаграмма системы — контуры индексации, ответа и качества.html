@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диаграмма системы бота ФПМИ</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --grid: #e3e6ea;
+    --text: #1f2328;
+    --muted: #59636e;
+    --line: #3d4650;
+    --orange: #ffcc99;
+    --yellow: #fff8c4;
+    --red: #f9caca;
+    --blue: #cde4f7;
+    --green: #d6f5d6;
+    --violet: #e8e0f5;
+    --plain: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 13px/1.38 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  #viewport { position: absolute; inset: 0; cursor: grab; touch-action: none;
+    background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 24px 24px; }
+  #viewport.dragging { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; width: 3000px; height: 1960px; transform-origin: 0 0; }
+  svg#wires { position: absolute; left: 0; top: 0; width: 3000px; height: 1960px; overflow: visible; pointer-events: none; }
+
+  .frame { position: absolute; border: 2px solid #b7a96a; background: rgba(255, 252, 225, 0.55); border-radius: 10px; }
+  .frame > .ftitle { position: absolute; left: 14px; top: -13px; padding: 0 8px; background: var(--bg);
+    font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+  .sub { position: absolute; border: 1.5px dashed #9aa4ae; border-radius: 8px; background: rgba(255,255,255,.45); }
+  .sub > .ftitle { position: absolute; left: 10px; top: -10px; padding: 0 6px; background: #fbfbf6; font-weight: 600; font-size: 12.5px; }
+
+  .node { position: absolute; border: 1.5px solid #333; border-radius: 8px; padding: 8px 10px; background: var(--plain);
+    box-shadow: 0 1px 2px rgba(0,0,0,.08); text-align: center; }
+  .node b.t { display: block; margin-bottom: 3px; font-size: 13.5px; }
+  .node .f { display: block; }
+  .node .f i { color: #333; }
+  .node .s { display: block; margin-top: 4px; font-weight: 700; }
+  .node.db { border-radius: 18px / 12px; padding-top: 20px; }
+  .node.db::before { content: ""; position: absolute; left: -1.5px; right: -1.5px; top: -1.5px; height: 14px;
+    border: 1.5px solid #333; border-radius: 50%; background: inherit; }
+  .node.user { border-radius: 40px; }
+  .node.off { border-style: dashed; border-color: #8a939c; color: #4b5561; }
+
+  .lbl { position: absolute; transform: translate(-50%, -50%); background: var(--bg); padding: 1px 5px; border-radius: 4px;
+    font-size: 11.5px; line-height: 1.25; color: #24292f; white-space: nowrap; text-align: center; border: 1px solid #d5d9de; }
+  .lbl.num { font-weight: 700; }
+
+  #panel { position: fixed; left: 12px; top: 12px; max-width: 560px; background: rgba(255,255,255,.95); border: 1px solid #d0d7de;
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); z-index: 2; }
+  #panel h1 { font-size: 15px; margin: 0 0 4px; }
+  #panel p { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; padding: 0; margin: 0 0 6px; font-size: 12px; }
+  .legend i { display: inline-block; width: 14px; height: 11px; border: 1px solid #333; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .btns button { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid #c7ccd1; background: #fff; border-radius: 6px; cursor: pointer; }
+  .btns button:hover { background: #f0f2f4; }
+  @media (max-width: 640px) { #panel { right: 12px; max-width: none; } }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Бот ФПМИ БГУ — как устроена система</h1>
+  <p>Kotlin-версия, ноябрь 2026. Тащите холст мышью, колесо — масштаб. Цифры — из application.yaml и прогонов 25.10 и 04.11. Блоки с пометкой «по умолчанию выкл» включаются параметрами (так был включён прогон B).</p>
+  <ul class="legend">
+    <li><i style="background:var(--orange)"></i>выбор пути и слияние</li>
+    <li><i style="background:var(--yellow)"></i>реранкер</li>
+    <li><i style="background:var(--red)"></i>проверки и защита</li>
+    <li><i style="background:var(--blue)"></i>языковая модель (Qwen)</li>
+    <li><i style="background:var(--green)"></i>хранилища</li>
+    <li><i style="background:var(--violet)"></i>оценка качества</li>
+  </ul>
+  <div class="btns"><button id="fit">Весь холст</button> <button id="zin">+</button> <button id="zout">−</button> <button id="z1">100%</button></div>
+</div>
+
+<div id="viewport"><div id="world"><svg id="wires"></svg></div></div>
+
+<script>
+// ---------- Холст: рамки контуров и блоки с координатами, расставленными вручную ----------
+const W = 3000, H = 1960;
+const frames = [
+  { x: 40, y: 140,  w: 2900, h: 450,  title: "КОНТУР 1: OFFLINE (Индексация сайта факультета)" },
+  { x: 40, y: 660,  w: 2900, h: 1000, title: "КОНТУР 2: ONLINE (Ответ на вопрос)" },
+  { x: 40, y: 1720, w: 1900, h: 200,  title: "КОНТУР 3: КАЧЕСТВО (Студия прогонов, ADR-011)" },
+];
+const subs = [
+  { x: 1740, y: 190, w: 300,  h: 240, title: "5. Двойная индексация" },
+  { x: 395,  y: 710, w: 320,  h: 665, title: "D. Каскад классификатора (ADR-013) — режим CASCADE, по умолчанию LLM" },
+  { x: 800,  y: 710, w: 1580, h: 520, title: "E. Ветка RAG" },
+  { x: 1690, y: 735, w: 270,  h: 240, title: "E.4 Параллельный поиск" },
+];
+
+// t — заголовок, f — функция, s — стек, c — цвет, k — форма (db — хранилище, user — пользователь, off — выключено по умолчанию)
+const nodes = {
+  // Контур 1
+  DS:      { x: 70,   y: 285, w: 200, h: 95,  c: "plain", t: "Источники данных", f: "Сайт fpmi.bsu.by:<br>обход ссылок + перебор /node/N" },
+  Crawler: { x: 350,  y: 240, w: 250, h: 185, c: "plain", t: "1. Обход сайта", f: "<i>Функция:</i> скачивает страницы, соблюдает robots.txt, 1 запрос/с. Ночью в 03:00 — по изменениям, /admin_reindex full — целиком.", s: "Стек: Kotlin + Jsoup" },
+  Guard:   { x: 690,  y: 250, w: 260, h: 165, c: "red",   t: "2. Проверка обхода", f: "<i>До обработки страниц:</i> сбоев ≤ 20% и страниц ≥ 70% от прошлого раза. Иначе индексация отменяется, база не трогается." },
+  Parser:  { x: 1040, y: 250, w: 250, h: 165, c: "plain", t: "3. Разбор страницы", f: "<i>Функция:</i> HTML → Markdown, тип страницы, год, дата публикации, таблицы построчно, страницы-«сироты»." },
+  Chunker: { x: 1380, y: 245, w: 270, h: 180, c: "plain", t: "4. Нарезка «родитель — фрагмент»", f: "<i>Функция:</i> ищем по коротким фрагментам (300 знаков), модели отдаём весь раздел. К фрагменту — строка «страница / раздел»." },
+  Embed:   { x: 1760, y: 215, w: 260, h: 85,  c: "plain", t: "5а. Векторы по смыслу", s: "Стек: BAAI/bge-m3, ONNX, 1024" },
+  Sparse:  { x: 1760, y: 320, w: 260, h: 85,  c: "plain", t: "5б. Векторы по словам", s: "Стек: BM25 (k = 1,2, b = 0,75)" },
+  Qdrant:  { x: 2130, y: 220, w: 330, h: 210, c: "green", k: "db", t: "Qdrant", f: "13 065 фрагментов, 1 280 страниц.<br><i>Полная:</i> новая коллекция → переключение алиаса без простоя.<br><i>Ночная:</i> изменения пишутся в рабочую коллекцию." },
+  PGIdx:   { x: 2560, y: 260, w: 240, h: 120, c: "green", k: "db", t: "PostgreSQL", f: "журнал индексаций,<br>версии страниц" },
+  Glossary:{ x: 1380, y: 460, w: 270, h: 115, c: "green", k: "db", t: "Словарь сокращений", f: "glossary.yaml, <i>ведётся вручную</i>: ФПМИ, БГУ. Кандидатов предлагает тест GlossaryBuildEvalTest" },
+
+  // Контур 2: основной поток слева
+  User:    { x: 70,  y: 705,  w: 200, h: 70,  c: "plain", k: "user", t: "👤 Пользователь", f: "Telegram / HTTP" },
+  Pre:     { x: 50,  y: 830,  w: 240, h: 150, c: "red",   t: "A. Предпроверки и очередь", f: "<i>Функция:</i> согласие, дубли, длина, лимиты (минута / сутки / бюджет токенов). Очередь: 4 вопроса одновременно." },
+  Ctx:     { x: 50,  y: 1030, w: 240, h: 115, c: "plain", t: "B. Контекст диалога", f: "<i>Функция:</i> 3 последние пары + сводка. Сессия закрывается через 2 ч тишины." },
+  Rewrite: { x: 50,  y: 1195, w: 240, h: 150, c: "blue",  t: "C. Переформулирование", f: "<i>Функция:</i> «а там какой балл?» → самостоятельный вопрос. Только когда есть история.", s: "Стек: Qwen (быстрая)" },
+
+  // Каскад классификатора
+  Rules:   { x: 420, y: 750,  w: 270, h: 140, c: "orange", t: "D.1 Правила по словам", f: "приветствие → SMALLTALK, «расписание» → SCHEDULE, «ФПМИ», «декан», «кафедра»… → RAG.<br><i>Без модели</i>" },
+  Router:  { x: 420, y: 935,  w: 270, h: 90,  c: "plain",  k: "off", t: "D.2 Семантический роутер", f: "сходство с примерами веток.<br><i>Выключен: примеры не проверены</i>" },
+  LLMcls:  { x: 420, y: 1065, w: 270, h: 115, c: "orange", t: "D.3 Классификатор-модель", f: "RAG / GENERAL / SMALLTALK / SCHEDULE", s: "Стек: Qwen (быстрая)" },
+  Probe:   { x: 420, y: 1220, w: 270, h: 125, c: "orange", t: "D.4 Проба поиском", f: "модель сказала GENERAL, а поиск уверенно нашёл раздел (≥ 0,4) → RAG. Вернула 9 из 12 ошибок прогона H." },
+
+  // Ветка RAG, верхний ряд слева направо
+  Time:    { x: 830,  y: 760, w: 215, h: 125, c: "orange", t: "E.1 Время вопроса", f: "«сейчас» / «на год» / «история».<br><i>Правила, без модели</i>" },
+  Cache:   { x: 1125, y: 765, w: 175, h: 125, c: "green",  k: "db", t: "E.2 Кэш поиска", f: "ключ: режим времени, годы, запрос. Хранит итог поиска целиком. 500 записей, 1 ч" },
+  Expand:  { x: 1380, y: 760, w: 230, h: 125, c: "plain",  t: "E.3 Расширение словарём", f: "ФПМИ → «факультет прикладной математики и информатики»" },
+  VecS:    { x: 1710, y: 760, w: 230, h: 115, c: "plain",  t: "По смыслу ×3", f: "запрос; раскрытый словарём; без хроник и перечней (в вопросах «сейчас»)" },
+  KeyS:    { x: 1710, y: 890, w: 230, h: 70,  c: "plain",  t: "По словам", f: "BM25 + слова словаря" },
+  Fusion:  { x: 2040, y: 765, w: 230, h: 150, c: "orange", t: "E.5 Слияние (RRF)", f: "<i>Функция:</i> объединяет списки. Варианты: с весами, двухступенчатое (bot.knowledge.search.fusion).", s: "Стек: Qdrant Query API" },
+
+  // Ветка RAG, нижний ряд справа налево
+  Reranker:{ x: 2080, y: 1015, w: 250, h: 170, c: "yellow", t: "E.6 Переранжирование", f: "<i>Функция:</i> точная оценка пары «вопрос — раздел», ≈ 13 разделов.", s: "Стек: cross-encoder, ONNX на CPU<br>≈ 67% времени ответа" },
+  Rank:    { x: 1760, y: 1030, w: 220, h: 140, c: "orange", t: "E.7 Поправки порядка", f: "тип страницы, год, свежесть, «сироты», хроника в вопросах «сейчас»" },
+  Weak:    { x: 1480, y: 1035, w: 180, h: 135, c: "red",    t: "E.8 Поиск слабый?", f: "лучшая оценка &lt; порога → «не нашёл» без генерации.<br><i>Порог 0 — выкл (по умолчанию)</i>" },
+  Gen:     { x: 1130, y: 1015, w: 260, h: 170, c: "blue",   t: "E.9 Генерация ответа", f: "<i>Функция:</i> ответ строго по 10 найденным разделам, с сегодняшней датой и подсказкой о времени.", s: "Стек: Qwen 3.8 Flash" },
+  NoInfo:  { x: 800,  y: 1030, w: 230, h: 140, c: "red",    t: "E.10 Фраза «не нашёл»", f: "отказ модели → ответ «не нашёл»: без источников, с близкими страницами" },
+
+  // Нижний ряд контура 2
+  Chat:    { x: 420,  y: 1420, w: 300, h: 145, c: "blue",  t: "F. Ветки без поиска", f: "GENERAL — общий ответ без фактов о ФПМИ, SMALLTALK — приветствие, SCHEDULE — ссылка на расписание.", s: "Стек: Qwen" },
+  Fallback:{ x: 790,  y: 1420, w: 280, h: 145, c: "blue",  t: "G. Общий ответ после «не нашёл»", f: "«В документах не нашёл. Общий ответ: …» — свой промпт, без фактов о ФПМИ.<br><i>bot.rag.no-info-fallback, по умолчанию выкл</i>" },
+  Assemble:{ x: 1140, y: 1420, w: 220, h: 145, c: "plain", t: "H. Сборка ответа", f: "источники с датой проверки, оговорка о сроках и суммах, стоимость ответа" },
+  LLMLayer:{ x: 1450, y: 1410, w: 390, h: 180, c: "blue",  t: "Слой моделей (ResilientLlmClient)", f: "роли: переформулирование, классификатор, ответ, общий ответ, сводка диалога (судья — в проверках). Цепочки моделей по ролям, повторы, пауза модели на 6 ч при исчерпании квоты, учёт токенов.", s: "Стек: LangChain4j → Alibaba Qwen<br>(профиль qwen; по умолчанию Ollama)" },
+  PG:      { x: 1920, y: 1420, w: 290, h: 150, c: "green", k: "db", t: "PostgreSQL", f: "пользователи, диалоги, журнал ответов, отзывы, лимиты и расход токенов" },
+
+  // Контур 3
+  QA:      { x: 80,   y: 1765, w: 250, h: 120, c: "violet", k: "db", t: "Набор вопросов", f: "223 вопроса с эталонами: одиночные и диалоги" },
+  Collect: { x: 440,  y: 1765, w: 290, h: 115, c: "violet", t: "Сбор ответов", f: "вопросы боту по HTTP с трассой: промпты, разделы, токены" },
+  Judge:   { x: 860,  y: 1765, w: 270, h: 115, c: "violet", t: "LLM-судья", f: "верность, опора на документы, по теме ли ответ", s: "Стек: Qwen Max" },
+  Metrics: { x: 1260, y: 1765, w: 310, h: 115, c: "violet", t: "Метрики и сравнение", f: "% верных, отказы, hit@k, p95, McNemar между прогонами" },
+};
+
+// Стрелки. from/to — «блок:сторона:доля»; via — изломы: {x} — пройти по горизонтали до x, {y} — по вертикали до y;
+// к цели путь доходит сам: к боковой стороне — сначала по вертикали, к верху или низу — сначала по горизонтали.
+// n — номер шага, l — подпись, lp — где поставить подпись, d — пунктир, both — стрелки с обеих сторон.
+const edges = [
+  // Контур 1
+  { from: "DS:r", to: "Crawler:l" },
+  { from: "Crawler:r", to: "Guard:l", l: "снимок<br>обхода" },
+  { from: "Guard:r", to: "Parser:l", l: "страницы" },
+  { from: "Parser:r", to: "Chunker:l", l: "Markdown<br>+ метаданные" },
+  { from: "Chunker:r:0.3", to: "Embed:l", l: "фрагменты", lp: [1700, 240] },
+  { from: "Chunker:r:0.7", to: "Sparse:l" },
+  { from: "Embed:r", to: "Qdrant:l:0.3" },
+  { from: "Sparse:r", to: "Qdrant:l:0.7", l: "запись", lp: [2085, 362] },
+  { from: "Crawler:t", to: "PGIdx:t", via: [{ y: 168 }], d: true, l: "версии страниц", lp: [2300, 168] },
+
+  // Контур 2: основной поток
+  { from: "User:b", to: "Pre:t", n: "1. Вопрос" },
+  { from: "Pre:b", to: "Ctx:t", n: "2. Принят" },
+  { from: "Ctx:b", to: "Rewrite:t", n: "3. История" },
+  { from: "Rewrite:r", to: "Rules:l", via: [{ x: 340 }], n: "4. Вопрос", lp: [340, 1000] },
+  { from: "Rules:b", to: "Router:t", l: "не уверены" },
+  { from: "Router:b", to: "LLMcls:t", l: "не уверен" },
+  { from: "LLMcls:b", to: "Probe:t", l: "GENERAL" },
+  { from: "Rules:r", to: "Time:l:0.25", via: [{ x: 750 }], n: "5. RAG", lp: [720, 806] },
+  { from: "LLMcls:r", to: "Time:l:0.5", via: [{ x: 765 }] },
+  { from: "Probe:r", to: "Time:l:0.75", via: [{ x: 780 }] },
+  { from: "Rules:l:0.8", to: "Chat:l:0.3", via: [{ x: 375 }], l: "SMALLTALK /<br>SCHEDULE", lp: [375, 1385] },
+  { from: "LLMcls:l:0.7", to: "Chat:l:0.3", via: [{ x: 375 }] },
+  { from: "Probe:b", to: "Chat:t:0.45", l: "нет → GENERAL", lp: [555, 1385] },
+  { from: "Time:r", to: "Cache:l", l: "ключ" },
+  { from: "Cache:r", to: "Expand:l", l: "нет в кэше" },
+  { from: "Expand:r:0.32", to: "VecS:l:0.35", n: "6. Запросы", lp: [1650, 795] },
+  { from: "Expand:r:0.75", to: "KeyS:l" },
+  { from: "VecS:r", to: "Fusion:l:0.3" },
+  { from: "KeyS:r", to: "Fusion:l:0.75" },
+  { from: "Fusion:b", to: "Reranker:t", via: [{ y: 965 }], n: "7. Разделы", lp: [2180, 965] },
+  { from: "Reranker:l", to: "Rank:r:0.5", n: "8. Оценки" },
+  { from: "Rank:l", to: "Weak:r:0.5", n: "9. Лучшие 10" },
+  { from: "Weak:l", to: "Gen:r:0.5", n: "10. Сильный" },
+  { from: "Gen:l", to: "NoInfo:r:0.5", n: "11. Черновик" },
+  { from: "Cache:b", to: "Weak:t", via: [{ y: 990 }], d: true, l: "есть в кэше: готовые разделы", lp: [1390, 990] },
+  { from: "Weak:b", to: "NoInfo:r:0.85", via: [{ y: 1215 }, { x: 1080 }], d: true, l: "слабый (&lt; порога)", lp: [1330, 1215] },
+  { from: "NoInfo:b:0.75", to: "Assemble:t", via: [{ y: 1300 }], n: "12. Ответ", lp: [1110, 1300] },
+  { from: "NoInfo:b:0.3", to: "Fallback:t:0.5", d: true, l: "не нашёл", lp: [895, 1345] },
+  { from: "Fallback:r", to: "Assemble:l" },
+  { from: "Chat:b:0.5", to: "Assemble:b:0.15", via: [{ y: 1595 }], l: "ответ ветки", lp: [800, 1595] },
+  { from: "Assemble:b:0.6", to: "User:l", via: [{ y: 1630 }, { x: 34 }], n: "13. Ответ + источники", lp: [620, 1630] },
+  { from: "Gen:b:0.75", to: "LLMLayer:t:0.15", via: [{ y: 1335 }], d: true, l: "вызовы модели", lp: [1420, 1335] },
+  { from: "LLMLayer:r", to: "PG:l", d: true, l: "расход<br>токенов" },
+
+  // Связи между контурами
+  { from: "Qdrant:b", to: "VecS:t", via: [{ y: 622 }], d: true, l: "поиск по индексу", lp: [2050, 622] },
+  { from: "Glossary:b", to: "Expand:t", via: [{ y: 642 }], d: true, l: "словарь", lp: [1580, 642] },
+
+  // Контур 3
+  { from: "QA:r", to: "Collect:l" },
+  { from: "Collect:r", to: "Judge:l", l: "ответы" },
+  { from: "Judge:r", to: "Metrics:l", l: "оценки" },
+  { from: "Collect:t", to: "Pre:l", via: [{ y: 1690 }, { x: 20 }], d: true, l: "HTTP /api/v1/ask?trace=true", lp: [300, 1690] },
+];
+
+// ---------- Отрисовка ----------
+const world = document.getElementById("world");
+const svg = document.getElementById("wires");
+const colors = { plain: "var(--plain)", orange: "var(--orange)", yellow: "var(--yellow)", red: "var(--red)", blue: "var(--blue)", green: "var(--green)", violet: "var(--violet)" };
+
+function box(cls, r) {
+  const el = document.createElement("div");
+  el.className = cls;
+  Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+  const t = document.createElement("div");
+  t.className = "ftitle";
+  t.textContent = r.title;
+  el.appendChild(t);
+  world.insertBefore(el, svg);
+}
+frames.forEach(f => box("frame", f));
+subs.forEach(s => box("sub", s));
+
+for (const [id, n] of Object.entries(nodes)) {
+  const el = document.createElement("div");
+  el.className = "node" + (n.k ? " " + n.k : "");
+  el.id = "n-" + id;
+  Object.assign(el.style, { left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px", background: colors[n.c] });
+  el.innerHTML = `<b class="t">${n.t}</b>` + (n.f ? `<span class="f">${n.f}</span>` : "") + (n.s ? `<span class="s">${n.s}</span>` : "");
+  world.appendChild(el);
+}
+
+function anchor(spec) {
+  const [id, side, fracStr] = spec.split(":");
+  const n = nodes[id];
+  const f = fracStr === undefined ? 0.5 : parseFloat(fracStr);
+  switch (side) {
+    case "l": return [n.x, n.y + n.h * f];
+    case "r": return [n.x + n.w, n.y + n.h * f];
+    case "t": return [n.x + n.w * f, n.y];
+    case "b": return [n.x + n.w * f, n.y + n.h];
+  }
+}
+
+// Ортогональный путь: изломы из via, затем к цели — к боковой стороне сначала по вертикали, к верху или низу сначала по горизонтали.
+function route(e) {
+  const a = anchor(e.from), b = anchor(e.to);
+  const pts = [a];
+  let p = a;
+  for (const v of e.via || []) {
+    p = v.x !== undefined ? [v.x, p[1]] : [p[0], v.y];
+    pts.push(p);
+  }
+  const side = e.to.split(":")[1];
+  if (p[0] !== b[0] && p[1] !== b[1]) {
+    if (!e.via) {
+      const fs = e.from.split(":")[1];
+      if (fs === "l" || fs === "r") { const mx = (p[0] + b[0]) / 2; pts.push([mx, p[1]], [mx, b[1]]); }
+      else { const my = (p[1] + b[1]) / 2; pts.push([p[0], my], [b[0], my]); }
+    } else if (side === "l" || side === "r") pts.push([p[0], b[1]]);
+    else pts.push([b[0], p[1]]);
+  }
+  pts.push(b);
+  return pts;
+}
+
+const NS = "http://www.w3.org/2000/svg";
+svg.innerHTML = `<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#3d4650"/></marker></defs>`;
+
+for (const e of edges) {
+  const pts = route(e);
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", pts.map((q, i) => (i ? "L" : "M") + q[0] + "," + q[1]).join(" "));
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "var(--line)");
+  p.setAttribute("stroke-width", e.d ? "1.4" : "1.8");
+  if (e.d) p.setAttribute("stroke-dasharray", "6 5");
+  p.setAttribute("stroke-linejoin", "round");
+  p.setAttribute("marker-end", "url(#arr)");
+  if (e.both) p.setAttribute("marker-start", "url(#arr)");
+  svg.appendChild(p);
+
+  const text = e.n || e.l;
+  if (text) {
+    // Подпись — на середине выбранного отрезка (по умолчанию самого длинного).
+    let k = e.la;
+    if (k === undefined) {
+      let best = -1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const len = Math.abs(pts[i + 1][0] - pts[i][0]) + Math.abs(pts[i + 1][1] - pts[i][1]);
+        if (len > best) { best = len; k = i; }
+      }
+    }
+    const [x1, y1] = pts[k], [x2, y2] = pts[k + 1];
+    const [lx, ly] = e.lp || [(x1 + x2) / 2, (y1 + y2) / 2];
+    const lbl = document.createElement("div");
+    lbl.className = "lbl" + (e.n ? " num" : "");
+    lbl.innerHTML = text;
+    lbl.style.left = lx + "px";
+    lbl.style.top = ly + "px";
+    world.appendChild(lbl);
+  }
+}
+
+// ---------- Панорама и масштаб ----------
+const vp = document.getElementById("viewport");
+let scale = 1, tx = 0, ty = 0;
+function apply() { world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+function fit() {
+  const pad = 16, top = 150;
+  scale = Math.min((vp.clientWidth - pad * 2) / W, (vp.clientHeight - top - pad) / (H - 120));
+  tx = (vp.clientWidth - W * scale) / 2;
+  ty = top - 120 * scale;
+  apply();
+}
+function zoomAt(f, cx, cy) {
+  const ns = Math.min(3, Math.max(0.15, scale * f));
+  tx = cx - (cx - tx) * (ns / scale);
+  ty = cy - (cy - ty) * (ns / scale);
+  scale = ns;
+  apply();
+}
+vp.addEventListener("wheel", ev => { ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
+let drag = null;
+vp.addEventListener("pointerdown", ev => { drag = [ev.clientX - tx, ev.clientY - ty]; vp.classList.add("dragging"); vp.setPointerCapture(ev.pointerId); });
+vp.addEventListener("pointermove", ev => { if (drag) { tx = ev.clientX - drag[0]; ty = ev.clientY - drag[1]; apply(); } });
+vp.addEventListener("pointerup", () => { drag = null; vp.classList.remove("dragging"); });
+document.getElementById("fit").onclick = fit;
+document.getElementById("zin").onclick = () => zoomAt(1.25, vp.clientWidth / 2, vp.clientHeight / 2);
+document.getElementById("zout").onclick = () => zoomAt(0.8, vp.clientWidth / 2, vp.clientHeight / 2);
+document.getElementById("z1").onclick = () => { scale = 1; tx = 20; ty = 20; apply(); };
+window.addEventListener("resize", fit);
+fit();
+</script>
+</body>
+</html>

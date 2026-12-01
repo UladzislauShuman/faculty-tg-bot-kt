@@ -1,0 +1,17 @@
+# Наложение на rag/docker-compose.yml. Каталог моделей и .env лежат рядом с базовым файлом.
+services:
+  bot:
+    image: ${BOT_IMAGE:-fpmi-bot:bootstrap}
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,qwen
+      BOT_TELEGRAM_ENABLED: "true"
+      BOT_HTTP_ENABLED: "false"
+      BOT_TELEGRAM_TOKEN: ${BOT_TELEGRAM_TOKEN:?нужен токен Telegram}
+      QWEN_API_KEY: ${QWEN_API_KEY:?нужен ключ Qwen}
+volumes:
+  postgres-data:
+    external: true
+    name: fpmi-prod-postgres
+  qdrant-data:
+    external: true
+    name: fpmi-prod-qdrant

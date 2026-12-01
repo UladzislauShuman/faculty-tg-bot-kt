@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Positive
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.core.io.Resource
 import org.springframework.validation.annotation.Validated
+import shuman.bsu.famcs.rag.knowledge.model.PageType
 import shuman.bsu.famcs.rag.knowledge.rerank.Reranker
 import java.nio.file.Path
 import java.time.Duration
@@ -28,10 +29,21 @@ data class KnowledgeProperties(
     @field:Valid val sparse: Sparse,
     @field:Valid val search: Search,
     @field:Valid val reranker: Reranker,
+    @field:Valid val ranking: Ranking,
     @field:Valid val qdrant: Qdrant,
     @field:Valid val crawler: Crawler,
     @field:Valid val indexing: Indexing,
+    @field:Valid val glossary: Glossary = Glossary(enabled = false, location = "", sparseWeight = 0.0f),
 ) {
+    /** Словарь сокращений для раскрытия в запросе. */
+    data class Glossary(
+        val enabled: Boolean,
+        /** Файл словаря: `classpath:glossary.yaml` или путь на диске. */
+        val location: String,
+        /** Вес слов полной формы в поиске по словам; исходные слова весят 1. 0 — только второй поиск по смыслу. */
+        @field:DecimalMin("0.0") @field:DecimalMax("1.0") val sparseWeight: Float,
+    )
+
     data class Chunking(
         /** Размер дочернего фрагмента для поиска, символы. */
         @field:Positive val childSize: Int,
@@ -41,6 +53,24 @@ data class KnowledgeProperties(
         @field:NotEmpty val childSeparators: List<String>,
         /** Заголовки до какого уровня делят страницу на родительские разделы (3 — `#`, `##`, `###`). */
         @field:Min(1) @field:Max(6) val headerLevels: Int,
+        /**
+         * Предельный размер родительского раздела, символы. Длиннее — делится на окна по абзацам. 0 — без ограничения (как в Python,
+         * где аналогичная настройка `parent_chunk_size` не работает). Реранкер читает около 1500–2000 знаков, и родитель до 1500
+         * на тестовом наборе не ухудшил поиск, но сократил промпт втрое.
+         */
+        @field:Min(0) val parentMaxChars: Int,
+        /**
+         * Приписывать к тексту фрагмента перед расчётом векторов название страницы и заголовок раздела («История 1997. Раздел: Хроника»).
+         * Фрагмент в 300 знаков иначе не знает, из какой он страницы. В ответ идёт чистый текст. Смена значения требует полной переиндексации.
+         */
+        val contextInSearchText: Boolean,
+        /** Превращать таблицы в строки «колонка: значение; колонка: значение», чтобы каждая строка была самостоятельным фрагментом. */
+        val tablesAsRows: Boolean,
+        /**
+         * Страница, весь текст которой не длиннее этого значения, становится одним родителем (в промпт идёт вся страница, а не раздел).
+         * Страницы факультета короткие (3–4 тыс. знаков), и общий вопрос отвечается ими полнее. 0 — отключено.
+         */
+        @field:Min(0) val wholePageMaxChars: Int,
         /** CSS-селекторы блока с основным содержимым страницы по порядку приоритета. */
         @field:NotEmpty val contentSelectors: List<String>,
         /** Теги, которые вырезаются из блока: скрипты, формы, навигация, шапка, подвал. */
@@ -97,6 +127,12 @@ data class KnowledgeProperties(
 
         /** RRF с весами dense и sparse. Нужен Qdrant 1.17 и новее. Эксперимент. */
         WEIGHTED_RRF,
+
+        /**
+         * Два шага: поиски по смыслу сливаются между собой (RRF), затем общий список — с поиском по словам по весам dense и sparse.
+         * Доля слов не зависит от числа поисков по смыслу. Эксперимент.
+         */
+        TWO_STAGE_RRF,
     }
 
     data class Search(
@@ -113,10 +149,18 @@ data class KnowledgeProperties(
         @field:DecimalMin("0.0") val sparseWeight: Float,
         /** Ширина поиска в графе HNSW. Больше — точнее и медленнее. */
         @field:Positive val hnswEf: Int,
+        /** Сколько запросов хранит кэш результатов поиска; 0 — кэш выключен. */
+        @field:Min(0) val cacheEntries: Int = 0,
+        /** Сколько живёт запись кэша поиска. Кэш сбрасывается и после каждой успешной индексации. */
+        val cacheTtl: Duration = Duration.ofHours(1),
     )
 
     data class Reranker(
         val enabled: Boolean,
+        /** Где считается переранжирование: `ONNX` — кросс-энкодер на процессоре сервера, `QWEN` — API Alibaba (`remote`). */
+        val provider: RerankerProvider = RerankerProvider.ONNX,
+        /** Внешний реранкер (провайдер `QWEN`). */
+        @field:Valid val remote: RemoteReranker = RemoteReranker(),
         val modelPath: Path,
         val tokenizerPath: Path,
         @field:Positive val maxTokens: Int,
@@ -125,6 +169,59 @@ data class KnowledgeProperties(
         @field:NotBlank val outputName: String,
         /** Сколько лучших фрагментов остаётся после реранкера и уходит в контекст. */
         @field:Positive val topN: Int,
+    )
+
+    /** Где считается переранжирование. */
+    enum class RerankerProvider {
+        /** Кросс-энкодер DiTy в ONNX на процессоре сервера. */
+        ONNX,
+
+        /** API Alibaba Model Studio (`qwen3-rerank`). Запасного локального нет: недоступен — «сервис недоступен». */
+        QWEN,
+    }
+
+    /** Внешний реранкер через HTTP. */
+    data class RemoteReranker(
+        /** Адрес метода переранжирования (родной формат DashScope). */
+        @field:NotBlank val url: String = "https://dashscope-intl.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank",
+        @field:NotBlank val model: String = "qwen3-rerank",
+        /** Ключ API; берётся из окружения. */
+        val apiKey: String = "",
+        /** Таймаут одного вызова. */
+        val timeout: Duration = Duration.ofSeconds(15),
+        /** Повторов при сетевой ошибке, таймауте, 429 и 5xx. */
+        @field:Min(0) val retries: Int = 1,
+        /** Пауза перед повтором. */
+        val retryBackoff: Duration = Duration.ofSeconds(1),
+        /** Предел длины одного раздела в знаках: у провайдера до 4 000 токенов на документ. */
+        @field:Positive val maxDocumentChars: Int = 8000,
+    )
+
+    data class Ranking(
+        /**
+         * Множители оценки реранкера по типу страницы (`LIST`, `HISTORY`, `NEWS`, `EVENT`…). Не указанный тип — 1. Основные разделы
+         * не должны уступать перечням и хроникам: перечень заголовков новостей даёт совпадение слов, но не ответ.
+         */
+        val typeWeights: Map<PageType, Double> = emptyMap(),
+        /** Во сколько раз повышается оценка страницы, год которой назван в вопросе («кто был деканом в 2010»). 1 — без повышения. */
+        @field:DecimalMin("1.0") val yearBoost: Double,
+        /** Подавать реранкеру название страницы и заголовок раздела вместе с текстом раздела. */
+        val rerankWithContext: Boolean,
+        /**
+         * Множитель для страниц-«сирот»: найдены перебором номеров (`/node/N`), а не по ссылкам. На них не ведёт меню,
+         * часть может быть устаревшей, поэтому они немного уступают связанным страницам. 1 — без понижения.
+         */
+        @field:DecimalMin("0.0") val orphanWeight: Double = 1.0,
+        /** Учитывать ли время вопроса («сейчас», «в 2024», «история»): поправки порядка по режиму и третий поиск. */
+        val temporalEnabled: Boolean = false,
+        /** Множитель хроники года в вопросах «сейчас». */
+        @field:DecimalMin("0.0") val currentHistoryWeight: Double = 1.0,
+        /** За сколько дней вес новости и мероприятия в вопросах «сейчас» падает вдвое; 0 — возраст не учитывается. */
+        @field:Min(0) val recencyHalfLifeDays: Int = 0,
+        /** Ниже какого множителя возраст не опускает новость. */
+        @field:DecimalMin("0.0") @field:DecimalMax("1.0") val recencyFloor: Double = 1.0,
+        /** Типы страниц, без которых идёт третий поиск по смыслу в вопросах «сейчас»; пусто — третьего поиска нет. */
+        val currentExcludedTypes: Set<PageType> = emptySet(),
     )
 
     data class Qdrant(
@@ -170,8 +267,40 @@ data class KnowledgeProperties(
         val excludedPathParts: List<String>,
         /** Читать `robots.txt` и не заходить в запрещённые разделы. */
         val respectRobotsTxt: Boolean,
+        /**
+         * Имя параметра запроса, которым сайт листает списки (у сайта факультета `page`: `/announcement?page=3`). Такие адреса
+         * обходятся ради ссылок на новости, но сами как документы не сохраняются. Пустая строка — параметры запроса отбрасываются.
+         */
+        val paginationParameter: String,
+        /**
+         * Склеивать страницы, доступные по нескольким адресам, по каноническому адресу страницы (`<link rel="canonical">`):
+         * в базу идёт одна копия, а адресом источника становится канонический. Без этого `/enrollee` и `/Admissions-campaign`
+         * (одна и та же страница) попадали в выдачу двумя копиями.
+         */
+        val useCanonicalUrl: Boolean,
         /** Дополнительные доверенные сертификаты (PEM), `classpath:` или `file:`. Нужны, если сайт отдаёт неполную цепочку сертификатов. */
         val extraCertificates: List<Resource>,
+        /** Перебор номеров страниц после обхода по ссылкам: находит страницы, на которые не ведёт ни одна ссылка. */
+        val nodeScan: NodeScan = NodeScan(),
+    )
+
+    /**
+     * Перебор страниц по номеру (`/node/1`, `/node/2`, …). У Drupal каждая страница открывается по номеру, адрес-псевдоним получается
+     * перенаправлением. Так находятся страницы-«сироты»: на сайте факультета правила приёма в магистратуру 2026 года лежат на страницах,
+     * на которые не ссылается ни меню, ни раздел «Магистранту». Номера уже обойдённых страниц берутся из `<link rel="shortlink">`
+     * и повторно не скачиваются.
+     */
+    data class NodeScan(
+        /** Включить перебор. */
+        val enabled: Boolean = false,
+        /** Путь перед номером страницы. */
+        @field:NotBlank val pathPrefix: String = "/node/",
+        /** Первый номер. */
+        @field:Positive val firstId: Int = 1,
+        /** Перебор останавливается после стольких подряд несуществующих номеров (404, 403 у неопубликованных). */
+        @field:Positive val maxConsecutiveMissing: Int = 100,
+        /** Предохранитель: номер, дальше которого перебор не идёт. */
+        @field:Positive val maxId: Int = 20000,
     )
 
     data class Indexing(
@@ -185,5 +314,10 @@ data class KnowledgeProperties(
         @field:DecimalMin("0.0") @field:DecimalMax("1.0") val maxFailedShare: Double,
         /** Если страниц найдено меньше этой доли от прошлого раза, обновление не применяется (сайт мог упасть). */
         @field:DecimalMin("0.0") @field:DecimalMax("1.0") val minPagesShareOfPrevious: Double,
+        /**
+         * Версия схемы индекса: входит в хеш страницы. Изменили то, что не видно в тексте страницы (модель эмбеддингов, контекст
+         * фрагмента, набор полей), — поменяйте строку, и все страницы пересчитаются при ближайшей индексации.
+         */
+        val schemaVersion: String,
     )
 }

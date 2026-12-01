@@ -165,6 +165,17 @@ class CountersAndFeedbackIntegrationTest {
     }
 
     @Test
+    fun `пакет журнала возвращает каждому пользователю идентификатор его записи`() = runBlocking<Unit> {
+        val first = newUser()
+        val second = newUser()
+        val (firstId, secondId) = answerLog.appendBatch(listOf(entry(first), entry(second).copy(query = null, provider = null)))
+
+        assertTrue(feedback.rate(firstId, first, rating = 5))
+        assertTrue(feedback.rate(secondId, second, rating = 4))
+        assertFalse(feedback.rate(firstId, second, rating = 1))
+    }
+
+    @Test
     fun `оценка сохраняется, повторная перезаписывает прежнюю`() = runBlocking<Unit> {
         val user = newUser()
         val id = answerLog.append(entry(user))

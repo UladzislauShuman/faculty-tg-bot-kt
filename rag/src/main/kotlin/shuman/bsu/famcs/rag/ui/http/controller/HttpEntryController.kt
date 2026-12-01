@@ -2,15 +2,19 @@ package shuman.bsu.famcs.rag.ui.http.controller
 
 import jakarta.validation.Valid
 import kotlinx.coroutines.runBlocking
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 import shuman.bsu.famcs.rag.api.FeedbackService
+import shuman.bsu.famcs.rag.api.QuestionInbox
 import shuman.bsu.famcs.rag.api.RagService
 import shuman.bsu.famcs.rag.api.UserService
 import shuman.bsu.famcs.rag.api.model.AnswerSource
@@ -25,6 +29,7 @@ import shuman.bsu.famcs.rag.ui.http.configuration.properties.HttpEntryProperties
 import shuman.bsu.famcs.rag.ui.http.dto.AskRequest
 import shuman.bsu.famcs.rag.ui.http.dto.AskResponse
 import shuman.bsu.famcs.rag.ui.http.dto.FeedbackRequest
+import shuman.bsu.famcs.rag.ui.http.dto.TraceDto
 import java.security.MessageDigest
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicLong
@@ -43,6 +48,8 @@ class HttpEntryController(
     private val consent: ConsentProperties,
     private val properties: HttpEntryProperties,
     private val clock: Clock,
+    private val inbox: QuestionInbox,
+    private val mockDelivery: ObjectProvider<MockAnswerDelivery>,
 ) {
     /** Номера обновлений для HTTP-вызовов: от текущего времени, чтобы не пересекаться с номерами Telegram и предыдущих запусков. */
     private val updateIds = AtomicLong(clock.millis())
@@ -52,24 +59,42 @@ class HttpEntryController(
      *
      * @param apiKey ключ из заголовка `X-Api-Key`.
      * @param request идентификатор тестового пользователя и текст вопроса.
+     * @param trace `true` — добавить в ответ трассу: ветку, запрос после переформулирования, найденные разделы, модель, токены.
      * @return статус, текст ответа, источники и номер записи журнала для оценки.
      */
     @PostMapping("/ask")
-    fun ask(
+    suspend fun ask(
         @RequestHeader("X-Api-Key") apiKey: String?,
         @Valid @RequestBody request: AskRequest,
+        @RequestParam(defaultValue = "false") trace: Boolean,
     ): AskResponse {
         authorize(apiKey)
-        val userId = TelegramId(request.userId)
-        // Блокирующий вызов допустим: это служебный вход, а не путь реальных пользователей.
-        val reply = runBlocking {
-            if (properties.autoConsent) {
-                users.visit(userId, clock.instant())
-                users.grantConsent(userId, consent.version, clock.instant())
-            }
-            core.ask(RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant()))
+        return core.ask(toRequest(request)).toResponse(withTrace = trace)
+    }
+
+    /** Нагрузочный вход использует очередь Telegram с отдельным тестовым получателем ответов. */
+    @PostMapping("/load/jobs")
+    suspend fun submitJob(
+        @RequestHeader("X-Api-Key") apiKey: String?,
+        @Valid @RequestBody request: AskRequest,
+    ): ResponseEntity<String> {
+        if (mockDelivery.ifAvailable == null) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        authorize(apiKey)
+        val rejection = inbox.submit(toRequest(request))
+        return if (rejection == null) {
+            ResponseEntity.accepted().body("ACCEPTED")
+        } else {
+            ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(rejection.status.name)
         }
-        return reply.toResponse()
+    }
+
+    private suspend fun toRequest(request: AskRequest): RagRequest {
+        val userId = TelegramId(request.userId)
+        if (properties.autoConsent) {
+            users.visit(userId, clock.instant())
+            users.grantConsent(userId, consent.version, clock.instant())
+        }
+        return RagRequest(userId, ChatId(request.userId), UpdateId(updateIds.incrementAndGet()), request.text, clock.instant())
     }
 
     /**
@@ -97,13 +122,14 @@ class HttpEntryController(
         if (!MessageDigest.isEqual(expected, actual)) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Неверный ключ")
     }
 
-    /** Переводит ответ системы в тело HTTP-ответа. */
-    private fun RagReply.toResponse() = AskResponse(
+    /** Переводит ответ системы в тело HTTP-ответа; трасса добавляется, только если её просили. */
+    private fun RagReply.toResponse(withTrace: Boolean) = AskResponse(
         status = status.name,
         text = text,
         sources = sources.map(AnswerSource::toDto),
         answerId = answerId?.value,
         elapsedMs = elapsed.inWholeMilliseconds,
+        trace = if (withTrace) trace?.let(TraceDto::of) else null,
     )
 }
 

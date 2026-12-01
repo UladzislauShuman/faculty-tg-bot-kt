@@ -1,0 +1,53 @@
+{
+  "id" : "import_qa_run_2026-10-20_context_and_types_j",
+  "createdAt" : "2026-10-19T21:00:01Z",
+  "status" : "FINISHED",
+  "settings" : {
+    "label" : "Контекст реранкеру и типы страниц",
+    "note" : "Типы страниц и веса, контекст «страница / раздел» подаётся реранкеру. Импорт из out/qa_run_2026-10-20_context_and_types/e2e_judged.jsonl.",
+    "profile" : "",
+    "models" : {
+      "answer" : "gemma4:31b",
+      "fast" : "неизвестно",
+      "judge" : "qwen2.5:14b (локально), старый двоичный судья"
+    },
+    "parallelism" : 1,
+    "fallback" : false,
+    "judge" : true,
+    "overrides" : { }
+  },
+  "snapshot" : { },
+  "stages" : [ ],
+  "metrics" : {
+    "correct" : 0.5739910313901345,
+    "correct_single" : 0.627906976744186,
+    "correct_dialog" : 0.5401459854014599,
+    "grade_correct" : 0.4439461883408072,
+    "faithful" : 0.9593908629441624,
+    "relevant" : 0.8116591928251121,
+    "no_info" : 0.14798206278026907,
+    "refusal" : 0.0,
+    "failures" : 0.03587443946188341,
+    "fault_retrieval" : 0.2825112107623318,
+    "fault_generation" : 0.05829596412556054,
+    "page_hit" : 0.3811659192825112,
+    "needs_review" : 33.0,
+    "latency_p50" : 3.867,
+    "latency_p95" : 8.306,
+    "tokens_in_per_question" : null,
+    "tokens_out_per_question" : null,
+    "questions" : 223.0
+  },
+  "questions" : 223,
+  "cost" : {
+    "estimatedUsd" : null,
+    "estimateNote" : null,
+    "tokensIn" : 0,
+    "tokensOut" : 0,
+    "actualUsd" : 0.0
+  },
+  "imported" : true,
+  "source" : "out/qa_run_2026-10-20_context_and_types/e2e_judged.jsonl",
+  "finishedAt" : null,
+  "startedAt" : null
+}

@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import shuman.bsu.famcs.rag.llm.configuration.properties.LlmProperties
 import shuman.bsu.famcs.rag.llm.model.LlmRole
-import shuman.bsu.famcs.rag.llm.provider.ChatModelFactory
 import shuman.bsu.famcs.rag.llm.provider.ManagedProvider
 import shuman.bsu.famcs.rag.llm.provider.implementation.ChatModelProvider
 import shuman.bsu.famcs.rag.llm.service.LlmClient
@@ -16,6 +15,7 @@ import shuman.bsu.famcs.rag.llm.service.ReplyValidator
 import shuman.bsu.famcs.rag.llm.service.implementation.ResilientLlmClient
 import shuman.bsu.famcs.rag.platform.notification.Alerts
 import shuman.bsu.famcs.rag.platform.text.TokenEstimator
+import java.net.http.HttpClient
 import java.time.Clock
 
 /**
@@ -50,8 +50,9 @@ class LlmConfiguration {
             .flatMap { role -> role.chain.map { it.provider } }
             .toSet()
         val managed = properties.providers.filterKeys { it in used }.mapValues { (name, settings) ->
+            val http = HttpClient.newBuilder().connectTimeout(settings.httpTimeout).build()
             ManagedProvider(
-                provider = ChatModelProvider(name = name, chatModel = ChatModelFactory.create(name, settings)),
+                provider = ChatModelProvider(name, settings, meters, http::sendAsync),
                 maxConcurrentCalls = settings.maxConcurrentCalls,
                 breaker = ManagedProvider.newBreaker(name, properties.resilience.breaker),
                 validator = validator,
@@ -76,6 +77,8 @@ class LlmConfiguration {
             roles = roles,
             retry = properties.resilience.retry,
             quotaPause = properties.resilience.quotaPause,
+            fallbackEnabled = properties.resilience.fallbackEnabled,
+            rateLimit = properties.resilience.rateLimit,
             tokenEstimator = tokenEstimator,
             usageListeners = usageListeners,
             meters = meters,

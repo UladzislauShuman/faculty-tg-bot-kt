@@ -17,11 +17,11 @@ import shuman.bsu.famcs.rag.llm.service.ReplyValidator
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.toKotlinDuration
 
 /**
- * Провайдер под защитой: лимит одновременных вызовов, ограничитель частоты ошибок, пауза при исчерпанной квоте.
+ * Провайдер под защитой: лимит одновременных вызовов, ограничитель частоты ошибок, пауза модели при исчерпанной квоте.
  *
  * Порядок защит внутри одного вызова: таймаут → ожидание свободного места (bulkhead) → ограничитель → вызов → проверка
  * ответа. Таймаут стоит снаружи всего: ожидание места входит в бюджет вызова, а разрешение bulkhead возвращается даже
@@ -35,7 +35,9 @@ class ManagedProvider(
     private val clock: Clock,
 ) {
     private val bulkhead = Semaphore(maxConcurrentCalls)
-    private val pausedUntil = AtomicReference(Instant.MIN)
+
+    /** До какого момента отложена каждая модель провайдера. Хранится в памяти: после перезапуска модель пробуется заново. */
+    private val pausedUntil = ConcurrentHashMap<String, Instant>()
 
     val name: String get() = provider.name
 
@@ -44,16 +46,25 @@ class ManagedProvider(
 
     val breakerState: CircuitBreaker.State get() = breaker.state
 
-    /** Провайдер отложен (кончилась квота): его пропускаем без попыток. */
-    fun isPaused(): Boolean = clock.instant().isBefore(pausedUntil.get())
+    /**
+     * Отложена ли модель (кончилась её квота): такую модель цепочка пропускает без попыток.
+     *
+     * @param model имя модели у провайдера.
+     */
+    fun isPaused(model: String): Boolean = pausedUntil[model]?.let { clock.instant().isBefore(it) } ?: false
 
     /**
-     * Откладывает провайдера на время: пока пауза не кончилась, цепочка пропускает его без попыток (например, после исчерпания квоты).
+     * Откладывает одну модель на время: пока пауза не кончилась, цепочка пропускает её без попыток. Остальные модели
+     * провайдера работают: у Alibaba Model Studio бесплатный пакет свой у каждой модели.
      *
+     * @param model имя модели у провайдера.
      * @param duration длительность паузы.
      */
-    fun pauseFor(duration: Duration) {
-        pausedUntil.set(clock.instant().plus(duration))
+    fun pauseFor(
+        model: String,
+        duration: Duration,
+    ) {
+        pausedUntil[model] = clock.instant().plus(duration)
     }
 
     /**

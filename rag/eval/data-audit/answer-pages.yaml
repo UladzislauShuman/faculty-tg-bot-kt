@@ -1,0 +1,2308 @@
+# Серебряная разметка: вопрос -> все страницы сайта, где есть ответ (черновик для просмотра автором).
+# Источник: индекс fpmi_docs_20261021221328 (2026-10-21), набор rag/eval/qa-set.yaml (одиночные вопросы), скрипт
+# out/data_audit_2026-11-10/build_answer_pages.py. Кандидат — страница, где найдено >= 75% ключевых фактов эталона (facts).
+# Как проверять: в answer_pages оставить верные страницы (удалить лишние, дописать недостающие), поставить reviewed: true.
+# Условие близости: рядом (±300 знаков) с фактом есть слово из вопроса.
+# candidates — подсказка: доля найденных фактов (share) и отрывок с первым фактом (evidence). Поле url — прежний эталон.
+# Аудит: docs/Исследования/2026-11-10 Аудит работы с данными — обход, разбор, нарезка, индексация.md
+- q: Кто является деканом факультета в настоящее время?
+  a: Деканом факультета является Орлович Юрий Леонидович.
+  url: https://fpmi.bsu.by/about
+  facts:
+  - орлов
+  - юрий
+  - леонидов
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: едь александр михайлович, с 4 ноября 2022 по настоящее время - доцент орлович юрий леонидович. изображение | изображение | изображение
+      | изображе
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: и наук (нан) беларуси, доктор технических наук **сопредседатели** * **орлович юрий леонидович** – декан факультета прикладной математики
+      и информ
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: состав деканата декан факультета прикладной математики и информатики орлович юрий леонидович, кандидат физико-математических наук,
+      доцент пр. не
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: по оо "брсм" факультета 34. председатель совета старост факультета 1. орлович юрий леонидович, декан факультета, председатель совета
+      2. соболева
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: 'вичу георгию прокофьевичу. отмечены нагрудным знаком «100 лет бгу»: * орлович юрий леонидович, декан факультета * ефанова инна
+      геннадьевна, инжен'
+  - url: https://fpmi.bsu.by/node/1468
+    share: 1.0
+    evidence: ор иванович, кандидат физико-математических наук, заведующий кафедрой орлович юрий леонидович, кандидат физико-математических наук,
+      декан факульт
+  more_candidates: 5
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/node/1468
+  reviewed: false
+- q: Когда был открыт факультет прикладной математики и информатики?
+  a: 1 апреля 1970
+  url: https://fpmi.bsu.by/about
+  facts:
+  - '1970'
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: факультет прикладной математики открыт 1 апреля 1970 года в соответствии с приказом ректора университета академика ан бсср
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: '] постановлением ученого совета бгу от 11 октября 2010 года ('
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: тета прикладной математики и информатики бгу, 50 лет на фпм, часть 1, 1970-1975 гг."**](https://fpmi.bsu.by/sites/default/files/docs/%21veterany
+  - url: https://fpmi.bsu.by/history-1970
+    share: 1.0
+    evidence: 'шебеко. вышла монография: барбашин е. а. функции ляпунова. м.: наука, 1970.'
+  - url: https://fpmi.bsu.by/history-1973
+    share: 1.0
+    evidence: ем. начав учебу на математическом факультете, они продолжили ее после 1970 года на факультете прикладной математики. открыта кафедра
+      общего прог
+  - url: https://fpmi.bsu.by/history-1974
+    share: 1.0
+    evidence: в. т. воднева/ будапешт, 1974. (перевод на венгерский язык публикации 1970 г.). за истекший год защищено 5 кандидатских диссертаций.
+      в том числе
+  more_candidates: 9
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/departments
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history-1970
+  - https://fpmi.bsu.by/history-1973
+  - https://fpmi.bsu.by/history-1974
+  reviewed: false
+- q: когда был открыт ФПМИ?
+  a: 1 апреля 1970
+  url: https://fpmi.bsu.by/about
+  facts:
+  - '1970'
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: факультет прикладной математики открыт 1 апреля 1970 года в соответствии с приказом ректора университета академика ан бсср
+  - url: https://fpmi.bsu.by/history-1973
+    share: 1.0
+    evidence: ем. начав учебу на математическом факультете, они продолжили ее после 1970 года на факультете прикладной математики. открыта кафедра
+      общего прог
+  - url: https://fpmi.bsu.by/node/1482
+    share: 1.0
+    evidence: ащитил докторскую диссертацию по теории дифракции волн на двух телах, 1970 – присвоено звание профессора. 1977 г. – избран членом-корреспонденто
+  - url: https://fpmi.bsu.by/node/734
+    share: 1.0
+    evidence: 'ления и не только.факультет прикладной математики был открыт 1 апреля 1970 года на базе трех кафедр: вычислительной математики,
+      прикладной матем'
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/history-1973
+  - https://fpmi.bsu.by/node/1482
+  - https://fpmi.bsu.by/node/734
+  reviewed: false
+- q: Когда был открыт факультет прикладной математики?
+  a: 1 апреля 1970
+  url: https://fpmi.bsu.by/about
+  facts:
+  - '1970'
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: факультет прикладной математики открыт 1 апреля 1970 года в соответствии с приказом ректора университета академика ан бсср
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: '] постановлением ученого совета бгу от 11 октября 2010 года ('
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: тета прикладной математики и информатики бгу, 50 лет на фпм, часть 1, 1970-1975 гг."**](https://fpmi.bsu.by/sites/default/files/docs/%21veterany
+  - url: https://fpmi.bsu.by/history-1970
+    share: 1.0
+    evidence: 'шебеко. вышла монография: барбашин е. а. функции ляпунова. м.: наука, 1970.'
+  - url: https://fpmi.bsu.by/history-1973
+    share: 1.0
+    evidence: ем. начав учебу на математическом факультете, они продолжили ее после 1970 года на факультете прикладной математики. открыта кафедра
+      общего прог
+  - url: https://fpmi.bsu.by/history-1974
+    share: 1.0
+    evidence: в. т. воднева/ будапешт, 1974. (перевод на венгерский язык публикации 1970 г.). за истекший год защищено 5 кандидатских диссертаций.
+      в том числе
+  more_candidates: 9
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/departments
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history-1970
+  - https://fpmi.bsu.by/history-1973
+  - https://fpmi.bsu.by/history-1974
+  reviewed: false
+- q: для чего вообще был создан ФПМИ?
+  a: в связи с потребностями народного хозяйства в принципиально новых специалистах
+  url: https://fpmi.bsu.by/about
+  facts:
+  - народного хозяйства
+  - новых специалистах
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: ленинградском, новосибирском, киевском и др.) в связи с потребностями народного хозяйства в принципиально новых специалистах - прикладных
+      математиках, использу
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  reviewed: false
+- q: когда факультет был переименован с ФПМ на ФПМИ
+  a: 12.05.91 г.
+  url: https://fpmi.bsu.by/about
+  facts:
+  - '12'
+  - '05'
+  - '91'
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: университета члена-корреспондента ан бсср ф.н. капуцкого № 3205-д от 12.05.91 г. факультет прикладной математики переименован в
+      факультет при
+  - url: https://fpmi.bsu.by/history-1991
+    share: 1.0
+    evidence: приказом ректора университета № 3205-д от 12.05.91 г. факультет прикладной математики переименован в факультет при
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/history-1991
+  reviewed: false
+- q: кто был первым деканом факультета?
+  a: Иванов Евгений Алексеевич
+  url: https://fpmi.bsu.by/about
+  facts:
+  - евген
+  - алексеев
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: до 1981 года являлся член-корреспондент ан бсср, [**профессор иванов евгений алексеевич.**] затем до 1996 года де
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: ', заведующий кафедрой биомедицинской информатики 7. андрушкевич иосиф евгеньевич, заведующий кафедрой многопроцессорных систем
+      и сетей 8. васьков'
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: 3. васьковский максим михайлович 4. дудин александр николаевич 5. жук евгений евгеньевич 6. казаченок виктор владимирович 7. калинин
+      анатолий иос
+  - url: https://fpmi.bsu.by/history-1985
+    share: 1.0
+    evidence: «за взятие кенигсберга», «за победу над германией». болезнь и смерть евгения алексеевича прервали его выдающуюся деятельность на
+      благо фпм, унив
+  - url: https://fpmi.bsu.by/history-1999
+    share: 1.0
+    evidence: '. четыре сотрудника факультета защитили докторские диссертации: * жук евгений евгеньевич, докторант кафедры ммад, тема: «устойчивость
+      в кластеран'
+  - url: https://fpmi.bsu.by/history-2011
+    share: 1.0
+    evidence: курса факультета прикладной математики и информатикивасильков михаил евгеньевич. * казаченок виктор владимирович, профессор фпми
+      * климова татья
+  more_candidates: 12
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history-1985
+  - https://fpmi.bsu.by/history-1999
+  - https://fpmi.bsu.by/history-2011
+  reviewed: false
+- q: а можешь скинуть ссылку с презинтацией о факультете?
+  a: https://fpmi.bsu.by/sites/default/files/docs/2025.04.01_%D0%A4%D0%9F%D0%9C%D0%98_55%20%D0%BB%D0%B5%D1%82.pdf
+  url: https://fpmi.bsu.by/about
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  note: эталон — ссылка на файл; страница со ссылкой не искалась
+  reviewed: false
+- q: Какой проходной балл на бюджет на специальность 'Прикладная информатика' в 2025 году?
+  a: Проходной балл на бюджет на специальность 'Прикладная информатика' в 2025 году составил 391.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '2025'
+  - '391'
+  - прикладн
+  - прикладная информатика
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-Results
+    share: 1.0
+    evidence: '%bd%d0%b3%d0%b5%d0%bd%d1%82%20%d0%a4%d0%9f%d0%9c%d0%98%202026.png) ## 2025 год **по итогам приемной кампании 2025 абитуриенты фпми
+      показали самы'
+  - url: https://fpmi.bsu.by/node/1555
+    share: 1.0
+    evidence: ика - 358 * прикладная математика - 358 подробнее о приемной кампании 2025 читай [на сайте в разделе абитуриенту]
+  - url: https://fpmi.bsu.by/taxonomy/term/6
+    share: 1.0
+    evidence: /6) * [подробнее о день открытых дверей факультета состоится 29 марта 2025 года в 13.00, аудитория 521 главного корпуса бгу .](/node/1499
+      "день
+  - url: https://fpmi.bsu.by/announcement
+    share: 0.75
+    evidence: родно – минск. ссылка на регистрацию будет доступна **с 11:00 20 июня 2025 года**. информация об экскурсии размещена в тг-канале
+      "профком работн
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-11-applied-computer-science
+    share: 0.75
+    evidence: '05-0533-11-5sem-introduction_to_machine-learnig_for_industrial_iot-se-2025.pdf) * [семестр: 7. мультиагентные системы в искусственном
+      интеллекте'
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-11-applied-computer-science-by-semester
+    share: 0.75
+    evidence: '/docs/6-05-0533-11-6sem-programming_of_mobile_and_embedded_systems-tp-2025.pdf) * [семестр: 6. распределенные и параллельные системы](https://fp'
+  more_candidates: 5
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-Results
+  - https://fpmi.bsu.by/node/1555
+  - https://fpmi.bsu.by/taxonomy/term/6
+  - https://fpmi.bsu.by/announcement
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-11-applied-computer-science
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines/6-05-0533-11-applied-computer-science-by-semester
+  reviewed: false
+- q: Сколько баллов нужно было набрать на платное на 'Информатику'?
+  a: Проходной балл на платную форму обучения на специальность 'Информатика' составил 358.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '358'
+  - информати
+  candidates:
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 1.0
+    evidence: ', 2025, vol. 35. №3. p. 338–346 https://doi.org/10.1134/s1054661825600358 2. peng wang, yiyang su, bo huang, daiyin zhu, wenjian
+      liu, alexander'
+  - url: https://fpmi.bsu.by/Admissions-Results
+    share: 1.0
+    evidence: 'и торговля (эф) - 371 * прикладная информатика - 359 * информатика - 358 * прикладная математика - 358 ## динамика проходных баллов
+      #### бюдже'
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2010
+    share: 1.0
+    evidence: апейскую асацыяцыю унiверсiтэтау] ("настаунiцкая газета" ад 11.02.2010) * [у лiк пераможцау не трапiл
+  - url: https://fpmi.bsu.by/fpmi-v-smi-2021
+    share: 1.0
+    evidence: /komanda-bgu-vystupit-v-finale-chempionata-mira-po-programmirovaniju-435825-2021/) (belta.by) * [летняя школа юных ученых открылась
+      в "бриганти
+  - url: https://fpmi.bsu.by/history-2017
+    share: 1.0
+    evidence: 'в и аспирантов бгу за 2016 г. в соответствии с приказом ректора бгу n 358-пк от 12.06.2017 обладателями первых премий стали: доцент
+      кафедры выс'
+  - url: https://fpmi.bsu.by/node/1555
+    share: 1.0
+    evidence: и торговля (эф) - 371 * прикладная информатика - 359 * информатика - 358 * прикладная математика - 358 подробнее о приемной кампании
+      2025 чита
+  more_candidates: 3
+  answer_pages:
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  - https://fpmi.bsu.by/Admissions-Results
+  - https://fpmi.bsu.by/fpmi-v-cmi-2010
+  - https://fpmi.bsu.by/fpmi-v-smi-2021
+  - https://fpmi.bsu.by/history-2017
+  - https://fpmi.bsu.by/node/1555
+  reviewed: false
+- q: Какая специальность на ФПМИ самая требовательная по баллам на бюджет?
+  a: Самый высокий проходной балл на бюджет у специальности 'Прикладная информатика' - 391.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '391'
+  - прикладн
+  - прикладная информатика
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-Results
+    share: 1.0
+    evidence: 'ая бюджетная форма обучения специальности: * прикладная информатика - 391 * информатика - 387 * кибербезопасность - 378 * прикладная
+      математика'
+  - url: https://fpmi.bsu.by/node/1555
+    share: 1.0
+    evidence: 'ая бюджетная форма обучения специальности: * прикладная информатика - 391 * информатика - 387 * кибербезопасность - 378 * прикладная
+      математика'
+  - url: https://fpmi.bsu.by/taxonomy/term/6
+    share: 1.0
+    evidence: 'ая бюджетная форма обучения специальности: * прикладная информатика - 391 * информатика - 387 * кибербезопасность - 378 * прикладная
+      математика'
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-Results
+  - https://fpmi.bsu.by/node/1555
+  - https://fpmi.bsu.by/taxonomy/term/6
+  reviewed: false
+- q: Когда приемная комиссия принимает документы на бюджетную форму обучения?
+  a: Прием документов на бюджетную форму обучения осуществляется с 12 июля по 17 июля.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '12'
+  - '17'
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: 'целевой набор: **с 27 июня по 2 июля** * за счет средств бюджета: **с 12 июля по 17 июля** * на условиях оплаты: **с 12 июля по
+      1 августа** **'
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: в факультета включает около 200 основных сотрудников, среди них более 120 преподавателей, 2 академика и 2 члена-корреспондента нан
+      беларуси, 1
+  - url: https://fpmi.bsu.by/admission-campaign
+    share: 1.0
+    evidence: 'целевой набор: **с 27 июня по 2 июля** * за счет средств бюджета: **с 12 июля по 17 июля** * на условиях оплаты: **с 12 июля по
+      1 августа** пр'
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 'oboleva@bsu.by график приема по личным вопросам: вторник - с 11.00 до 12.00. четверг - с 11.00 до 13.00. изображение | заместитель
+      декана по и'
+  - url: https://fpmi.bsu.by/famcs_in_the_media
+    share: 1.0
+    evidence: mi-v-cmi-2014) [**архив за 2013 г.**] [**архив за 2012 г.**] [**архив за 2011 г.**] [**а
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2009
+    share: 1.0
+    evidence: cоревнования по программированию] ("вечерний минск") * [язык программирования довел с
+  more_candidates: 51
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  - https://fpmi.bsu.by/admission-campaign
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/famcs_in_the_media
+  - https://fpmi.bsu.by/fpmi-v-cmi-2009
+  reviewed: false
+- q: До какого числа можно подать документы на платное?
+  a: На платную форму обучения документы можно подать с 12 июля по 1 августа.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '12'
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: 'целевой набор: **с 27 июня по 2 июля** * за счет средств бюджета: **с 12 июля по 17 июля** * на условиях оплаты: **с 12 июля по
+      1 августа** **'
+  - url: https://fpmi.bsu.by/Admissions-Results
+    share: 1.0
+    evidence: 'риняты на фпми 342 абитуриента: 282 - на бюджетную форму обучения (на 12 мест больше прошлого года) и 60 - на платную. **итоги
+      приемной кампан'
+  - url: https://fpmi.bsu.by/admission-campaign
+    share: 1.0
+    evidence: 'целевой набор: **с 27 июня по 2 июля** * за счет средств бюджета: **с 12 июля по 17 июля** * на условиях оплаты: **с 12 июля по
+      1 августа** пр'
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: '* [размещена в электронной библиотеке бгу] **документы для оформления практики** * программа к го'
+  - url: https://fpmi.bsu.by/history-1981
+    share: 1.0
+    evidence: ботают 104 преподавателя, из них 9 докторов наук и 52 кандидата наук. 12 марта 1981 года состоялось торжественное собрание, посвященное
+      вручен
+  - url: https://fpmi.bsu.by/history-2000
+    share: 1.0
+    evidence: . 253 с. 6. вакульчик п. а. математика для юных (8 класс). мн., 2000. 126 с. 7. вакульчик п. а., громко н. и., задворный б. в.,
+      кот в. и., реп
+  more_candidates: 36
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/Admissions-Results
+  - https://fpmi.bsu.by/admission-campaign
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/history-1981
+  - https://fpmi.bsu.by/history-2000
+  reviewed: false
+- q: Где находится приемная комиссия?
+  a: 'Приемная комиссия находится по адресу: г. Минск, ул. Ленинградская, 8, аудитория 309, юридический факультет БГУ.'
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '309'
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: '*адрес приемной комиссии**: г. минск, ул. ленинградская, 8, аудитория 309, юридический факультет бгу. **время работы комиссии**:
+      с 9.00 до 18.0'
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  reviewed: false
+- q: Какой телефон у приемной комиссии БГУ?
+  a: 'Телефон приемной комиссии БГУ: 209-50-85.'
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '2095085'
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Какие документы нужны для поступления?
+  a: 'Для поступления нужны: заявление, оригиналы документа об образовании и сертификатов ЦТ, медицинская справка, документы о льготах и две цветные
+    фотографии.'
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - заявление
+  - документа об образовании
+  - сертификаты
+  - медицинская справка
+  - льготы
+  - фотографии
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 0.83
+    evidence: '**абитуриенты предоставляют в приемную комиссию бгу:** 1. паспорт 2. заявление на имя ректора бгу. 3. оригиналы документа об образовании
+      и приложени'
+  - url: https://fpmi.bsu.by/admission-campaign
+    share: 0.83
+    evidence: 'документов, предоставляемых абитуриентами в приемную комиссию бгу: 1. заявление на имя ректора бгу. 2. оригиналы документа об образовании
+      и приложени'
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/admission-campaign
+  reviewed: false
+- q: Предоставляется ли общежитие первокурсникам?
+  a: Да, всем иногородним нуждающимся первокурсникам предоставляется общежитие.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - иногородним
+  - общежитие
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: ы документы смотри по ссылке в разделе **студенту -общежитие** **всем иногородним нуждающимся первокурсникам предоставляется общежитие!**
+      **подробнее о
+  - url: https://fpmi.bsu.by/student-dormitory
+    share: 1.0
+    evidence: смотри по ссылке [«перечень критериев предоставления жилого помещения иногородним обучающимся в общежитиях для обучающихся бгу на
+      2026–2027 учебный год
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/student-dormitory
+  reviewed: false
+- q: Какая квалификация присваивается выпускникам специальности 'Кибербезопасность'?
+  a: Выпускникам специальности 'Кибербезопасность' присваивается квалификация 'Специалист по кибербезопасности'.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - кибербезопаснос
+  - специали
+  - специалист по кибербезопасности
+  candidates:
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 1.0
+    evidence: 'ритмы обработки данных», «анализ и обработка больших данных». * #### [кибербезопасность](https://abiturient.bsu.by/faculty/fakultety/fakultet-prikladnoi-ma'
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: 'беспечения и других продуктов в сфере информационных технологий. #### кибербезопасность, специальность 6-05-0533-12 квалификация
+      - "**специалист по кибербе'
+  answer_pages:
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  reviewed: false
+- q: Сколько бюджетных мест на специальности 'Прикладная математика' в 2026 году?
+  a: В 2026 году на специальность 'Прикладная математика' выделено 85 бюджетных мест.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - '2026'
+  - '85'
+  - прикладн
+  - прикладная математика
+  candidates:
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: '## расписание работы приемной комиссии 2026 **сроки приема документов у абитуриентов** * целевой набор: **с 27 ию'
+  - url: https://fpmi.bsu.by/Admissions-Results
+    share: 1.0
+    evidence: 'итоги приемной кампании** * проходные баллы * конкурс прошлых лет ## 2026 год по итогам приемной кампании 2026 абитуриенты фпми
+      стали вторыми в'
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: в полуфинал чемпионата мира по программированию среди студентов 2025/2026 сезона.] * [студенты фпми бгу завоевал
+  - url: https://fpmi.bsu.by/kafedra-DMA
+    share: 1.0
+    evidence: для студентов и школьников. [***полный список изданных книг с 1999 по 2026 годы смотри по ссылке.***] сотрудники
+  - url: https://fpmi.bsu.by/node/1614
+    share: 1.0
+    evidence: 'в.м. котов, а.и. лапо, минск: "адукацыя i выхаванне", 2025.– 193 c. **2026** 1. алгоритмы и структуры данных. в 3 ч. ч. 3 : электронный
+      учебно-м'
+  - url: https://fpmi.bsu.by/student
+    share: 1.0
+    evidence: -proceduri/students/spravka) [**расписание звонков на фпми со 2 марта 2026 года**] * [график образовательного процесса специальносте
+  more_candidates: 33
+  answer_pages:
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/Admissions-Results
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/kafedra-DMA
+  - https://fpmi.bsu.by/node/1614
+  - https://fpmi.bsu.by/student
+  reviewed: false
+- q: Можно ли получить военную специальность, обучаясь на ФПМИ?
+  a: Да, студенты имеют возможность дополнительно получить военную специальность и звание офицера на военном факультете БГУ.
+  url: https://fpmi.bsu.by/Admissions-campaign
+  facts:
+  - военном факультете
+  - офицера
+  candidates:
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 1.0
+    evidence: 'образованию** получить: * военную специальность и звание офицера (на военном факультете бгу) * параллельное и дополнительное образование
+      по родственным специ'
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: 'ют возможность получить: * военную специальность и звание офицера (на военном факультете бгу) * параллельное и дополнительное образование
+      по родственным специ'
+  answer_pages:
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  reviewed: false
+- q: По какой специальности проходит обучение в магистратуре на ФПМИ?
+  a: Обучение в магистратуре осуществляется по специальности 7-06-0533-05 'Прикладная математика и информатика'.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - '6053305'
+  - прикладн
+  - прикладная математика и информатика
+  candidates:
+  - url: https://fpmi.bsu.by/master-degree
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines/7-06-0533-05-applied-mathematics-and-computer-science_profiling_computerized-data-analysis
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines/7-06-0533-05-applied-mathematics-and-computer-science_profiling_computerized-data-analysis-by-semester
+    share: 1.0
+    evidence: ''
+  more_candidates: 2
+  answer_pages:
+  - https://fpmi.bsu.by/master-degree
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines/7-06-0533-05-applied-mathematics-and-computer-science_profiling_computerized-data-analysis
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines/7-06-0533-05-applied-mathematics-and-computer-science_profiling_computerized-data-analysis-by-semester
+  reviewed: false
+- q: Какие профилизации есть в магистратуре?
+  a: 'В магистратуре есть две профилизации: ''Компьютерный анализ данных'' и ''Интеллектуальные системы''.'
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - компьютерн
+  - интеллектуальн
+  - компьютерный анализ данных
+  - интеллектуальные системы
+  candidates:
+  - url: https://fpmi.bsu.by/master-degree
+    share: 1.0
+    evidence: 533-05 "прикладная математика и информатика"** по двум профилизациям "компьютерный анализ данных" и "интеллектуальные системы".
+      обучение проводится на
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: мист**". специалист в области применения современных математических и компьютерных методов во всех сферах человеческой жизнедеятельности
+      и построения
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: 'ельного испытания: прикладная математика и информатика; профилизации: компьютерный анализ данных интеллектуальные системы; форма
+      проведения испытаний'
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines
+    share: 1.0
+    evidence: 'ость 7-06-0533-05 «прикладная математика и информатика. профилизация: компьютерный анализ данных»](/catalog-of-academic-disciplines/7-06-0533-05-appli'
+  - url: https://fpmi.bsu.by/node/608
+    share: 1.0
+    evidence: х в торговле, промышленности и других сферах. * 1-31 81 12 прикладной компьютерный анализ данных (**data mining**) деятельность
+      специалиста в области
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 0.75
+    evidence: программирование», «разработка приложений под мобильные устройства», «компьютерная графика», «методы и алгоритмы обработки данных»,
+      «параллельные и ра
+  more_candidates: 11
+  answer_pages:
+  - https://fpmi.bsu.by/master-degree
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines
+  - https://fpmi.bsu.by/node/608
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  reviewed: false
+- q: Сколько длится обучение в магистратуре?
+  a: Срок обучения в магистратуре составляет 2 года.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - 2 года
+  candidates:
+  - url: https://fpmi.bsu.by/master-degree
+    share: 1.0
+    evidence: 'алиста с высшим образованием. срок обучения в магистратуре составляет 2 года. ## профилизация "компьютерный анализ данных" целью
+      профилизации «при'
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 1.0
+    evidence: сах практически по всем специальностям. обучение на факультете первые 2 года ведется по единому учебному плану, а с 3-го курса -
+      в соответствии с
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: '. обучение проводится на русском и английском языках. срок обучения - 2 года. ## специальности подготовки научных работников высшей
+      квалификации -'
+  - url: https://fpmi.bsu.by/history-1982
+    share: 1.0
+    evidence: тили академики ан ссср а. а. самарский и а. н. тихонов. 1 сентября 1982 года на всех формах обучения в университете занимались 15
+      520 студентов. п
+  - url: https://fpmi.bsu.by/history-2002
+    share: 1.0
+    evidence: публикует материалы о жизни студентов нашего факультета. 1 октября 2002 года на фпми начат совместный белорусско-немецкий проект
+      по организации в
+  - url: https://fpmi.bsu.by/history-2007
+    share: 1.0
+    evidence: с этого года выпускники магистратуры должны отработать по направлению 2 года. в декабре заведующий кафедрой мо асу в.в. краснопрошин
+      защитил диссе
+  more_candidates: 14
+  answer_pages:
+  - https://fpmi.bsu.by/master-degree
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  - https://fpmi.bsu.by/history-1982
+  - https://fpmi.bsu.by/history-2002
+  - https://fpmi.bsu.by/history-2007
+  reviewed: false
+- q: На каких языках можно учиться в магистратуре?
+  a: Обучение в магистратуре проводится на русском и английском языках.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - русском
+  - английском
+  candidates:
+  - url: https://fpmi.bsu.by/master-degree
+    share: 1.0
+    evidence: й анализ данных" и "интеллектуальные системы". обучение проводится на русском и английском языках. **специальность** **7-06-0533-05
+      "прикладная мат
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: 'я только на курс "компьютерный анализ данных". обучение проводится на русском и английском языках. срок обучения - 2 года. ## специальности
+      подгото'
+  - url: https://fpmi.bsu.by/master-programs-today
+    share: 1.0
+    evidence: 'сти «прикладная математика и информатика» обучаются: **1‑й курс:** на русском языке — 15 человек; на английском языке — 20 человек.
+      **2‑й курс (вып'
+  - url: https://fpmi.bsu.by/node/1112
+    share: 1.0
+    evidence: ь по e-mail и/или факсом в оргкомитет. **3-5 ноября 2006 года** в белорусском государственном университете (минск) состоятся ix
+      командные соревнова
+  - url: https://fpmi.bsu.by/node/1118
+    share: 1.0
+    evidence: решения от 5 до 12 задач. условия задач формулируются на английском, русском или белорусском языках. разрешено пользоваться словарями
+      и книгами. п
+  - url: https://fpmi.bsu.by/node/1258
+    share: 1.0
+    evidence: ченных мной предметов. стал разбираться и остановился на английском и русском языках. **удачный старт**
+  more_candidates: 9
+  answer_pages:
+  - https://fpmi.bsu.by/master-degree
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  - https://fpmi.bsu.by/master-programs-today
+  - https://fpmi.bsu.by/node/1112
+  - https://fpmi.bsu.by/node/1118
+  - https://fpmi.bsu.by/node/1258
+  reviewed: false
+- q: Какую степень присваивают после окончания магистратуры?
+  a: После окончания магистратуры присваивается степень «магистр».
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - магистр
+  candidates:
+  - url: https://fpmi.bsu.by/master-degree
+    share: 1.0
+    evidence: '## специальности магистратуры на фпми обучение в магистратуре на факультете осуществляется по'
+  - url: https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+    share: 1.0
+    evidence: ', в составе которых студенты 4 курса андрей костяной, антон харрасов, магистрант владислав кощенко, студент 2 курса никита шутро
+      и студенты 3 курса'
+  - url: https://fpmi.bsu.by/2024-02-famcs-huawei
+    share: 1.0
+    evidence: занятий по дисциплине «целочисленное программирование» для студентов, магистрантов и аспирантов факультета. к задачам целочисленного
+      программирован
+  - url: https://fpmi.bsu.by/2024-year-of-quality
+    share: 1.0
+    evidence: факультета защищали четверокурсники антон харрасов и андрей костяной, магистрант владислав кощенко. одним из тренеров сборной выступил
+      заведующий к
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 1.0
+    evidence: т продолжить свое образование на факультете [в рамках второй ступени (магистратуры)] и получить востребованную к
+  - url: https://fpmi.bsu.by/Specialties-and-levels-of-education
+    share: 1.0
+    evidence: форме обучения, около 50 студентов углубленного высшего образования (магистрантов), 20 аспирантов и докторантов. профессорско-преподавательский
+      со
+  more_candidates: 132
+  answer_pages:
+  - https://fpmi.bsu.by/master-degree
+  - https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+  - https://fpmi.bsu.by/2024-02-famcs-huawei
+  - https://fpmi.bsu.by/2024-year-of-quality
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  - https://fpmi.bsu.by/Specialties-and-levels-of-education
+  reviewed: false
+- q: Где и когда подавать документы в магистратуру в 2026 году?
+  a: 'Подача документов в магистратуру в 2026 году осуществляется с 27 июня по 5 июля по адресу: пр. Независимости 4, ауд. 535.'
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - '2026'
+  - '27'
+  - '535'
+  candidates:
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: орядок приема для получения углубленного высшего образования в бгу на 2026 год][.]
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  reviewed: false
+- q: Какой телефон у приемной комиссии магистратуры факультета?
+  a: 'Телефон приемной комиссии факультета для поступления в магистратуру: +375 17 209-55-38.'
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - '2095538'
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Когда и где состоится вступительное испытание в магистратуру в 2026 году?
+  a: Вступительное испытание состоится 7 июля 2026 года в 14:00 в ауд. 535.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - '2026'
+  - '14'
+  - '00'
+  - '535'
+  candidates:
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: орядок приема для получения углубленного высшего образования в бгу на 2026 год][.]
+  - url: https://fpmi.bsu.by/announcement
+    share: 0.75
+    evidence: асность»** теги [объявления] * [подробнее о 31 августа 2026 года состоится встреча первокурсников и их родителей с администрацией
+  - url: https://fpmi.bsu.by/history%202025
+    share: 0.75
+    evidence: в полуфинал чемпионата мира по программированию среди студентов 2025/2026 сезона.] * [студенты фпми бгу завоевал
+  - url: https://fpmi.bsu.by/node/781
+    share: 0.75
+    evidence: 'ду день открытых дверей состоится **6 января 2022 г.****время начала: 14.00.** в программу этого мероприятия входит: * встреча
+      с представителя'
+  - url: https://fpmi.bsu.by/node/878
+    share: 0.75
+    evidence: 'ом году день открытых дверей состоится 4 января 2020 г. время начала: 14.00. в программу этого мероприятия входит: * встреча с
+      представителями'
+  - url: https://fpmi.bsu.by/node/936
+    share: 0.75
+    evidence: 'имости, 4. главный корпус бгу, 5-й этаж, аудитория 521. время начала: 14.00. телефон для справок: (017) 209-50-70.'
+  more_candidates: 4
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  - https://fpmi.bsu.by/announcement
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/node/781
+  - https://fpmi.bsu.by/node/878
+  - https://fpmi.bsu.by/node/936
+  reviewed: false
+- q: В какой форме проходит вступительное испытание в магистратуру?
+  a: Вступительное испытание в магистратуру проходит в устной форме.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - устной
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Кто имеет преимущественное право при зачислении в магистратуру при одинаковом количестве баллов?
+  a: Преимущественное право имеют лица с дипломом с отличием, авторы научных работ, а также те, у кого выше средний балл диплома или больше стаж
+    работы по специальности.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - диплом с отличием
+  - научных работ
+  - средний балл
+  - стаж
+  candidates:
+  - url: https://fpmi.bsu.by/enrollment-procedure
+    share: 0.75
+    evidence: м магистра с отличием. 2. представившие список и копии опубликованных научных работ, описаний изобретений, отчеты о выполненных
+      исследованиях и разработк
+  - url: https://fpmi.bsu.by/history-2008
+    share: 0.75
+    evidence: '2008 году факультет выпустил 218 специалистов. 32 выпускника получили диплом с отличием. в 2008 год изданы книги: * kharin yu.
+      (guest editor). austrian journ'
+  answer_pages:
+  - https://fpmi.bsu.by/enrollment-procedure
+  - https://fpmi.bsu.by/history-2008
+  reviewed: false
+- q: Можно ли поступить в магистратуру без вступительных испытаний?
+  a: Да, без вступительных испытаний зачисляются лауреаты специальных фондов Президента, победители международных студенческих олимпиад и иностранные
+    граждане по международным договорам или грантам.
+  url: https://fpmi.bsu.by/master-degree
+  facts:
+  - президен
+  candidates:
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2012
+    share: 1.0
+    evidence: ачнут готовить в бгу] (dev.by) * [стипендии президента беларуси в нынешнем году будут получать семеро аспирантов бгу](http
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: 'али **лауреатами доски почета бгу 2025** **награды специального фонда президента республики беларусь** вручены 3 ноября 2025 года:
+      * за золотые нагр'
+  - url: https://fpmi.bsu.by/history-2021
+    share: 1.0
+    evidence: й информационных систем управления бгу виктор краснопрошин. стипендии президента республики беларусь на 2021 год удостоен заведующий
+      кафедрой теории
+  - url: https://fpmi.bsu.by/international-mathematical-olympiads-2023-2024
+    share: 1.0
+    evidence: c–2023) **павел берняк получил первую гранд-премию специального фонда президента республики беларусь.** студенты 2 курса фпми зорько
+      матвей, каменец
+  - url: https://fpmi.bsu.by/node/1003
+    share: 1.0
+    evidence: титель декана фпми доцент б.в. задворный, который также является вице-президентом международного организационного комитета турнира.
+      **дополнительная
+  - url: https://fpmi.bsu.by/node/1216
+    share: 1.0
+    evidence: тября текущего года. антон дважды поощрен премиями специального фонда президента республики беларусь по социальной поддержке одаренных
+      учащихся и ст
+  more_candidates: 5
+  answer_pages:
+  - https://fpmi.bsu.by/fpmi-v-cmi-2012
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/history-2021
+  - https://fpmi.bsu.by/international-mathematical-olympiads-2023-2024
+  - https://fpmi.bsu.by/node/1003
+  - https://fpmi.bsu.by/node/1216
+  reviewed: false
+- q: Какой адрес у деканата ФПМИ?
+  a: 'Адрес деканата: 220030, г. Минск, пр. Независимости 4, к. 431 Главного корпуса БГУ.'
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - '220030'
+  - '431'
+  - главно
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 'к. 431 тел. (+375-17) 209-55-02 navitskaya@bsu.by ## приемная адрес: 220030, г. минск, пр. независимости 4, к. 431 главного корпуса
+      бгу вход со д'
+  - url: https://fpmi.bsu.by/contacts
+    share: 1.0
+    evidence: 'адрес: 220030, г. минск, пр. независимости 4, к. 431 главного корпуса бгу вход со д'
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/contacts
+  reviewed: false
+- q: Какой телефон у приемной деканата?
+  a: 'Телефон приемной деканата: +375(17) 209-52-45.'
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - '2095245'
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 'со стороны физического факультета тел: [+375(17) 209-52-45] e-mail: [dean_office_fpmi@bsu.by] ##'
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Как связаться с деканатом по электронной почте?
+  a: 'Электронная почта деканата: dean_office_FPMI@bsu.by.'
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - dean_office_fpmi@bsu.by
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 'кого факультета тел: [+375(17) 209-52-45] e-mail: [dean_office_fpmi@bsu.by] ## одно окно #### электронное обраще'
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Кто является заместителем декана по учебной работе?
+  a: Заместителем декана по учебной работе и образовательным инновациям является Соболева Татьяна Валентиновна.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - соболе
+  - татья
+  - валентинов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 00. заместитель декана по учебной работе и образовательным инновациям соболева татьяна валентиновна, кандидат физико-математических
+      наук, доцент п
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: 1. орлович юрий леонидович, декан факультета, председатель совета 2. соболева татьяна валентиновна, заместитель председателя совета,
+      заместитель
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: 13. наумович адольф федорович 14. размыслович георгий прокофьевич 15. соболевская елена павловна 16. труш николай николаевич 17.
+      харин юрий семено
+  - url: https://fpmi.bsu.by/history-2011
+    share: 1.0
+    evidence: '. м. алгоритмы и структуры данных: учеб. пособие / в. м. котов, е. п. соболевская, а. а. толстиков. — минск : бгу, 2011. — 267
+      с. — (классическое'
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history-2011
+  reviewed: false
+- q: В каком кабинете находится Соболева Татьяна Валентиновна?
+  a: Соболева Татьяна Валентиновна находится в кабинете 446 на пр. Независимости, 4.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - '446'
+  - татья
+  - валентинов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: кандидат физико-математических наук, доцент пр. независимости, 4, к. 446 тел. (+375-17) 209-52-07 soboleva@bsu.by график приема
+      по личным вопр
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Кто отвечает за идеологическую и воспитательную работу?
+  a: Заместителем декана по идеологической и воспитательной работе является Мартыненко Игнат Михайлович.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - мартынен
+  - игнат
+  - михайлов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: ажение | заместитель декана по идеологической и воспитательной работе мартыненко игнат михайлович, кандидат физико-математических
+      наук, доцент пр. н
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: 35 человек. наибольших успехов в личном зачете добились в плавании **мартыненко игнат михайлович**, заместитель декана фпми, а в
+      гиревом спорте **ш
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: ры фундаментальной математики и интеллектуальных систем математики 4. мартыненко игнат михайлович, заместитель декана по идеологической
+      и воспитател
+  - url: https://fpmi.bsu.by/node/370
+    share: 1.0
+    evidence: молодежи и школьников»* > **комраков борис борисович** – 2 место > **мартыненко игнат михайлович** – 3 место комиссия также предложила
+      рассмотреть
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/Trade-union
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/node/370
+  reviewed: false
+- q: В какое время декан принимает по личным вопросам?
+  a: Декан Орлович Юрий Леонидович принимает по личным вопросам по средам с 14:00 до 16:00.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - '14'
+  - '00'
+  - '16'
+  - орлов
+  - юрий
+  - леонидов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: '209-52-45 orlovich@bsu.by график приема по личным вопросам: среда - с 14.00 до 16.00. заместитель декана по учебной работе и образовательным
+      и'
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: 'специалиста в области ит.** в 2025 году дипломы факультета получили 314 студентов, из них 13 - с отличием. по специальностям: актуарная
+      матем'
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 0.83
+    evidence: их. **параметры набора основного текста:** шрифт timesnewroman, кегль 14 пт, межстрочный интервал одинарный, абзацный отступ 1 см,
+      выравнивани
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 0.83
+    evidence: ловна, старший преподаватель кафедры многопроцессорных систем и сетей 14. коновалов олег леонидович, заведующий нил информационных
+      технологий
+  - url: https://fpmi.bsu.by/history-2011
+    share: 0.83
+    evidence: 'системы обслуживания с коррелированными потоками. минск: ривш, 2011.- 144 с. 40. чэньхайлун. статистический анализ параметрических
+      моделей вре'
+  - url: https://fpmi.bsu.by/history-2012
+    share: 0.83
+    evidence: 'ticalolympiad: сб.задач. минск: «бел. ассоц. «конкурс», 2012г., 56 с. 14. иржавский, п.а. искусство разработки эффективных алгоритмов
+      / п.а. и'
+  more_candidates: 2
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/history-2011
+  - https://fpmi.bsu.by/history-2012
+  reviewed: false
+- q: Кто отвечает за международную деятельность на факультете?
+  a: Заместителем декана на общественных началах по международной деятельности является Безверхий Александр Анатольевич.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - безверх
+  - алексан
+  - анатольев
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: еститель декана на общественных началах по международной деятельности безверхий александр анатольевич, старший преподаватель пр.
+      независимости, 4,
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Как зовут секретаря деканата?
+  a: Секретарем деканата является Шидловская Наталья Константиновна.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - шидловск
+  - натал
+  - константинов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: имости, 4, к. 445 тел. (+375-17) 209-53-97 bezverkh@bsu.by специалист шидловская наталья константиновна пр. независимости, 4, к.
+      431 тел. (+375-17)
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Куда обращаться по вопросам распределения выпускников?
+  a: По вопросам распределения выпускников следует обращаться к ведущему специалисту Новицкой Инне Станиславовне в кабинет 431.
+  url: https://fpmi.bsu.by/dean-office
+  facts:
+  - '431'
+  - новицк
+  - инне
+  - станиславов
+  candidates:
+  - url: https://fpmi.bsu.by/dean-office
+    share: 0.75
+    evidence: специалист шидловская наталья константиновна пр. независимости, 4, к. 431 тел. (+375-17) 209-52-45 shydlouskaya@bsu.by методист
+      высшей категори
+  answer_pages:
+  - https://fpmi.bsu.by/dean-office
+  reviewed: false
+- q: Какие три основных этапа роста в программировании в формате ICPC?
+  a: 'Три этапа: Командный чемпионат по программированию в РБ, Международная студенческая олимпиада (финал Северной Евразии) и Финал Студенческого
+    командного чемпионата мира по программированию (ICPC).'
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - чемпионат
+  - северной евразии
+  - финал
+  candidates:
+  - url: https://fpmi.bsu.by/olympiads-informatika
+    share: 1.0
+    evidence: ичество»**. под его руководством студенты бгу становились финалистами чемпионата мира по программированию среди студентов **23 раза**.
+      ![](/sites/def
+  - url: https://fpmi.bsu.by/World-Programming-Contest-2025
+    share: 1.0
+    evidence: еализацию не хватило. поэтому несмотря на то, что с момента окончания чемпионата прошло лишь несколько дней, наша команда уже приступила
+      к подготовке
+  - url: https://fpmi.bsu.by/history-2017
+    share: 1.0
+    evidence: года в санкт-петербурге состоялся полуфинал студенческого командного чемпионата мира по программированию (регион северной евразии).
+      наилучшие резуль
+  - url: https://fpmi.bsu.by/history-2018
+    share: 1.0
+    evidence: студенты фпми, вернулась из пекина с финала студенческого командного чемпионата мира по программированию. по результатам соревнований
+      команда бгу во
+  - url: https://fpmi.bsu.by/history-2019
+    share: 1.0
+    evidence: '- минск: бгу, 2019. - 31 с. студенты бгу удостоены награды открытого чемпионата вузов россии по интеллектуальным играм. студенты
+      фпми заняли второе'
+  - url: https://fpmi.bsu.by/history-2020
+    share: 1.0
+    evidence: также имеет статус полуфинальных студенческих соревнований командного чемпионата мира по программированию (регион северной евразии).
+      наилучшие резуль
+  more_candidates: 21
+  answer_pages:
+  - https://fpmi.bsu.by/olympiads-informatika
+  - https://fpmi.bsu.by/World-Programming-Contest-2025
+  - https://fpmi.bsu.by/history-2017
+  - https://fpmi.bsu.by/history-2018
+  - https://fpmi.bsu.by/history-2019
+  - https://fpmi.bsu.by/history-2020
+  reviewed: false
+- q: Где и когда проходят этапы Командного Чемпионата по программированию РБ?
+  a: Первый квалификационный этап проходит в октябре в удаленном формате, а заключительный очный этап — в ноябре на базе ФПМИ БГУ.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts: []
+  candidates: []
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages: []
+  reviewed: false
+- q: Кто стал абсолютным победителем Командного Чемпионата по программированию УВО РБ 2024?
+  a: Лучший результат показала команда БГУ, в состав которой вошли первокурсники Андрей Соболенко, Матвей Вылегжанин и второкурсник Дмитрий Анташкевич.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - андр
+  - соболен
+  - матв
+  - вылегжан
+  - дмитр
+  - анташкев
+  candidates:
+  - url: https://fpmi.bsu.by/olympiads-informatika
+    share: 1.0
+    evidence: 2024 года. в сборную бгу вошли четверокурсники фпми антон харрасов и андрей костяной, магистрант владислав кощенко. ![](/sites/default/files/in
+  - url: https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+    share: 1.0
+    evidence: рса факультета прикладной математики и информатики матвей вылегжанин, андрей соболенко и студент 2 курса дмитрий анташкевич. в тройку
+      победителе
+  - url: https://fpmi.bsu.by/World-Programming-Contest-2025
+    share: 1.0
+    evidence: данную мысль дополнил еще один участник команды **андрей соболенко**. как отметил второкурсник, сложнее всего оказалось улож
+  - url: https://fpmi.bsu.by/international-olympiad-in-Informatics-and-programming-2024
+    share: 1.0
+    evidence: 024/2025 сезона.** в ее состав вошли первокурсники матвей вылегжанин, андрей соболенко и второкурсник дмитрий анташкевич. это стало
+      возможным бл
+  - url: https://fpmi.bsu.by/node/1459
+    share: 1.0
+    evidence: рса факультета прикладной математики и информатики матвей вылегжанин, андрей соболенко и студент 2 курса дмитрий анташкевич. в тройку
+      победителе
+  - url: https://fpmi.bsu.by/node/1474
+    share: 1.0
+    evidence: й результат показала команда бгу а состав которой вошли первокурсники андрей соболенко, матвей вылегжанин и второкурсник дмитрий
+      анташкевич. на
+  more_candidates: 11
+  answer_pages:
+  - https://fpmi.bsu.by/olympiads-informatika
+  - https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+  - https://fpmi.bsu.by/World-Programming-Contest-2025
+  - https://fpmi.bsu.by/international-olympiad-in-Informatics-and-programming-2024
+  - https://fpmi.bsu.by/node/1459
+  - https://fpmi.bsu.by/node/1474
+  reviewed: false
+- q: Кто является одним из главных тренеров сборной БГУ по программированию?
+  a: Одним из тренеров сборной неизменно выступает заведующий кафедрой дискретной математики и алгоритмики ФПМИ Владимир Котов.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - владим
+  - котов
+  candidates:
+  - url: https://fpmi.bsu.by/olympiads-informatika
+    share: 1.0
+    evidence: тупает заведующий кафедрой дискретной математики и алгоритмики фпми **владимир котов**, который уже два года подряд награждается
+      **дипломом icpc «
+  - url: https://fpmi.bsu.by
+    share: 1.0
+    evidence: бря 2026[заведующий кафедрой дискретной математики и алгоритмики фпми владимир михайлович котов избран председателем профессорского
+      собрания бгу.]
+  - url: https://fpmi.bsu.by/2024-year-of-quality
+    share: 1.0
+    evidence: выступил заведующий кафедрой дискретной математики и алгоритмики фпми владимир котов, который уже два года подряд награждается дипломом
+      «за выдающ
+  - url: https://fpmi.bsu.by/World-Programming-Contest-2025
+    share: 1.0
+    evidence: тупили заведующий кафедрой дискретной математики и алгоритмики фпми **владимир котов** и доцент кафедры вычислительной математики
+      **алексей толсти
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: d@bsu.by 4 | нейронные сети и глубокое обучение | краснопрошин виктор владимирович д.т.н., проф. кафедры информационных систем управления
+      фпми бгу
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: на аркадьевна, доцент кафедры технологий программирования 19. малюгин владимир ильич, заведующий кафедрой математического моделирования
+      и анализа
+  more_candidates: 39
+  answer_pages:
+  - https://fpmi.bsu.by/olympiads-informatika
+  - https://fpmi.bsu.by
+  - https://fpmi.bsu.by/2024-year-of-quality
+  - https://fpmi.bsu.by/World-Programming-Contest-2025
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/faculty-council
+  reviewed: false
+- q: Что такое Международная олимпиада 'IT-Планета'?
+  a: Это одно из самых масштабных соревнований в области информационных технологий в России и странах СНГ для студентов до 25 лет.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - '25'
+  - росс
+  candidates:
+  - url: https://fpmi.bsu.by/olympiads-informatika
+    share: 1.0
+    evidence: бные результаты всех команд опубликованы] на специальном сайте командного чемпионата <https://icpc
+  - url: https://fpmi.bsu.by/2024-year-of-quality
+    share: 1.0
+    evidence: акультет занял 30-ю строчку рейтинга. всего в финалах выступило около 250 команд из 50 стран. в текущем году на 2023/2024 сезоне
+      чемпионата че
+  - url: https://fpmi.bsu.by/Student-Mathematics-Olympiads
+    share: 1.0
+    evidence: беларусь. в частности, в открытой олимпиаде фпми бгу по математике 2025 года приняли участие более 10 победителей международных
+      математически
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: 'конгресс по информатике: информационные системы и технологии (csist''2025) состоялся 29 – 31 октября 2025 года в белорусском государственном
+      ун'
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2009
+    share: 1.0
+    evidence: 'стию в чемпионате мира по программированию] (univer.by) * [ist''2009: международная конференция в новом формате'
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2011
+    share: 1.0
+    evidence: ад 21.05.2011) * [девять наград для белорусов] (respulica.by) * [белдзяржуніверсітэт запрасіў на
+  more_candidates: 58
+  answer_pages:
+  - https://fpmi.bsu.by/olympiads-informatika
+  - https://fpmi.bsu.by/2024-year-of-quality
+  - https://fpmi.bsu.by/Student-Mathematics-Olympiads
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/fpmi-v-cmi-2009
+  - https://fpmi.bsu.by/fpmi-v-cmi-2011
+  reviewed: false
+- q: Кто является главным тренером команды БГУ на олимпиаде 'IT-Планета'?
+  a: Главным тренером и руководителем команды БГУ на олимпиаде 'IT-Планета' традиционно выступает старший преподаватель Анастасия Сергеевна Гусейнова.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - плане
+  - анастас
+  - сергеев
+  - гусейно
+  - it-планета
+  candidates:
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: ман алексеев стал серебряным призером xvi международной олимпиады «it-планета 2025»] * [первокурсник фпми михаил м
+  - url: https://fpmi.bsu.by/node/1244
+    share: 1.0
+    evidence: ', медалями от оргкомитета, а также призами от партнеров олимпиады «it-планета 2024». ![](/sites/default/files/inline-images/%d0%b8%d1%82_%d0%bf%d'
+  - url: https://fpmi.bsu.by/node/353
+    share: 1.0
+    evidence: xiii международной it-олимпиады в сфере информационных технологий "it-планета 2020/21» и международном it-идеатоне sap отмеченыценными
+      подарками!
+  - url: https://fpmi.bsu.by/olympiads-turnir
+    share: 1.0
+    evidence: 1. игры будущего 2. международная олимпиада "it-планета" * итоги - 2024 * [итоги участия фпми в международной олимпиаде "it
+  - url: https://fpmi.bsu.by/international-olympiad-IT-Planet
+    share: 0.8
+    evidence: народной студенческой олимпиады в сфере информационных технологий "ит-планета 2023" (г. сочи, россия) **абсолютным чемпионом** среди
+      высших учебн
+  - url: https://fpmi.bsu.by/node/1381
+    share: 0.8
+    evidence: народной студенческой олимпиады в сфере информационных технологий "ит-планета 2023" (г. сочи, россия) абсолютным чемпионом среди
+      высших учебных з
+  more_candidates: 2
+  answer_pages:
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/node/1244
+  - https://fpmi.bsu.by/node/353
+  - https://fpmi.bsu.by/olympiads-turnir
+  - https://fpmi.bsu.by/international-olympiad-IT-Planet
+  - https://fpmi.bsu.by/node/1381
+  reviewed: false
+- q: Какое самое престижное международное соревнование по математике среди студентов?
+  a: Одним из самых престижных является Международная студенческая олимпиада по математике (IMC - International Mathematical Competition for University
+    Students).
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts:
+  - internation
+  - mathematic
+  - competiti
+  - universi
+  - studen
+  candidates:
+  - url: https://fpmi.bsu.by/Student-Mathematics-Olympiads
+    share: 1.0
+    evidence: народная олимпиада по математике среди студентов университетов (imc - international mathematical competition for university students)
+      является одним из
+  - url: https://fpmi.bsu.by/node/1331
+    share: 1.0
+    evidence: ждународная математическая олимпиада среди студентов университетов** (international mathematical competition for university students)
+      является старейши
+  - url: https://fpmi.bsu.by/node/1447
+    share: 1.0
+    evidence: международная математическая олимпиада среди студентов университетов (international mathematical competition for university students)
+      является старейши
+  - url: https://fpmi.bsu.by/node/69
+    share: 1.0
+    evidence: удапеште **16-ая международная студенческая математическая олимпиада (international mathematics competition for university students
+      - imc)** собрала 35
+  - url: https://fpmi.bsu.by/olympiads-mathematika
+    share: 1.0
+    evidence: народная олимпиада по математике среди студентов университетов (imc - international mathematical competition for university students)
+      является одним из
+  - url: https://fpmi.bsu.by/history-2010
+    share: 0.8
+    evidence: туденческие соревнования чемпионата мира по программированию (the acm international collegiate programming contest). студенты факультета
+      прикладной мат
+  more_candidates: 1
+  answer_pages:
+  - https://fpmi.bsu.by/Student-Mathematics-Olympiads
+  - https://fpmi.bsu.by/node/1331
+  - https://fpmi.bsu.by/node/1447
+  - https://fpmi.bsu.by/node/69
+  - https://fpmi.bsu.by/olympiads-mathematika
+  - https://fpmi.bsu.by/history-2010
+  reviewed: false
+- q: Сколько раз сборная БГУ становилась первой в мире в общекомандном зачете на IMC?
+  a: Дважды сборная БГУ становилась первой в мире в общекомандном зачете на IMC.
+  url: https://fpmi.bsu.by/olympiads-informatika
+  facts: []
+  candidates: []
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages: []
+  reviewed: false
+- q: Каким документом регламентируется порядок прохождения преддипломной практики?
+  a: Порядок прохождения преддипломной практики регламентируется Положением о практике студентов, курсантов, слушателей (утверждено постановлением
+    Совета Министров Республики Беларусь от 03.06.2010 г. № 860).
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - '03'
+  - '06'
+  - '2010'
+  - '860'
+  - положени
+  - сове
+  - министр
+  - республи
+  - белару
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: ей (утверждено постановлением совета министров республики беларусь от 03.06.2010 г. № 860 в редакции постановления совета министров
+      республики
+  - url: https://fpmi.bsu.by/history-2007
+    share: 0.78
+    evidence: в бгу (сентябрь 2007г.) кафедра ммад завершила в 2007 г. проект intas-03-51-3714 совместно с университетом г. лейстер (великобритания),
+      универ
+  - url: https://fpmi.bsu.by/history-2008
+    share: 0.78
+    evidence: 'лиза: пособие для студентов фак. прикл. мат. и информатики спец. 1-31 03 03 «прикладная математика (по направлениям)», 1-31 03
+      04 «информатика'
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/history-2007
+  - https://fpmi.bsu.by/history-2008
+  reviewed: false
+- q: Где найти программу производственной практики на 2024/2025 год?
+  a: 'Программу производственной практики можно найти по ссылке: https://fpmi.bsu.by/sites/default/files/docs/%D0%A4%D0%9F%D0%9C%D0%98_%D0%A0%D0%B5%D0%B3-13539%D0%BF_2024_2025_%D0%9F%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0.pdf'
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - 3-13539
+  - '98'
+  - '2024'
+  - '2025'
+  - '80'
+  - '81'
+  - '82'
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: by/sites/default/files/docs/%d0%a4%d0%9f%d0%9c%d0%98_%d0%a0%d0%b5%d0%b3-13539%d0%bf_2024_2025_%d0%9f%d1%80%d0%be%d0%b8%d0%b7%d0%b2%d0%be%d0%b4%d1%8
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 0.86
+    evidence: '025. – volume 22, issue 2. – p. 437–457. – doi: <https://doi.org/10.2298/csis240725025t> 4. transformer-based 3d human gait analysis
+      in video'
+  - url: https://fpmi.bsu.by/SRL-PVA-public
+    share: 0.86
+    evidence: ons research (2007,2010) 7. automatic control and computer sciences (1985, 1987, 1989, 1992, 1998, 2007, 2009, 2013, 2015, 2016,
+      2022) 8. auto
+  - url: https://fpmi.bsu.by/faculty-merchandise
+    share: 0.86
+    evidence: '*впервые прозвучал в программе театра миниатюр фпм "двери в науку" в 1980 году.**] автором слов и'
+  - url: https://fpmi.bsu.by/olympiads-turnir
+    share: 0.86
+    evidence: mi.bsu.by/node/1545/)**.** ![](/sites/default/files/inline-images/%d0%98%d0%b3%d1%80%d1%8b%20%d0%b1%d1%83%d0%b4%d1%83%d1%89%d0%b5%d0%b3%d0%be%
+  - url: https://fpmi.bsu.by/young-scientists
+    share: 0.86
+    evidence: ьцах»]. диссертацию на соискание ученой степени кандидат
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  - https://fpmi.bsu.by/SRL-PVA-public
+  - https://fpmi.bsu.by/faculty-merchandise
+  - https://fpmi.bsu.by/olympiads-turnir
+  - https://fpmi.bsu.by/young-scientists
+  reviewed: false
+- q: Есть ли шаблон договора на практику?
+  a: Да, шаблон договора возмездного оказания услуг (практика) доступен для скачивания на сайте в разделе 'Преддипломная практика'.
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - преддипломн
+  - преддипломная практика
+  candidates:
+  - url: https://fpmi.bsu.by/node/1344
+    share: 1.0
+    evidence: можность прохождения стажировки с оформлением как организационная или преддипломная практика. стажировка проводится в одной из белорусских
+      портфельных
+  - url: https://fpmi.bsu.by/node/360
+    share: 1.0
+    evidence: 'урсу. прохождение курса может быть оформлено как производственная или преддипломная практика. требования к кандидатам: * english
+      - intermediate и выше;'
+  - url: https://fpmi.bsu.by/node/361
+    share: 1.0
+    evidence: бота. прохождение курса может быть оформлено как производственная или преддипломная практика. также бесплатно готовим к сертификации
+      sap и выдаем свиде
+  answer_pages:
+  - https://fpmi.bsu.by/node/1344
+  - https://fpmi.bsu.by/node/360
+  - https://fpmi.bsu.by/node/361
+  reviewed: false
+- q: Где можно посмотреть программу государственного экзамена по специальности 'информатика'?
+  a: 'Программу государственного экзамена по специальности ''информатика'' можно посмотреть по ссылке: https://fpmi.bsu.by/sites/default/files/docs/State_exam_program_13651_2025__CS.pdf'
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - '13651'
+  - '2025'
+  - state
+  - информати
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: 'ика)] * программа к гос.экзамену (специальность: экономическа'
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 0.75
+    evidence: 'тренное и дополненное / котов в.м. [и др.] – минск : народная асвета, 2025. – 183 с. 2. курбацкий, а.н. сложные интегрированные
+      программные сист'
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  reviewed: false
+- q: По каким специальностям есть программы к госэкзамену?
+  a: 'На сайте представлены программы к госэкзамену по специальностям: актуарная математика, прикладная математика, информатика, экономическая
+    кибернетика, компьютерная безопасность, прикладная информатика.'
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - актуарная математика
+  - прикладная математика
+  - экономическая кибернетика
+  - компьютерная безопасность
+  - прикладная информатика
+  - информатика
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 0.83
+    evidence: 'для оформления практики** * программа к гос.экзамену (специальность: прикладная математика) + [посмотреть программу (специальность:
+      прикладная математика)](http'
+  - url: https://fpmi.bsu.by/catalog-of-academic-disciplines
+    share: 1.0
+    evidence: 'специальность: 1-31 03 04 «информатика» * специальность: 1-31 03 05 «актуарная математика» * специальность: 1-31 03 06 «экономическая
+      кибернетика (по направлен'
+  - url: https://fpmi.bsu.by/history-2015
+    share: 1.0
+    evidence: 'дипломы специалистов вручены 230 студентам, из них по специальностям: актуарная математика - 17 , информатика - 63, кибербезопасность
+      - 18, прикладная математик'
+  - url: https://fpmi.bsu.by/history%202025
+    share: 0.83
+    evidence: 'та получили 314 студентов, из них 13 - с отличием. по специальностям: актуарная математика - 14 (включая 1 с отличием), информатика
+      - 101 (7 из них с отличием),'
+  - url: https://fpmi.bsu.by/history-2002
+    share: 0.83
+    evidence: по специальности “экономическая кибернетика” и 17 — по специальности “актуарная математика”. 45 выпускников получили диплом с отличием.
+      * горячкин в. в., климов
+  - url: https://fpmi.bsu.by/history-2005
+    share: 0.83
+    evidence: 03 03 «прикладная математика», 1-31 03 04 «информатика», 1-31 03 05 «актуарная математика», 1-31 03 06 «экономическая кибернетика»
+      / с. п. бондаренко, а. н. ис
+  more_candidates: 13
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/catalog-of-academic-disciplines
+  - https://fpmi.bsu.by/history-2015
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/history-2002
+  - https://fpmi.bsu.by/history-2005
+  reviewed: false
+- q: Какие документы регулируют распределение выпускников?
+  a: Распределение регулируется Кодексом Республики Беларусь об образовании, Положением о порядке распределения (постановление Совмина № 572)
+    и Положением о порядке возмещения средств.
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - '572'
+  - кодекс
+  - республи
+  - белару
+  - положени
+  - совми
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 0.83
+    evidence: дено постановлением совета министров республики беларусь 31.08.2022 n 572).](/sites/default/files/docs/polozhenie%20o%20poryadke%20raspredeleni
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  reviewed: false
+- q: С какими организациями факультет имеет договоры о подготовке специалистов?
+  a: Факультет имеет договоры с более чем 120 организациями, включая Национальный банк РБ, АСБ Беларусбанк, Приорбанк, ЭПАМ Системз, АйБиЭй АйТи
+    Парк, Итранзишэн, НаучСофт, ЯндексБел и ОИПИ НАН Беларуси.
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - '120'
+  - национальн
+  - беларусба
+  - приорба
+  - систе
+  - парк
+  - итранзиш
+  - науч
+  - янде
+  - белару
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: ений», ооо «яндексбел», гну «оипи нан беларуси» и другие (всего более 120). **выпускники факультета составляют основу кадрового
+      потенциала** мн
+  - url: https://fpmi.bsu.by/node/368
+    share: 0.9
+    evidence: ндекс-бел, вайбер-медиа, гейм-стрим (wargaming) и другие (всего более 120). обеспечение всех форм дополнительного образования в
+      том числе, пред
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/node/368
+  reviewed: false
+- q: Как составить запрос о распределении конкретного выпускника?
+  a: Запрос о распределении составляется на официальном бланке предприятия с указанием почтового адреса. Образец можно скачать на сайте.
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - официальном бланке
+  - почтового адреса
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: d1%83%d1%81%d0%ba%d0%bd%d0%b8%d0%ba%d0%b0.doc) письмо составляется на официальном бланке предприятия с указанием почтового адреса.
+      **организации и учреждения,
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  reviewed: false
+- q: Можно ли продолжить образование после окончания факультета?
+  a: Да, выпускники могут продолжить образование в рамках второй ступени (магистратуры) и получить квалификацию магистра.
+  url: https://fpmi.bsu.by/graduate
+  facts:
+  - магистратуры
+  candidates:
+  - url: https://fpmi.bsu.by/graduate
+    share: 1.0
+    evidence: 5.doc) (без пункта об оплате) 3. [дневник практики для бакалавриата и магистратуры](https://fpmi.bsu.by/sites/default/files/docs/%d0%94%d0%bd%d0%b5%d0%b
+  - url: https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+    share: 1.0
+    evidence: т продолжить свое образование на факультете [в рамках второй ступени (магистратуры)] и получить востребованную квалиф
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: 'иема на углубленное высшее образование (в магистратуру) специальность магистратуры: 7-06-0533-05 прикладная математика и информатика;
+      дисциплина вступит'
+  - url: https://fpmi.bsu.by/history-1997
+    share: 1.0
+    evidence: ать», нпп «адл», маз, нпо «агат-систем» и др. состоялся первый выпуск магистратуры факультета. первым магистром, подготовленным
+      на фпми, стала шабуневич
+  - url: https://fpmi.bsu.by/history-2007
+    share: 1.0
+    evidence: скников первой и второй ступеней образования. с этого года выпускники магистратуры должны отработать по направлению 2 года. в декабре
+      заведующий кафедро
+  - url: https://fpmi.bsu.by/history-2018
+    share: 1.0
+    evidence: 'я статистика для экономистов : учебник и практикум для бакалавриата и магистратуры / под общ. ред. г. а. медведева. — 2-е изд.,
+      испр. и доп. — москва: и'
+  more_candidates: 1
+  answer_pages:
+  - https://fpmi.bsu.by/graduate
+  - https://fpmi.bsu.by/Principles-and-disciplines-of-learning
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  - https://fpmi.bsu.by/history-1997
+  - https://fpmi.bsu.by/history-2007
+  - https://fpmi.bsu.by/history-2018
+  reviewed: false
+- q: Какие кафедры есть на ФПМИ?
+  a: 'На факультете есть кафедры: биомедицинской информатики, фундаментальной математики и интеллектуальных систем, вычислительной математики,
+    дискретной математики и алгоритмики, информационных систем управления, компьютерных технологий и систем, математического моделирования и анализа
+    данных, методов оптимального управления, многопроцессорных систем и сетей, теории вероятностей и математической статистики, технологий программирования.'
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - биомедицинской
+  - фундаментальной
+  - вычислительной
+  - дискретной
+  - информационных систем
+  - компьютерных технологий
+  - математического моделирования
+  - оптимального управления
+  - многопроцессорных
+  - теории вероятностей
+  - технологий программирования
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: '[кафедра биомедицинской информатики] *проспект независимости,'
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: '** - кандидат физико-математических наук, доцент, заведующий кафедрой биомедицинской информатики фпми бгу, заместитель декана на
+      общественных началах по н'
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: нных систем управления 6. белько виктор иванович, заведующий кафедрой биомедицинской информатики 7. андрушкевич иосиф евгеньевич,
+      заведующий кафедрой мног
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 0.91
+    evidence: yers/110287-d> 24. **размыслович георгий прокофьевич** доцент кафедры фундаментальной математики и интеллектуальных систем <https://bsu.by/best_employers/1
+  - url: https://fpmi.bsu.by/node/1385
+    share: 0.91
+    evidence: дра информационных систем управления (ису) 30 мая (вторник) – кафедра биомедицинской информатики (бми) [объявления] сб, 05/13/2023
+      - 22:30
+  - url: https://fpmi.bsu.by/node/758
+    share: 0.91
+    evidence: кретной математики и алгоритмики (дма) **19 мая** (четверг) – кафедра биомедицинской информатики (бми) **20 мая** (пятница) – кафедра
+      многопроцессорных си
+  more_candidates: 3
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/node/1385
+  - https://fpmi.bsu.by/node/758
+  reviewed: false
+- q: В каком кабинете находится кафедра биомедицинской информатики?
+  a: Кафедра биомедицинской информатики находится в кабинете 533 (проспект Независимости, дом 4).
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '533'
+  - независимос
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ttps://fpmi.bsu.by/node/1468) *проспект независимости, дом 4, кабинет 533, телефон 209-50-05* [кафедра фундаментальной математики
+      и интеллектуа
+  - url: https://fpmi.bsu.by/admission-rules-for-master-programs
+    share: 1.0
+    evidence: 'высшее образование (в магистратуру) специальность магистратуры: 7-06-0533-05 прикладная математика и информатика; дисциплина вступительного
+      исп'
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: кандидат физико-математических наук, доцент пр. независимости, 4, к. 533 тел. (+375-17) 209-50-05 belko@bsu.by график приема по
+      личным вопроса
+  - url: https://fpmi.bsu.by/node/1470
+    share: 1.0
+    evidence: 'анализа данных #### **профилизации кафедры**: **специальность: 6-05-0533-10 информатика** профилизации: «информационные интеллектуальные
+      систе'
+  - url: https://fpmi.bsu.by/student
+    share: 1.0
+    evidence: b%d1%81%d1%88.%20%d0%b0%d0%bd%d0%b3%d0%bb.pdf) * [специальность 6-05-0533-09 «прикладная математика»](https://fpmi.bsu.by/sites/default/files/d
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  - https://fpmi.bsu.by/admission-rules-for-master-programs
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/node/1470
+  - https://fpmi.bsu.by/student
+  reviewed: false
+- q: Какой телефон у кафедры компьютерных технологий и систем?
+  a: 'Телефон кафедры компьютерных технологий и систем: 209-50-79.'
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2095079'
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Где найти кафедру теории вероятностей?
+  a: Кафедра теории вероятностей и математической статистики находится на проспекте Независимости, дом 4, кабинет 548, телефон 209-51-29.
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2095129'
+  - '548'
+  - независимос
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ''
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  reviewed: false
+- q: Есть ли на факультете кафедра методов оптимального управления?
+  a: Да, кафедра методов оптимального управления есть. Она находится в кабинете 528, телефон 209-50-74.
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2095074'
+  - '528'
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ''
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  reviewed: false
+- q: Какой номер кабинета у кафедры многопроцессорных систем и сетей?
+  a: Кафедра многопроцессорных систем и сетей располагается в кабинете 540.
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '540'
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ps://fpmi.bsu.by/kafedra-mcc) *проспект независимости, дом 4, кабинет 540, телефон 209-53-34* [кафедра теории вероятностей и математической
+      ста
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  reviewed: false
+- q: Как связаться с кафедрой дискретной математики и алгоритмики?
+  a: Связаться с кафедрой дискретной математики и алгоритмики можно по телефону 209-50-80 (заведующий) или 209-54-71 (кабинет 530).
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2095080'
+  - '2095471'
+  - '530'
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/kafedra-DMA
+    share: 1.0
+    evidence: ''
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  - https://fpmi.bsu.by/kafedra-DMA
+  reviewed: false
+- q: Какие научные лаборатории есть при кафедре вычислительной математики?
+  a: При кафедре вычислительной математики есть НИЛ (кабинет 525, телефон 209-50-63).
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2095063'
+  - '525'
+  candidates:
+  - url: https://fpmi.bsu.by/departments
+    share: 1.0
+    evidence: ''
+  answer_pages:
+  - https://fpmi.bsu.by/departments
+  reviewed: false
+- q: Где можно найти информацию о защитах диссертаций на кафедре ИСУ?
+  a: Информация о сотрудниках и аспирантах кафедры ИСУ, защитивших диссертации, доступна в документе по ссылке на странице кафедр (https://fpmi.bsu.by/sites/default/files/docs/2025.06.26.%20%D0%97%D0%B0%D1%89%D0%B8%D1%82%D1%8B%20%D0%BD%D0%B0%20%D0%BA%D0%B0%D1%84%D0%B5%D0%B4%D1%80%D0%B5%20%D0%98%D0%A1%D0%A3.doc).
+  url: https://fpmi.bsu.by/departments
+  facts:
+  - '2025'
+  - '06'
+  - '26'
+  - '20'
+  - '97'
+  - '89'
+  - '82'
+  - '84'
+  - '80'
+  - '98'
+  candidates:
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 1.0
+    evidence: 'тренное и дополненное / котов в.м. [и др.] – минск : народная асвета, 2025. – 183 с. 2. курбацкий, а.н. сложные интегрированные
+      программные сист'
+  - url: https://fpmi.bsu.by/kafedra-ISU
+    share: 1.0
+    evidence: управления (ису) фпми,*](https://fpmi.bsu.by/sites/default/files/docs/2025.06.26.%20%d0%97%d0%b0%d1%89%d0%b8%d1%82%d1%8b%20%d0%bd%d0%b0%20%d0%ba
+  - url: https://fpmi.bsu.by/scientific-schools
+    share: 1.0
+    evidence: х - 10 молодыми учеными](https://fpmi.bsu.by/sites/default/files/docs/2025.06.26.%20%d0%97%d0%b0%d1%89%d0%b8%d1%82%d1%8b%20%d0%bd%d0%b0%20%d0%ba
+  - url: https://fpmi.bsu.by/SRL-PVA-public
+    share: 0.9
+    evidence: ы основные результаты работы лаборатории** 1. aims mathematics (2024, 2025) 2. algorithms (2024) 3. annals of operations research
+      (2002, 2006, 2
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 0.9
+    evidence: тического моделирования и анализа данных по совместительству в 2023 - 2025 гг. среди сотрудников работали более 40 преподавателей,
+      которые пришл
+  - url: https://fpmi.bsu.by/fpmi-v-cmi-2010
+    share: 0.9
+    evidence: уют в математическом турнире в минске] (open.by) * [а профессору слабо?] (mk
+  more_candidates: 13
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  - https://fpmi.bsu.by/kafedra-ISU
+  - https://fpmi.bsu.by/scientific-schools
+  - https://fpmi.bsu.by/SRL-PVA-public
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/fpmi-v-cmi-2010
+  reviewed: false
+- q: Какие приоритетные направления научных исследований реализуются на ФПМИ?
+  a: Научные исследования проводятся в соответствии с приоритетными направлениями, утвержденными Указом Президента РБ № 156 от 7 мая 2020 г. на
+    2021-2025 годы.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '0212025'
+  - '156'
+  - '2020'
+  - указ
+  - президен
+  candidates:
+  - url: https://fpmi.bsu.by/Areas-of-scientific-research
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/node/754
+    share: 0.8
+    evidence: утвержденным указом президента республики беларусь от 7 мая 2020 г. №156 «о приоритетных направлениях научной, научно-технической
+      и инновацион
+  answer_pages:
+  - https://fpmi.bsu.by/Areas-of-scientific-research
+  - https://fpmi.bsu.by/node/754
+  reviewed: false
+- q: Сколько НИР, финансируемых из госбюджета, выполнялось на факультете в 2024 году?
+  a: В 2024 году на ФПМИ выполнялось 13 НИР, финансируемых за счет государственного бюджета.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '2024'
+  - '13'
+  candidates:
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 1.0
+    evidence: 'тренное и дополненное / котов в.м. [и др.] – минск : народная асвета, 2024. – 183 с. 1. abameyko s.v., gurevich i.b., yashina v.v..
+      the formatio'
+  - url: https://fpmi.bsu.by/2024-year-of-quality
+    share: 1.0
+    evidence: изображение ![2024 год - год качества](/sites/default/files/img/2024-year-of-quality.jpg
+  - url: https://fpmi.bsu.by/cooperation
+    share: 1.0
+    evidence: 'арегистрироваться на мероприятие можно на сайте: <https://fpmi.bsu.by/2024-11-01-t1-days>. теги [сотрудничество с компаниями] *
+      [п'
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: щий кафедрой дискретной математики и алгоритмики, профессор, в 2023 и 2024 гг получал награду **"за выдающееся наставничество",
+      а в 2025 - «за в
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: 'ода: * за золотые награды в международных олимпиадах и конкурсах 2023–2024 годов были отмечены второкурсник [фпми] матвей'
+  - url: https://fpmi.bsu.by/news/2024-11-01-dayT1
+    share: 1.0
+    evidence: изображение ![день t1 на фпми 1 ноября 2024 года] приглашаем на де
+  more_candidates: 18
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  - https://fpmi.bsu.by/2024-year-of-quality
+  - https://fpmi.bsu.by/cooperation
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history%202025
+  - https://fpmi.bsu.by/news/2024-11-01-dayT1
+  reviewed: false
+- q: Какие институты созданы на базе факультета?
+  a: На базе факультета работают Институт повышения квалификации и переподготовки в области технологий информатизации и управления БГУ и Научно-исследовательский
+    институт прикладных проблем математики и информатики (НИИ ППМИ).
+  url: https://fpmi.bsu.by/science
+  facts:
+  - инстит
+  - научно-исследовательский
+  candidates:
+  - url: https://fpmi.bsu.by/about
+    share: 1.0
+    evidence: 'сотрудничестве с ним учреждения бгу со статусом юридического лица: «[институт технологий информатизации и управления]» и «['
+  - url: https://fpmi.bsu.by/conferences-archive-table
+    share: 1.0
+    evidence: '209-50-70, +375-29-172-14-41 zadvorny@bsu.by гуо «витебский областной институт развития образования»; срок проведения: г. витебск,
+      4-5 июля 2024 г'
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: слительной математики 26. толсташов александр олегович, директор гуо "институт повышения квалификации и переподготовки в области
+      технологий информ
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: ин юрий семенович** директор учреждения бгу «научно-исследовательский институт прикладных проблем математики и информатики", профессор
+      кафедры мат
+  - url: https://fpmi.bsu.by/history-1996
+    share: 1.0
+    evidence: ьтета бизнеса и информационных технологий в брестском политехническом институте. руководителем назначен доцент л. в. образцов. для
+      проведения и ко
+  - url: https://fpmi.bsu.by/history-2000
+    share: 1.0
+    evidence: атов наук. в структуре бгу 20 факультетов, 5 научно-исследовательских институтов и институтов повышения квалификации, 4 национальных
+      научных центр
+  more_candidates: 11
+  answer_pages:
+  - https://fpmi.bsu.by/about
+  - https://fpmi.bsu.by/conferences-archive-table
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history-1996
+  - https://fpmi.bsu.by/history-2000
+  reviewed: false
+- q: Кто является председателем Совета молодых учёных ФПМИ?
+  a: Председателем Совета молодых учёных является Молочко Илья Павлович, старший преподаватель кафедры дискретной математики и алгоритмики (тел.
+    209-54-71).
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '2095471'
+  - сове
+  - молоч
+  - илья
+  - павлов
+  candidates:
+  - url: https://fpmi.bsu.by/young-scientists
+    share: 1.0
+    evidence: ''
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 0.8
+    evidence: дных проблем математики и информатики" 30. председатель студенческого совета факультета 31. председатель студенческого совета общежития
+      № 6 бгу
+  answer_pages:
+  - https://fpmi.bsu.by/young-scientists
+  - https://fpmi.bsu.by/faculty-council
+  reviewed: false
+- q: Какие академики НАН Беларуси работают на факультете?
+  a: 'На факультете работают по совместительству два академика НАН Беларуси: Абламейко Сергей Владимирович и Харин Юрий Семенович.'
+  url: https://fpmi.bsu.by/science
+  facts:
+  - белару
+  - абламей
+  - серг
+  - владимиров
+  - харин
+  - юрий
+  - семенов
+  candidates:
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: пьютерная безопасность | харин юрий семенович д.ф.-м.н., академик нан беларуси, директор научно-исследовательского института прикладных
+      проблем ма
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: ', 3 курс 6. **харин юрий семенович,** директор нии ппми, академик нан беларуси - в 1998 году **международный биографический центр
+      (г. кембридж)**'
+  - url: https://fpmi.bsu.by/highly-qualified-scientific-personnel
+    share: 1.0
+    evidence: сотрудник отдела дифференциальных уравнений института математики нан беларуси **на факультете работают два академика нан беларуси,
+      среди штатных
+  - url: https://fpmi.bsu.by/history-2011
+    share: 1.0
+    evidence: 'и массопереноса в природных дисперсных средах» / г.п. бровка - минск: беларус. навука, 2011– isbn 978-985-08-1337-4. - 363 с. 22.
+      а.и., булатов в.'
+  - url: https://fpmi.bsu.by/node/768
+    share: 1.0
+    evidence: дарственный университет объединенный институт проблем информатики нан беларуси **председатель конгресса** *абламейко сергей владимирович
+      –*академи
+  - url: https://fpmi.bsu.by/history-2008
+    share: 0.86
+    evidence: тов imagine cup 2008 , проведенный корпорацией майкрософт. команда из беларуси, в состав которой входил магистрант фпми юрий мазаник,
+      заняла второ
+  more_candidates: 2
+  answer_pages:
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/highly-qualified-scientific-personnel
+  - https://fpmi.bsu.by/history-2011
+  - https://fpmi.bsu.by/node/768
+  - https://fpmi.bsu.by/history-2008
+  reviewed: false
+- q: Кто является основоположником научной школы 'Математические методы оптимального управления'?
+  a: Основоположником школы является первый заведующий кафедрой методов оптимального управления Рафаил Фёдорович Габасов.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - рафа
+  - федоров
+  - габас
+  candidates:
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: х систем и сетей <https://bsu.by/best_employers/22969-d> 6. **габасов рафаил федорович** профессор кафедры методов оптимального
+      управления работ
+  - url: https://fpmi.bsu.by/kafedra-MOU
+    share: 1.0
+    evidence: начен специально приглашенный из свердловска (г.екатеринбург) габасов рафаил федорович, которому в 1971 году было присвоено звание
+      профессора. [
+  - url: https://fpmi.bsu.by/scientific-schools
+    share: 1.0
+    evidence: йловны. [**первый заведующий кафедрой методов оптимального управления рафаил федорович габасов**](https://obm.bsu.by/matematiki/gabasov-rafail-f
+  - url: https://fpmi.bsu.by/the-first-ones
+    share: 1.0
+    evidence: мат. наук, профессор, заведующий кафедрой высшей математики * габасов рафаил федорович, доктор физ.-мат. наук, профессор, заведующий
+      кафедрой ме
+  answer_pages:
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/kafedra-MOU
+  - https://fpmi.bsu.by/scientific-schools
+  - https://fpmi.bsu.by/the-first-ones
+  reviewed: false
+- q: Какая научная школа функционирует под руководством профессоров Левакова и Васьковского?
+  a: Под руководством профессоров А.А. Левакова и М.М. Васьковского функционирует научная школа «Стохастические дифференциальные уравнения».
+  url: https://fpmi.bsu.by/science
+  facts:
+  - стохастическ
+  - стохастические дифференциальные уравнения
+  candidates:
+  - url: https://fpmi.bsu.by/history-2010
+    share: 1.0
+    evidence: . задач. мн.:"бел. ассоц. "конкурс", 2010. -- 36 c. 28. леваков а.а. «стохастические дифференциальные уравнения» минск. бгу. 2009г.
+      231с. 29. леваков а.
+  - url: https://fpmi.bsu.by/node/1591
+    share: 1.0
+    evidence: ными производными. математическое моделирование», «теория управления. стохастические дифференциальные уравнения», «методика преподавания
+      математики». ор
+  - url: https://fpmi.bsu.by/scientific-schools
+    share: 1.0
+    evidence: ициально зарегистрированная в реестре научных школ бгу научная школа «стохастические дифференциальные уравнения» (руководители -
+      профессора леваков анат
+  - url: https://fpmi.bsu.by/taxonomy/term/4
+    share: 1.0
+    evidence: ными производными. математическое моделирование», «теория управления. стохастические дифференциальные уравнения», «методика преподавания
+      математики». те
+  answer_pages:
+  - https://fpmi.bsu.by/history-2010
+  - https://fpmi.bsu.by/node/1591
+  - https://fpmi.bsu.by/scientific-schools
+  - https://fpmi.bsu.by/taxonomy/term/4
+  reviewed: false
+- q: Где и когда прошел 11-й Международный конгресс по информатике CSIST'2025?
+  a: 11-й Международный конгресс по информатике (CSIST'2025) прошел в БГУ на базе факультета в период 29-31 октября 2025 года.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '11'
+  - '2025'
+  - '29'
+  - '31'
+  - международн
+  - csist
+  candidates:
+  - url: https://fpmi.bsu.by/conferences-archive-table
+    share: 1.0
+    evidence: 'тия (выставка, конгресс, симпозиум, конференция, совещание, семинар): 11-й международный конгресс по информатике: информационные
+      системы и тех'
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: 'титута прикладных проблем математики и информатики бгу, беларусь #### 11-й международный конгресс по информатике: информационные
+      системы и тех'
+  - url: https://fpmi.bsu.by/node/1470
+    share: 1.0
+    evidence: 'ктуального анализа данных * нейронные сети **специальность: 6-05-0533-11 прикладная информатика** профилизация «информационные
+      аналитические с'
+  - url: https://fpmi.bsu.by/node/1505
+    share: 1.0
+    evidence: 'организационный комитет приглашает принять участие в работе **11-го международного конгресса по информатике: информационные системы
+      и'
+  - url: https://fpmi.bsu.by/taxonomy/term/4
+    share: 1.0
+    evidence: '/taxonomy/term/4) * [подробнее о 29 октября 2025 года начинает работу 11-й международный конгресс по информатике: информационные
+      системы и тех'
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 0.83
+    evidence: and oxygen dynamics near fuelbreaks. baltic j. modern computing, vol. 11 (2023), no. 2, pp. 226–240 <https://doi.org/10.22364/bjmc.2023.11.2.0
+  more_candidates: 9
+  answer_pages:
+  - https://fpmi.bsu.by/conferences-archive-table
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/node/1470
+  - https://fpmi.bsu.by/node/1505
+  - https://fpmi.bsu.by/taxonomy/term/4
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  reviewed: false
+- q: Сколько научных статей опубликовали сотрудники ФПМИ в 2024 году?
+  a: В 2024 году сотрудники ФПМИ опубликовали 212 научных статей, из них 140 в Республике Беларусь и 72 за рубежом.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '2024'
+  - '212'
+  - '140'
+  - '72'
+  - республи
+  - белару
+  candidates:
+  - url: https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+    share: 1.0
+    evidence: 'тренное и дополненное / котов в.м. [и др.] – минск : народная асвета, 2024. – 183 с. 1. abameyko s.v., gurevich i.b., yashina v.v..
+      the formatio'
+  - url: https://fpmi.bsu.by/node/1614
+    share: 0.83
+    evidence: 'минск : бгу, 2023. – 183 с. : ил. – библиогр.: с. 182–183. № 002319022024, деп. в бгу 19.02.2024 лицензия: info: eu-repo/semantics/openaccess
+      <'
+  answer_pages:
+  - https://fpmi.bsu.by/%D1%80ublications-in-scientific-journals
+  - https://fpmi.bsu.by/node/1614
+  reviewed: false
+- q: Когда проводятся «Восьмые Богдановские чтения»?
+  a: Международная математическая конференция «Восьмые Богдановские чтения. Дифференциальные уравнения» проводится со 02 по 05 декабря 2025 года.
+  url: https://fpmi.bsu.by/science
+  facts:
+  - '02'
+  - '05'
+  - '2025'
+  - восьм
+  - богдановск
+  - восьмые богдановские чтения. дифференциальные уравнения
+  candidates:
+  - url: https://fpmi.bsu.by/conferences-archive-table
+    share: 1.0
+    evidence: '-51-29 e-mail: tvims@bsu.by; срок проведения: г. минск, 22-24 апреля 2024 г.; сайт конференции: https://fpmi.bsu.by/tvims-2024
+      № п/п: 2; наиме'
+  - url: https://fpmi.bsu.by/taxonomy/term/4
+    share: 1.0
+    evidence: '[конференции и семинары] * [подробнее о 29 октября 2025 года начинает работу 11-й международный конгресс по информатике: инф'
+  - url: https://fpmi.bsu.by/history%202025
+    share: 0.83
+    evidence: й руководитель - краснопрошин в.в. диссертация признана вак лучшей в 2025 году в номинации **«технические, военные науки и архитектура».**
+      **к
+  answer_pages:
+  - https://fpmi.bsu.by/conferences-archive-table
+  - https://fpmi.bsu.by/taxonomy/term/4
+  - https://fpmi.bsu.by/history%202025
+  reviewed: false
+- q: Где можно найти правила внутреннего трудового распорядка БГУ?
+  a: Правила внутреннего трудового распорядка БГУ можно найти по ссылке на странице 'Нормативные документы для сотрудников'.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - нормативн
+  - нормативные документы для сотрудников
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Где куратору найти материалы для информационных часов?
+  a: Материалы в помощь куратору для кураторских и информационных часов доступны по ссылке на облачном хранилище (nextcloud.bsu.by).
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - nextcloud
+  candidates:
+  - url: https://fpmi.bsu.by/curator
+    share: 1.0
+    evidence: алы в помощь куратору для кураторских и информационных часов] [ежегодный конкурс кураторов учебных групп]
+  answer_pages:
+  - https://fpmi.bsu.by/curator
+  reviewed: false
+- q: Кто является председателем профбюро ФПМИ?
+  a: Председателем профбюро ФПМИ является Кондратьева Ольга Михайловна.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - кондратье
+  - ольга
+  - михайлов
+  candidates:
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: 'и к жигалко елене николаевне, к.543, 209-54-43 ## комитет профбюро 1. кондратьева ольга михайловна - председатель профбюро фпми
+      2. жигалко елена нико'
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: са станиславовна, доцент кафедры компьютерных технологий и систем 13. кондратьева ольга михайловна, старший преподаватель кафедры
+      многопроцессорных с
+  answer_pages:
+  - https://fpmi.bsu.by/Trade-union
+  - https://fpmi.bsu.by/faculty-council
+  reviewed: false
+- q: Кто отвечает за спортивную работу в профбюро?
+  a: Ответственным за спортивную работу в профбюро является Пирштук Иван Казимирович.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - пиршт
+  - иван
+  - казимиров
+  candidates:
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: охране труда 5. остаповец ирина владимировна - член профбюро фпми 6. пирштук иван казимирович - отв. за спортивную работу **план
+      работы профбюро
+  - url: https://fpmi.bsu.by/tvims-2024
+    share: 1.0
+    evidence: ел александрович**, старший преподаватель кафедры твимс, магистр; * **пирштук иван казимирович**, старший научный сотрудник нии
+      прикладных пробле
+  answer_pages:
+  - https://fpmi.bsu.by/Trade-union
+  - https://fpmi.bsu.by/tvims-2024
+  reviewed: false
+- q: Какую должность в профбюро занимает Утрушкина Елена Владимировна?
+  a: Утрушкина Елена Владимировна ответственна за информационную часть и культмассовую работу.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - елена
+  - владимиров
+  candidates:
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: кондратьева ольга михайловна - председатель профбюро фпми 2. жигалко елена николаевна - зам. председателя профбюро фпми 3. утрушкина
+      елена влади
+  - url: https://fpmi.bsu.by/csist-2025
+    share: 1.0
+    evidence: бгу, - *подготовка к публикации материалов конгресса.* * **утрушкина елена владимировна -** начальник центра образовательных инноваций
+      фпми бгу
+  - url: https://fpmi.bsu.by/dean-office
+    share: 1.0
+    evidence: 4 тел. (+375-17) 209-55-21 ryabova@bsu.by ведущий специалист апарович елена николаевна пр. независимости, 4, к. 434 тел. (+375-17)
+      209-55-38 apar
+  - url: https://fpmi.bsu.by/faculty-council
+    share: 1.0
+    evidence: иколаевич, заведующий кафедрой технологий программирования 18. левчук елена аркадьевна, доцент кафедры технологий программирования
+      19. малюгин вл
+  - url: https://fpmi.bsu.by/faculty-is-proud-of-them
+    share: 1.0
+    evidence: адольф федорович 14. размыслович георгий прокофьевич 15. соболевская елена павловна 16. труш николай николаевич 17. харин юрий семенович
+      18. шал
+  - url: https://fpmi.bsu.by/history%202025
+    share: 1.0
+    evidence: леонидовна, специалист по обеспечению учебного процесса * славинская елена витальевна, специалист по обеспечению учебного процесса
+      i категории.
+  more_candidates: 6
+  answer_pages:
+  - https://fpmi.bsu.by/Trade-union
+  - https://fpmi.bsu.by/csist-2025
+  - https://fpmi.bsu.by/dean-office
+  - https://fpmi.bsu.by/faculty-council
+  - https://fpmi.bsu.by/faculty-is-proud-of-them
+  - https://fpmi.bsu.by/history%202025
+  reviewed: false
+- q: Кто является общественным инспектором по охране труда на факультете?
+  a: Общественным инспектором по охране труда является Кадурина Ольга Григорьевна.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - кадури
+  - ольга
+  - григорьев
+  candidates:
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: адимировна - отв. за информационную часть, за культмассовую работу 4. кадурина ольга григорьевна - общественный инспектор по охране
+      труда 5. остап
+  answer_pages:
+  - https://fpmi.bsu.by/Trade-union
+  reviewed: false
+- q: Какие мероприятия есть в плане работы профбюро?
+  a: 'В плане работы профбюро: новогодние праздники для детей, посещение театров и выставок, празднование Дня факультета, спартакиада, оздоровление
+    сотрудников, экскурсии.'
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - новогодние праздники
+  - театров
+  - спартакиада
+  - оздоровление
+  - экскурсии
+  candidates: []
+  answer_pages: []
+  reviewed: false
+- q: Какое место заняла команда ФПМИ в спартакиаде работников БГУ в 2025 году?
+  a: Команда ФПМИ заняла итоговое 8-е место из 20 команд-участников в спартакиаде работников БГУ.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - '20'
+  candidates:
+  - url: https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+    share: 1.0
+    evidence: '## первый (квалификационный) этап командного чемпионата 2024 6 октября 2024 года на базе фпми бгу состоялся первый этап чемпиона'
+  - url: https://fpmi.bsu.by/2024-11-01-T1-days
+    share: 1.0
+    evidence: 'tech/dayt1) ## как стать участником хакатона **1 этап хакатона (15.10.2024 - 31.10.2024)** — онлайн-тестирование по основам программирования
+      н'
+  - url: https://fpmi.bsu.by/2024-year-of-quality
+    share: 1.0
+    evidence: изображение ![2024 год - год качества](/sites/default/files/img/2024-year-of-quality.j
+  - url: https://fpmi.bsu.by/Admissions-campaign
+    share: 1.0
+    evidence: '## расписание работы приемной комиссии 2026 **сроки приема документов у абитуриентов** * целевой набор: **с 27'
+  - url: https://fpmi.bsu.by/Areas-of-scientific-research
+    share: 1.0
+    evidence: льности, утвержденными указом президента республики беларусь от 7 мая 2020 г. № 156 «о приоритетных направлениях научной, научно-технической
+      и
+  - url: https://fpmi.bsu.by/Exam-preparation-abiturient
+    share: 1.0
+    evidence: 'k-postupleniiu) #### 38-я международная олимпиада по информатике (ioi 2026) масштабное интеллектуальное состязание прошло с 9 по
+      16 августа, в'
+  more_candidates: 542
+  note: 'факты — только короткие числа: кандидаты ненадёжны'
+  answer_pages:
+  - https://fpmi.bsu.by/%D1%82eam-%D1%80rogramming-%D1%81hampionship%202024
+  - https://fpmi.bsu.by/2024-11-01-T1-days
+  - https://fpmi.bsu.by/2024-year-of-quality
+  - https://fpmi.bsu.by/Admissions-campaign
+  - https://fpmi.bsu.by/Areas-of-scientific-research
+  - https://fpmi.bsu.by/Exam-preparation-abiturient
+  reviewed: false
+- q: Какое место заняла команда ФПМИ в шахматах на спартакиаде 2025-2026 учебного года и кто играл?
+  a: Команда ФПМИ заняла 3-е место в шахматах. За команду играли Комаровский И.В., Полевиков В.К., Гайдук А.Н., Поляков Н.Я. и Мицкевич М.Н.
+  url: https://fpmi.bsu.by/employee
+  facts:
+  - комаровск
+  - полевик
+  - гайд
+  - поляк
+  - мицкев
+  candidates:
+  - url: https://fpmi.bsu.by/Trade-union
+    share: 1.0
+    evidence: 'фпми **в шахматах – 3-ое место**. за команду фпми в шахматах играли: комаровский и.в., полевиков в.к., гайдук а.н., поляков н.я.
+      и мицкевич м.н. доп'
+  answer_pages:
+  - https://fpmi.bsu.by/Trade-union
+  reviewed: false

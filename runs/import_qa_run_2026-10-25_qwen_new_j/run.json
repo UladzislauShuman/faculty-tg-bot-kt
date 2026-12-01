@@ -1,0 +1,53 @@
+{
+  "id" : "import_qa_run_2026-10-25_qwen_new_j",
+  "createdAt" : "2026-10-24T21:00:07Z",
+  "status" : "FINISHED",
+  "settings" : {
+    "label" : "Прогон H, первая попытка — Qwen 3.8 Flash, 10 разделов",
+    "note" : "Вопросы 127–223 без ответа — кончилась квота модели. Действительны только вопросы 1–126. Импорт из out/qa_run_2026-10-25_qwen/new/e2e_judged.jsonl.",
+    "profile" : "",
+    "models" : {
+      "answer" : "qwen3.8-flash",
+      "fast" : "неизвестно",
+      "judge" : "qwen2.5:14b (локально), судья v2"
+    },
+    "parallelism" : 1,
+    "fallback" : false,
+    "judge" : true,
+    "overrides" : { }
+  },
+  "snapshot" : { },
+  "stages" : [ ],
+  "metrics" : {
+    "correct" : 0.4618834080717489,
+    "correct_single" : 0.4883720930232558,
+    "correct_dialog" : 0.44525547445255476,
+    "grade_correct" : 0.31390134529147984,
+    "faithful" : 0.9032258064516129,
+    "relevant" : 0.47085201793721976,
+    "no_info" : 0.03139013452914798,
+    "refusal" : 0.053811659192825115,
+    "failures" : 0.4349775784753363,
+    "fault_retrieval" : 0.05829596412556054,
+    "fault_generation" : 0.04484304932735426,
+    "page_hit" : 0.3273542600896861,
+    "needs_review" : 35.0,
+    "latency_p50" : 6.113,
+    "latency_p95" : 10.242,
+    "tokens_in_per_question" : null,
+    "tokens_out_per_question" : null,
+    "questions" : 223.0
+  },
+  "questions" : 223,
+  "cost" : {
+    "estimatedUsd" : null,
+    "estimateNote" : null,
+    "tokensIn" : 0,
+    "tokensOut" : 0,
+    "actualUsd" : 0.0
+  },
+  "imported" : true,
+  "source" : "out/qa_run_2026-10-25_qwen/new/e2e_judged.jsonl",
+  "finishedAt" : null,
+  "startedAt" : null
+}

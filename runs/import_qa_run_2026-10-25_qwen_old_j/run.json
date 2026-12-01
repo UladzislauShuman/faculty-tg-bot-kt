@@ -1,0 +1,53 @@
+{
+  "id" : "import_qa_run_2026-10-25_qwen_old_j",
+  "createdAt" : "2026-10-24T21:00:09Z",
+  "status" : "FINISHED",
+  "settings" : {
+    "label" : "Прогон H, первая попытка — старые настройки (сорван)",
+    "note" : "Все ответы — перегрузка, квота модели кончилась до начала. Цифры недействительны. Импорт из out/qa_run_2026-10-25_qwen/old/e2e_judged.jsonl.",
+    "profile" : "",
+    "models" : {
+      "answer" : "неизвестно",
+      "fast" : "неизвестно",
+      "judge" : "qwen2.5:14b (локально), судья v2"
+    },
+    "parallelism" : 1,
+    "fallback" : false,
+    "judge" : true,
+    "overrides" : { }
+  },
+  "snapshot" : { },
+  "stages" : [ ],
+  "metrics" : {
+    "correct" : 0.0,
+    "correct_single" : 0.0,
+    "correct_dialog" : 0.0,
+    "grade_correct" : 0.0,
+    "faithful" : null,
+    "relevant" : 0.0,
+    "no_info" : 0.0,
+    "refusal" : 0.0,
+    "failures" : 1.0,
+    "fault_retrieval" : 0.0,
+    "fault_generation" : 0.0,
+    "page_hit" : 0.0,
+    "needs_review" : 0.0,
+    "latency_p50" : 4.632,
+    "latency_p95" : 6.62,
+    "tokens_in_per_question" : null,
+    "tokens_out_per_question" : null,
+    "questions" : 223.0
+  },
+  "questions" : 223,
+  "cost" : {
+    "estimatedUsd" : null,
+    "estimateNote" : null,
+    "tokensIn" : 0,
+    "tokensOut" : 0,
+    "actualUsd" : 0.0
+  },
+  "imported" : true,
+  "source" : "out/qa_run_2026-10-25_qwen/old/e2e_judged.jsonl",
+  "finishedAt" : null,
+  "startedAt" : null
+}

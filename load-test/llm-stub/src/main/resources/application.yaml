@@ -1,0 +1,64 @@
+# =============================================================================
+# Заглушка модели для нагрузочного теста (ADR-014). Любое значение переопределяется переменной окружения
+# (например, STUB_LIMITS_ENABLED=true, STUB_LIMITS_REQUESTSPERMINUTE=30) — так делают наложения compose в load-test/compose/.
+# =============================================================================
+spring:
+  application:
+    name: llm-stub
+  threads:
+    virtual:
+      # Каждый вызов спит 0,3–3 с. На виртуальных потоках сотни одновременных вызовов не упираются в пул Tomcat.
+      enabled: true
+  jackson:
+    # Формат OpenAI: prompt_tokens, finish_reason и т. п.
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      # Бот шлёт поля, которые заглушке не нужны (temperature, enable_thinking, max_tokens): их пропускаем.
+      fail-on-unknown-properties: false
+
+server:
+  port: 8089
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/prometheus: поступления stub.chat.received, исходы stub.calls и токены stub.tokens по модели.
+        include: health,prometheus
+
+stub:
+  # Фиксированная задержка имитации DashScope для сравнения железа.
+  rerank-delay: 300ms
+  # По каким словам промпта узнаётся роль (берутся из начала промптов бота rag/src/main/resources/prompts/base/).
+  # Проверяются по порядку ролей: классификатор, переписчик, сводка, генератор. Без совпадений — чат-ветка (CHAT).
+  markers:
+    CLASSIFIER: ["классификатор намерений"]
+    REWRITER: ["оптимизирующий запросы"]
+    SUMMARIZER: ["сжимающий историю"]
+    GENERATOR: ["РОЛЬ И НАЗНАЧЕНИЕ"]
+
+  # Задержка ответа модели по ролям, равномерно от min до max. [оценка: по заданию автора генерация Qwen ≈ 2–3 с,
+  # классификатор и переписчик — короткий ответ, ≈ 0,3–1 с; замер задержки Qwen по ролям не проводился]
+  latency:
+    classifier: { min: 300ms, max: 800ms }
+    rewriter: { min: 400ms, max: 1000ms }
+    summarizer: { min: 800ms, max: 1500ms }
+    generator: { min: 1500ms, max: 3000ms }
+    chat: { min: 800ms, max: 1500ms }
+
+  reply:
+    # Длина ответа генератора и чат-ветки, знаки. [замер: прогон H 2026-10-25, в среднем 135 токенов выхода × 3 знака ≈ 400]
+    answer-chars: 400
+    # Знаков на токен для оценки токенов (как bot.tokens.chars-per-token у бота).
+    chars-per-token: 3.0
+
+  # Имитация лимитов провайдера: окно на каждую модель, как у Alibaba (лимит на модель, ключи аккаунта суммируются).
+  # Превышение — сразу 429: limit_requests (RPM) или insufficient_quota (TPM). По умолчанию выключено: основной режим меряет свою ёмкость.
+  limits:
+    enabled: false
+    # Запросов в минуту на модель. [пересказ документации: qwen-flash в Сингапуре — 600]
+    requests-per-minute: 600
+    # Токенов (вход + выход) в минуту на модель. [пересказ документации: qwen-flash в Сингапуре — 5 000 000]
+    tokens-per-minute: 5000000
+    # Длина скользящего окна.
+    window: 60s

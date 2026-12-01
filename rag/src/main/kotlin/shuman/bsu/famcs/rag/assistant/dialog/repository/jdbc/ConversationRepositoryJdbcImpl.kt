@@ -1,5 +1,6 @@
 package shuman.bsu.famcs.rag.assistant.dialog.repository.jdbc
 
+import org.springframework.jdbc.core.simple.JdbcClient
 import shuman.bsu.famcs.rag.assistant.dialog.model.Author
 import shuman.bsu.famcs.rag.assistant.dialog.model.ChatSession
 import shuman.bsu.famcs.rag.assistant.dialog.model.SessionSummary
@@ -67,7 +68,13 @@ class ConversationRepositoryJdbcImpl(
         userId: TelegramId,
         now: Instant,
     ) {
-        db.query { jdbc ->
+        db.transaction { jdbc ->
+            jdbc
+                .sql("SELECT telegram_id FROM app_user WHERE telegram_id=? FOR UPDATE")
+                .param(userId.value)
+                .query(Long::class.java)
+                .list()
+            jdbc.sql("DELETE FROM question_job WHERE user_id=?").param(userId.value).update()
             jdbc
                 .sql("UPDATE chat_session SET closed_at = :at WHERE telegram_id = :id AND closed_at IS NULL")
                 .param("at", Timestamp.from(now))
@@ -81,7 +88,9 @@ class ConversationRepositoryJdbcImpl(
         question: String,
         answer: String,
         at: Instant,
-    ): Long = db.transaction { jdbc ->
+    ): Long = db.transaction { jdbc -> appendExchange(jdbc, sessionId, question, answer, at) }
+
+    internal fun appendExchange(jdbc: JdbcClient, sessionId: SessionId, question: String, answer: String, at: Instant): Long {
         val insert = "INSERT INTO message (session_id, author, body, created_at) VALUES (:session, :author, :body, :at) RETURNING id"
         // Идентификаторы выдаёт последовательность по порядку вставки: вопрос получает номер меньше, чем ответ.
         jdbc
@@ -105,7 +114,7 @@ class ConversationRepositoryJdbcImpl(
             .param("at", Timestamp.from(at))
             .param("session", sessionId.value)
             .update()
-        answerId
+        return answerId
     }
 
     override suspend fun recentMessages(

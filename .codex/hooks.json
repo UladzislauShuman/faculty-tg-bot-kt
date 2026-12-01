@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r \".tool_input.command // \\\"\\\"\" | grep -qE \"eval/holdout|qa-holdout|holdout/\" && { echo \"Заблокировано: rag/eval/holdout — отложенный набор, в сессиях настройки его не читают (см. CLAUDE.md, раздел «Отложенный набор»).\" >&2; exit 2; } || exit 0",
+            "statusMessage": "Проверка доступа к holdout"
+          }
+        ]
+      }
+    ]
+  }
+}

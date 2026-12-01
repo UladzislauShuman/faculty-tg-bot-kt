@@ -1,0 +1,6 @@
+# Для команд старых прогонов: используется тот же HTTP-реранкер, что и по умолчанию на стенде.
+services:
+  bot:
+    environment:
+      BOT_KNOWLEDGE_RERANKER_PROVIDER: QWEN
+      BOT_KNOWLEDGE_RERANKER_REMOTE_URL: http://llm-stub:8089/api/v1/services/rerank/text-rerank/text-rerank

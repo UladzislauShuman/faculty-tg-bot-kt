@@ -65,14 +65,14 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+    // Мост, через который Spring MVC выполняет suspend-контроллер.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-slf4j")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava")
     implementation("io.github.oshai:kotlin-logging-jvm:$kotlinLoggingVersion")
 
-    // --- LangChain4j: только клиенты моделей и ONNX-модели. Порядок шагов пишем сами (явный оркестратор) ---
+    // --- LangChain4j: общий контракт ONNX-моделей ---
     implementation("dev.langchain4j:langchain4j")
-    implementation("dev.langchain4j:langchain4j-ollama")
-    implementation("dev.langchain4j:langchain4j-open-ai")
 
     // --- Модели на CPU: свой тонкий слой над ONNX Runtime и токенизатором HuggingFace (см. knowledge/embedding) ---
     implementation("com.microsoft.onnxruntime:onnxruntime:$onnxRuntimeVersion")
@@ -125,8 +125,9 @@ ktlint {
 tasks.test {
     useJUnitPlatform {
         // Тяжёлые тесты запускаются отдельными командами; обычная сборка остаётся быстрой:
-        //   integration — нужен Docker (PostgreSQL, Qdrant), live — реальные провайдеры, model — файлы моделей из models/.
-        excludeTags("integration", "live", "model")
+        //   integration — нужен Docker (PostgreSQL, Qdrant), live — реальные провайдеры, model — файлы моделей из models/,
+        //   eval — проверка качества на наборе вопросов (нужны запущенный Qdrant с индексом и файлы моделей).
+        excludeTags("integration", "live", "model", "eval")
     }
 }
 
@@ -153,5 +154,34 @@ tasks.register<Test>("modelTest") {
     }
     // Две модели в памяти: эмбеддинги (2.2 ГБ весов) и реранкер (0.7 ГБ).
     maxHeapSize = "6g"
+    shouldRunAfter(tasks.test)
+}
+
+// Проверка качества на наборе вопросов `eval/qa-set.yaml`: поиск по настоящему индексу. Отчёты в build/reports/eval/.
+tasks.register<Test>("evalTest") {
+    description = "Качество поиска на наборе вопросов (нужны Qdrant с индексом и файлы моделей)."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("eval")
+    }
+    maxHeapSize = "6g"
+    // Результат зависит от внешнего состояния (Qdrant, Ollama), поэтому задача всегда выполняется заново, а не берётся из кеша.
+    outputs.upToDateWhen { false }
+    // Строки прогресса из тестов («N из M, осталось …») видны в консоли во время долгого прогона.
+    testLogging {
+        showStandardStreams = true
+    }
+    // Параметры проверок передаются в тест из командной строки: -Peval.labels=provisional, -Peval.qaSet=путь.
+    val evalKeys = "eval.labels eval.qaSet eval.botUrl eval.profile eval.positives eval.answers eval.judgeDir " +
+        "eval.parallelism eval.maxFailuresInRow eval.runDir eval.events"
+    evalKeys.split(" ").forEach { key ->
+        project.findProperty(key)?.let { systemProperty(key, it) }
+    }
+    // Печать сводки в консоль сборки.
+    testLogging {
+        showStandardStreams = true
+    }
     shouldRunAfter(tasks.test)
 }

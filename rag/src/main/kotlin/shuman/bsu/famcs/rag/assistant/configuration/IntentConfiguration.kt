@@ -1,5 +1,6 @@
 package shuman.bsu.famcs.rag.assistant.configuration
 
+import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import shuman.bsu.famcs.rag.assistant.configuration.properties.BotMessagesProperties
@@ -8,12 +9,21 @@ import shuman.bsu.famcs.rag.assistant.configuration.properties.RagHandlerPropert
 import shuman.bsu.famcs.rag.assistant.intent.classifier.GreetingMatcher
 import shuman.bsu.famcs.rag.assistant.intent.classifier.IntentClassifier
 import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.AlwaysRagClassifier
+import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.CascadeIntentClassifier
 import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.LlmIntentClassifier
+import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.RetrievalSearchProbe
+import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.RuleIntentStage
+import shuman.bsu.famcs.rag.assistant.intent.classifier.implementation.SemanticRouterStage
+import shuman.bsu.famcs.rag.assistant.intent.generator.AnswerGenerator
+import shuman.bsu.famcs.rag.assistant.intent.generator.implementation.LlmAnswerGenerator
 import shuman.bsu.famcs.rag.assistant.intent.handler.IntentHandler
 import shuman.bsu.famcs.rag.assistant.intent.handler.implementation.ChatHandler
 import shuman.bsu.famcs.rag.assistant.intent.handler.implementation.RagHandler
 import shuman.bsu.famcs.rag.assistant.intent.handler.implementation.ScheduleLinkHandler
 import shuman.bsu.famcs.rag.assistant.intent.model.Intent
+import shuman.bsu.famcs.rag.assistant.intent.model.IntentExamples
+import shuman.bsu.famcs.rag.assistant.intent.model.IntentRules
+import shuman.bsu.famcs.rag.knowledge.embedding.EmbeddingProvider
 import shuman.bsu.famcs.rag.knowledge.retrieval.KnowledgeRetriever
 import shuman.bsu.famcs.rag.llm.service.LlmClient
 import shuman.bsu.famcs.rag.platform.text.PromptLibrary
@@ -25,21 +35,36 @@ import java.time.Clock
  */
 @Configuration(proxyBeanMethods = false)
 class IntentConfiguration {
-    /** Ветка RAG: поиск в базе знаний и ответ модели по найденным разделам. */
+    /** Генерация ответа по найденным разделам: модель с ролью GENERATOR. */
+    @Bean
+    fun answerGenerator(
+        llm: LlmClient,
+        prompts: PromptLibrary,
+        properties: RagHandlerProperties,
+        clock: Clock,
+    ): AnswerGenerator = LlmAnswerGenerator(
+        llm = llm,
+        prompts = prompts,
+        noInfoMarker = properties.noInfoMarker,
+        passageHeader = properties.passageHeader,
+        extraNoInfoMarkers = properties.extraNoInfoMarkers,
+        timeHints = clock.takeIf { properties.timeHints },
+    )
+
+    /** Ветка RAG: поиск в базе знаний и ответ по найденным разделам. */
     @Bean
     fun ragHandler(
         retriever: KnowledgeRetriever,
-        llm: LlmClient,
-        prompts: PromptLibrary,
+        generator: AnswerGenerator,
         properties: RagHandlerProperties,
         messages: BotMessagesProperties,
         clock: Clock,
     ): IntentHandler = RagHandler(
         retriever = retriever,
-        llm = llm,
-        prompts = prompts,
+        generator = generator,
         properties = properties,
         noInfoText = messages.noInfo,
+        llmUnavailableText = messages.llmUnavailableWithSources,
         zone = clock.zone,
     )
 
@@ -61,14 +86,49 @@ class IntentConfiguration {
     @Bean
     fun scheduleHandler(messages: BotMessagesProperties): IntentHandler = ScheduleLinkHandler(messages.schedule)
 
-    /** Классификатор веток: модель с ролью CLASSIFIER либо всегда RAG (режим `OFF` в настройках). */
+    /**
+     * Классификатор веток по режиму из настроек: всегда RAG (`OFF`), модель с ролью CLASSIFIER (`LLM`)
+     * или каскад правила → роутер → модель → проба поиском (`CASCADE`, шаги включаются по отдельности).
+     */
     @Bean
     fun intentClassifier(
         llm: LlmClient,
         prompts: PromptLibrary,
         properties: IntentProperties,
+        embeddings: EmbeddingProvider,
+        retriever: KnowledgeRetriever,
+        meters: MeterRegistry,
     ): IntentClassifier = when (properties.mode) {
         IntentProperties.Mode.OFF -> AlwaysRagClassifier
+
         IntentProperties.Mode.LLM -> LlmIntentClassifier(llm, prompts, GreetingMatcher())
+
+        IntentProperties.Mode.CASCADE -> properties.cascade.let { cascade ->
+            CascadeIntentClassifier(
+                rules = if (cascade.rulesEnabled) {
+                    RuleIntentStage(
+                        IntentRules.fromYaml(resource(cascade.rulesLocation)),
+                        GreetingMatcher(),
+                    )
+                } else {
+                    null
+                },
+                router = cascade.router.takeIf { it.enabled }?.let {
+                    SemanticRouterStage(embeddings, IntentExamples.fromYaml(resource(it.location)), it.minSimilarity, it.minMargin)
+                },
+                llm = LlmIntentClassifier(llm, prompts, GreetingMatcher()),
+                probe = cascade.probe.takeIf { it.enabled }?.let { RetrievalSearchProbe(retriever, it.minRelevance) },
+                meters = meters,
+            )
+        }
     }
+
+    /**
+     * Читает файл из ресурсов приложения.
+     *
+     * @param location путь внутри ресурсов.
+     */
+    private fun resource(location: String): String =
+        requireNotNull(IntentConfiguration::class.java.getResourceAsStream("/$location")) { "Нет файла $location в ресурсах" }
+            .use { it.readBytes().toString(Charsets.UTF_8) }
 }

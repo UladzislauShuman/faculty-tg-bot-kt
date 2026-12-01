@@ -3,8 +3,11 @@ package shuman.bsu.famcs.rag.knowledge.configuration
 import io.micrometer.core.instrument.MeterRegistry
 import io.qdrant.client.QdrantClient
 import io.qdrant.client.QdrantGrpcClient
+import io.qdrant.client.grpc.Points.QueryPoints
+import io.qdrant.client.grpc.Points.ScoredPoint
+import kotlinx.coroutines.guava.await
 import org.springframework.beans.factory.ObjectProvider
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import shuman.bsu.famcs.rag.knowledge.chunking.Chunker
@@ -16,6 +19,7 @@ import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperti
 import shuman.bsu.famcs.rag.knowledge.configuration.properties.KnowledgeProperties.AnalyzerType
 import shuman.bsu.famcs.rag.knowledge.embedding.EmbeddingProvider
 import shuman.bsu.famcs.rag.knowledge.embedding.implementation.OnnxEmbeddingProvider
+import shuman.bsu.famcs.rag.knowledge.glossary.Glossary
 import shuman.bsu.famcs.rag.knowledge.indexing.Indexer
 import shuman.bsu.famcs.rag.knowledge.indexing.job.IndexingJob
 import shuman.bsu.famcs.rag.knowledge.indexing.repository.IndexRunRepository
@@ -25,7 +29,11 @@ import shuman.bsu.famcs.rag.knowledge.indexing.repository.jdbc.SourceDocumentRep
 import shuman.bsu.famcs.rag.knowledge.onnx.OnnxSession
 import shuman.bsu.famcs.rag.knowledge.rerank.Reranker
 import shuman.bsu.famcs.rag.knowledge.rerank.implementation.OnnxCrossEncoderReranker
+import shuman.bsu.famcs.rag.knowledge.rerank.implementation.QwenReranker
 import shuman.bsu.famcs.rag.knowledge.retrieval.KnowledgeRetriever
+import shuman.bsu.famcs.rag.knowledge.retrieval.RankingPolicy
+import shuman.bsu.famcs.rag.knowledge.retrieval.RetrievalCache
+import shuman.bsu.famcs.rag.knowledge.retrieval.TemporalIntentDetector
 import shuman.bsu.famcs.rag.knowledge.source.DataSource
 import shuman.bsu.famcs.rag.knowledge.source.PageFetcher
 import shuman.bsu.famcs.rag.knowledge.source.implementation.HttpPageFetcher
@@ -42,11 +50,16 @@ import shuman.bsu.famcs.rag.knowledge.store.KnowledgeCollections
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantCollections
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantKnowledgeReader
 import shuman.bsu.famcs.rag.knowledge.store.implementation.QdrantKnowledgeWriter
+import shuman.bsu.famcs.rag.platform.configuration.properties.StorageBatchProperties
 import shuman.bsu.famcs.rag.platform.database.Database
 import shuman.bsu.famcs.rag.platform.notification.AdminNotifier
 import shuman.bsu.famcs.rag.platform.runtime.AppDispatchers
 import shuman.bsu.famcs.rag.platform.runtime.ApplicationScope
+import shuman.bsu.famcs.rag.platform.runtime.RequestBatcher
+import tools.jackson.databind.json.JsonMapper
 import java.net.http.HttpClient
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.Clock
 
 /**
@@ -81,14 +94,14 @@ class KnowledgeConfiguration {
 
     /** Сессия ONNX с моделью реранкера; закрывается при остановке приложения. */
     @Bean(destroyMethod = "close")
-    @ConditionalOnProperty("bot.knowledge.reranker.enabled", havingValue = "true")
+    @ConditionalOnExpression(ONNX_RERANKER)
     fun rerankerModel(properties: KnowledgeProperties): OnnxSession = properties.reranker.let {
         OnnxSession(it.modelPath, it.tokenizerPath, maxTokens = it.maxTokens, intraOpThreads = it.intraOpThreads)
     }
 
-    /** Реранкер: кросс-энкодер переоценивает найденные разделы. Бин не создаётся, если реранкер выключен в настройках. */
+    /** Реранкер на процессоре: кросс-энкодер переоценивает найденные разделы (провайдер `ONNX`). */
     @Bean
-    @ConditionalOnProperty("bot.knowledge.reranker.enabled", havingValue = "true")
+    @ConditionalOnExpression(ONNX_RERANKER)
     fun reranker(
         rerankerModel: OnnxSession,
         properties: KnowledgeProperties,
@@ -98,6 +111,19 @@ class KnowledgeConfiguration {
         batchSize = properties.reranker.batchSize,
         outputName = properties.reranker.outputName,
         dispatcher = dispatchers.cpu,
+    )
+
+    /** Внешний реранкер: API Alibaba `qwen3-rerank` (провайдер `QWEN`). Модель реранкера на сервер не загружается. */
+    @Bean
+    @ConditionalOnExpression(QWEN_RERANKER)
+    fun qwenReranker(
+        properties: KnowledgeProperties,
+        meters: MeterRegistry,
+    ): Reranker = QwenReranker(
+        client = HttpClient.newBuilder().connectTimeout(properties.reranker.remote.timeout).build(),
+        remote = properties.reranker.remote,
+        mapper = JsonMapper(),
+        meters = meters,
     )
 
     // --- Поиск по ключевым словам ---
@@ -154,7 +180,20 @@ class KnowledgeConfiguration {
     fun knowledgeReader(
         client: QdrantClient,
         properties: KnowledgeProperties,
-    ): KnowledgeBaseReader = QdrantKnowledgeReader(client, properties.qdrant, properties.search)
+        batching: StorageBatchProperties,
+        scope: ApplicationScope,
+        meters: MeterRegistry,
+    ): QdrantKnowledgeReader {
+        val qdrant = properties.qdrant
+        val batcher = if (batching.enabled) {
+            RequestBatcher<QueryPoints, List<ScoredPoint>>(scope, batching, meters.summary("bot.storage.batch.size", "backend", "qdrant")) { queries ->
+                client.queryBatchAsync(qdrant.collectionAlias, queries, null, qdrant.requestTimeout).await().map { it.resultList }
+            }
+        } else {
+            null
+        }
+        return QdrantKnowledgeReader(client, qdrant, properties.search, batcher)
+    }
 
     /** Запись в коллекцию: замена и удаление документов. */
     @Bean
@@ -166,6 +205,28 @@ class KnowledgeConfiguration {
 
     // --- Поиск знаний по вопросу ---
 
+    /** Словарь сокращений: раскрытие «ФПМИ» в запросе. Без файла или при выключенной настройке — пустой. */
+    @Bean
+    fun glossary(properties: KnowledgeProperties): Glossary {
+        val settings = properties.glossary
+        if (!settings.enabled) return Glossary.EMPTY
+        val text = if (settings.location.startsWith(CLASSPATH)) {
+            KnowledgeConfiguration::class.java.getResourceAsStream("/" + settings.location.removePrefix(CLASSPATH))?.use {
+                it.readBytes().toString(Charsets.UTF_8)
+            }
+        } else {
+            Path.of(settings.location).takeIf { Files.exists(it) }?.let(Files::readString)
+        }
+        return requireNotNull(text) { "Словарь сокращений не найден: ${settings.location}" }.let(Glossary::fromYaml)
+    }
+
+    /** Кэш результатов поиска по тексту запроса. Сбрасывается после индексации. */
+    @Bean
+    fun retrievalCache(
+        properties: KnowledgeProperties,
+        clock: Clock,
+    ) = RetrievalCache(properties.search.cacheEntries, properties.search.cacheTtl, clock)
+
     /** Поиск знаний по вопросу: гибридный поиск, родители, реранкер. */
     @Bean
     fun knowledgeRetriever(
@@ -175,6 +236,9 @@ class KnowledgeConfiguration {
         reranker: ObjectProvider<Reranker>,
         properties: KnowledgeProperties,
         meters: MeterRegistry,
+        cache: RetrievalCache,
+        clock: Clock,
+        glossary: Glossary,
     ) = KnowledgeRetriever(
         embeddings = embeddings,
         sparse = sparse,
@@ -182,6 +246,22 @@ class KnowledgeConfiguration {
         reranker = reranker.ifAvailable,
         topN = properties.reranker.topN,
         meters = meters,
+        ranking = properties.ranking.let {
+            RankingPolicy(
+                typeWeights = it.typeWeights,
+                yearBoost = it.yearBoost,
+                orphanWeight = it.orphanWeight,
+                currentHistoryWeight = it.currentHistoryWeight.takeIf { _ -> it.temporalEnabled },
+                recencyHalfLifeDays = if (it.temporalEnabled) it.recencyHalfLifeDays else 0,
+                recencyFloor = it.recencyFloor,
+            )
+        },
+        rerankWithContext = properties.ranking.rerankWithContext,
+        cache = cache.takeIf { properties.search.cacheEntries > 0 },
+        temporal = TemporalIntentDetector(clock).takeIf { properties.ranking.temporalEnabled },
+        currentExcludedTypes = if (properties.ranking.temporalEnabled) properties.ranking.currentExcludedTypes else emptySet(),
+        glossary = glossary,
+        glossarySparseWeight = properties.glossary.sparseWeight,
     )
 
     // --- Источники и индексация ---
@@ -197,6 +277,9 @@ class KnowledgeConfiguration {
             childSplitter = RecursiveCharacterSplitter(chunking.childSize, chunking.childOverlap, chunking.childSeparators),
             contentSelectors = chunking.contentSelectors,
             removedTags = chunking.removedTags,
+            maxParentChars = chunking.parentMaxChars,
+            tablesAsRows = chunking.tablesAsRows,
+            wholePageMaxChars = chunking.wholePageMaxChars,
         )
     }
 
@@ -245,7 +328,22 @@ class KnowledgeConfiguration {
         properties: KnowledgeProperties,
         clock: Clock,
         meters: MeterRegistry,
-    ) = Indexer(sources, chunkers, embeddings, sparse, writer, collections, documents, runs, properties.indexing, clock, meters)
+        cache: RetrievalCache,
+    ) = Indexer(
+        sources,
+        chunkers,
+        embeddings,
+        sparse,
+        writer,
+        collections,
+        documents,
+        runs,
+        properties.indexing,
+        clock,
+        meters,
+        properties.chunking.contextInSearchText,
+        cache::clear,
+    )
 
     /** Фоновый запуск индексации: не больше одного запуска за раз, итог администраторам. */
     @Bean
@@ -254,4 +352,14 @@ class KnowledgeConfiguration {
         scope: ApplicationScope,
         notifier: AdminNotifier,
     ) = IndexingJob(indexer, scope, notifier)
+
+    private companion object {
+        const val CLASSPATH = "classpath:"
+
+        /** Реранкер включён и считается на процессоре сервера. */
+        const val ONNX_RERANKER = "\${bot.knowledge.reranker.enabled:false} and '\${bot.knowledge.reranker.provider:ONNX}' == 'ONNX'"
+
+        /** Реранкер включён и вынесен в API Alibaba. */
+        const val QWEN_RERANKER = "\${bot.knowledge.reranker.enabled:false} and '\${bot.knowledge.reranker.provider:ONNX}' == 'QWEN'"
+    }
 }

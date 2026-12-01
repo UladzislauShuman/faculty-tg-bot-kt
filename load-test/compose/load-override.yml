@@ -1,0 +1,40 @@
+# Наложение для нагрузочного теста (ADR-014): стек ragload поверх rag/docker-compose.yml.
+# Пути в наложении считаются от папки rag/ (первый файл compose), поэтому заглушка — ../load-test/llm-stub.
+# Защита бота не выключается в рабочем конфиге: лимиты подняты только здесь, для теста.
+services:
+  postgres:
+    # Наружу не нужен; на машине может работать свой Postgres и стек прогонов качества.
+    ports: !reset []
+  qdrant:
+    # Порт 6333 занят Qdrant стека ragtest6; боту хватает сети compose.
+    ports: !reset []
+  llm-stub:
+    build: ../load-test/llm-stub
+    environment:
+      # Имитация лимитов провайдера (RPM и TPM на модель). По умолчанию выключена: режим A меряет свою ёмкость.
+      STUB_LIMITS_ENABLED: ${STUB_LIMITS_ENABLED:-false}
+      STUB_LIMITS_REQUESTSPERMINUTE: ${STUB_LIMITS_REQUESTS_PER_MINUTE:-600}
+      STUB_LIMITS_TOKENSPERMINUTE: ${STUB_LIMITS_TOKENS_PER_MINUTE:-5000000}
+    ports:
+      # Метрики заглушки (/actuator/prometheus) читает сборщик нагрузочного теста.
+      - "127.0.0.1:${STUB_PORT:-8089}:8089"
+  bot:
+    depends_on:
+      llm-stub:
+        condition: service_started
+    environment:
+      # Режим A: провайдер qwen смотрит на заглушку. Режим B (настоящий Qwen) — scripts/run-load.sh --real-llm, без этих двух строк.
+      QWEN_BASE_URL: ${LOAD_QWEN_BASE_URL:-http://llm-stub:8089/v1}
+      QWEN_API_KEY: ${LOAD_QWEN_API_KEY:-stub-key-not-used}
+      # Кэш поиска выключен: в наборе 223 вопроса, и на ступенях второй круг шёл бы из кэша (≈ 3 с вместо ≈ 8 с) —
+      # замер ёмкости превратился бы в замер кэша. Эффект кэша меряет сценарий repeats с флагом --search-cache.
+      BOT_KNOWLEDGE_SEARCH_CACHEENTRIES: ${LOAD_SEARCH_CACHE_ENTRIES:-0}
+      # Ночная индексация не должна идти во время замера.
+      BOT_KNOWLEDGE_INDEXING_CRON: "-"
+      # Лимиты пользователя: нагрузка идёт от разных пользователей, но диалог шлёт до 5 вопросов подряд.
+      BOT_LIMITS_USER_PERMINUTE: "1000"
+      BOT_LIMITS_USER_PERDAY: "100000"
+      BOT_LIMITS_USER_PERDAYINECONOMY: "100000"
+      # Потолки системы: прогон стресса даёт тысячи вопросов; с заглушкой токены ничего не стоят.
+      BOT_LIMITS_SYSTEM_MESSAGESPERDAY: "100000000"
+      BOT_LIMITS_SYSTEM_TOKENSPERDAY: "100000000000"
